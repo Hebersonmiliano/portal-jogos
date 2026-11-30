@@ -113,14 +113,6 @@ input[type=range]{accent-color:var(--destaque);padding:0;border:0;background:non
 .cab-jog{display:flex;justify-content:space-between;align-items:center;font-weight:800}
 .q-jog{font-size:clamp(1.1rem,3.5vw,1.6rem);font-weight:900;text-align:center;margin:.6rem 0}
 .status{min-height:1.4em;font-weight:800;margin-top:.6rem}
-/* ia */
-.prompt-box{white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace;font-size:.8rem;max-height:220px;overflow:auto;background:#0d0b1f;border-radius:10px;padding:.7rem}
-.passo-ia{display:flex;gap:.8rem;align-items:flex-start;padding:.7rem;border:2px solid var(--linha);border-radius:12px;margin:.6rem 0}
-.pnum{flex:0 0 2rem;height:2rem;border-radius:50%;display:grid;place-items:center;background:var(--c3);font-weight:900}
-kbd{background:#fff;color:#1b1640;border-radius:5px;padding:0 .35em;font-weight:800;font-family:inherit}
-.prev-item{display:flex;gap:.6rem;align-items:flex-start}
-.prev-item input{width:auto;margin-top:.3rem;transform:scale(1.3)}
-.tag{font-size:.75rem;font-weight:900;padding:.15em .5em;border-radius:6px;background:var(--linha);margin-right:.4rem}
 /* confete */
 .confete{position:fixed;top:-12px;width:10px;height:14px;z-index:50;pointer-events:none;animation:cai linear forwards}
 @keyframes cai{to{transform:translateY(110vh) rotate(720deg)}}
@@ -136,10 +128,9 @@ kbd{background:#fff;color:#1b1640;border-radius:5px;padding:0 .35em;font-weight:
     <div class="logo">PIXEL QUIZ<br>AO VIVO</div>
     <button class="sec peq" data-ir="ajuda">Como funciona?</button>
   </div>
-  <p class="fraco">Crie quizzes com 6 tipos de atividade, gere perguntas com IA e jogue ao vivo: a turma entra pelo celular com um PIN.</p>
+  <p class="fraco">Crie quizzes com 6 tipos de atividade e jogue ao vivo: a turma entra pelo celular com um PIN.</p>
   <div class="menu-ini">
     <button class="prim" id="b-novo">＋ Criar quiz</button>
-    <button class="c3" id="b-novo-ia">✨ Criar com IA</button>
     <button class="c1" data-ir="entrar">📱 Entrar num jogo</button>
     <label class="sec" style="display:inline-flex;align-items:center;border:2px solid var(--linha);border-radius:12px;padding:.9em 1.4em;cursor:pointer;color:var(--texto);font-size:1.05rem">⤒ Importar arquivo<input type="file" id="f-importar" accept=".json,application/json" hidden></label>
   </div>
@@ -152,7 +143,7 @@ kbd{background:#fff;color:#1b1640;border-radius:5px;padding:0 .35em;font-weight:
 <section class="tela" id="t-ajuda">
   <button class="sec peq" data-ir="inicio">← Voltar</button>
   <h1>Como funciona</h1>
-  <div class="cartao"><h3>1. Crie o quiz</h3>Escreva as perguntas ou use <b>Gerar com IA</b>: informe o tema, copie o pedido pronto para o Claude (ou outra IA), cole a resposta de volta e revise antes de salvar.</div>
+  <div class="cartao"><h3>1. Crie o quiz</h3>Clique em <b>＋ Criar quiz</b> e escreva as perguntas, ou use <b>⤒ Importar arquivo</b> para trazer um quiz pronto em .json.</div>
   <div class="cartao"><h3>2. Jogue ao vivo</h3>Abra o quiz no computador ligado ao projetor e clique em <b>Jogar ao vivo</b>. Os alunos abrem o link (ou leem o QR Code) no celular e digitam o PIN e um apelido. O seu navegador é a sala: não feche esta aba durante o jogo.</div>
   <div class="cartao"><h3>3. Pontuação</h3>Acertar vale até 1000 pontos: quanto mais rápido, mais pontos. Perguntas “valendo dobro” valem até 2000. Acertos seguidos dão bônus de sequência. Na estimativa, quanto mais perto do valor certo, mais pontos. Enquetes não valem pontos.</div>
   <div class="cartao"><h3>Tipos de atividade</h3>
@@ -170,7 +161,6 @@ kbd{background:#fff;color:#1b1640;border-radius:5px;padding:0 .35em;font-weight:
     </div>
     <div class="linha" style="margin-top:.5rem">
       <input id="ed-titulo" placeholder="Título do quiz" style="flex:1;min-width:200px;font-size:1.2rem;font-weight:800">
-      <button class="c3" id="ed-ia">✨ Gerar com IA</button>
       <button class="c1" id="ed-solo">▶ Treinar</button>
       <button class="prim" id="ed-jogar">📡 Jogar ao vivo</button>
     </div>
@@ -181,56 +171,6 @@ kbd{background:#fff;color:#1b1640;border-radius:5px;padding:0 .35em;font-weight:
     <b>Adicionar pergunta:</b>
     <div class="add-tipos" id="ed-add" style="margin-top:.5rem"></div>
   </div>
-</section>
-
-<!-- ============ GERADOR COM IA ============ -->
-<section class="tela" id="t-ia">
-  <button class="sec peq" id="ia-voltar">← Voltar ao quiz</button>
-  <h1>✨ Gerar perguntas com IA</h1>
-  <div class="cartao">
-    <h3>1. Diga o que você quer</h3>
-    <div class="grade2">
-      <div><label>Tema ou assunto *</label><input id="ia-tema" placeholder="Ex.: Sistema Solar, Revolução Francesa, laços em JavaScript"></div>
-      <div><label>Público</label><select id="ia-publico"><option>Ensino Fundamental I</option><option>Ensino Fundamental II</option><option selected>Ensino Médio</option><option>Curso técnico</option><option>Ensino superior</option><option>Público geral</option></select></div>
-      <div><label>Quantidade</label><select id="ia-qtd"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></div>
-      <div><label>Dificuldade</label><select id="ia-dif"><option>fácil</option><option selected>média</option><option>difícil</option><option>misturada (fácil → difícil)</option></select></div>
-    </div>
-    <label style="display:block;margin-top:.7rem">Tipos de atividade</label>
-    <div class="linha" id="ia-tipos"></div>
-    <label style="display:block;margin-top:.7rem">Texto-base (opcional): cole um trecho da aula, apostila ou artigo para as perguntas saírem só dele</label>
-    <textarea id="ia-base" rows="4" maxlength="15000" placeholder="Opcional"></textarea>
-    <div class="linha" style="margin-top:1rem">
-      <button class="prim grande" id="ia-gerar">✨ Gerar perguntas</button>
-      <button class="sec" id="ia-cancelar" hidden>Cancelar</button>
-      <span class="status" id="ia-gerar-status"></span>
-    </div>
-    <div class="fraco" id="ia-chave-info" style="font-size:.85rem;margin-top:.5rem"></div>
-    <div class="cartao" id="ia-chave-box" hidden style="border-color:var(--destaque)">
-      <h3>🔑 Configure a chave da IA (só uma vez)</h3>
-      <ol style="margin:.3rem 0 .6rem;padding-left:1.3rem;line-height:1.6">
-        <li>Entre em <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener" style="color:var(--destaque)">console.anthropic.com</a>, crie sua conta e adicione créditos em <b>Billing</b>.</li>
-        <li>Em <b>API Keys</b>, clique em <b>Create Key</b>, dê um nome (ex.: Pixel Quiz) e copie a chave. Ela começa com <code>sk-ant-</code>.</li>
-        <li>Cole a chave aqui:</li>
-      </ol>
-      <input id="ia-chave" type="password" placeholder="sk-ant-..." autocomplete="off" spellcheck="false">
-      <label class="chip" style="margin-top:.5rem"><input type="checkbox" id="ia-lembrar" checked style="width:auto"> Lembrar neste computador</label>
-      <div class="linha" style="margin-top:.6rem"><button class="prim" id="ia-chave-salvar">Salvar e gerar</button><button class="sec" id="ia-chave-fechar">Cancelar</button></div>
-      <p class="fraco" style="font-size:.8rem">A chave fica só neste navegador e é enviada direto para a Anthropic, a empresa do Claude. Cada geração custa alguns centavos de dólar na sua conta. Em computador compartilhado, desmarque “Lembrar”.</p>
-    </div>
-  </div>
-  <details class="cartao" id="ia-manual">
-    <summary style="cursor:pointer;font-weight:800">Sem chave? Gere de graça copiando e colando</summary>
-    <div class="passo-ia"><span class="pnum">A</span><div><b>Copie o pedido e abra o Claude</b>
-      <div class="linha" style="margin-top:.4rem"><button class="prim" id="ia-copiar">📋 Copiar pedido e abrir o Claude ↗</button></div></div></div>
-    <div class="passo-ia"><span class="pnum">B</span><div><b>No Claude: cole, envie e copie a resposta</b>
-      <p class="fraco" style="margin:.3rem 0">Clique na caixa de mensagem, aperte <kbd>Ctrl</kbd>+<kbd>V</kbd> e <kbd>Enter</kbd>. Quando a resposta terminar, clique em <b>Copy</b> no canto da caixa de código.</p></div></div>
-    <div class="passo-ia"><span class="pnum">C</span><div style="flex:1"><b>Volte aqui e cole a resposta</b>
-      <div class="linha" style="margin:.4rem 0"><button class="prim" id="ia-colar">📥 Colar resposta</button><span class="fraco">ou cole na caixa abaixo com Ctrl+V</span></div>
-      <textarea id="ia-resposta" rows="4" placeholder="Cole aqui a resposta do Claude"></textarea>
-      <div class="status" id="ia-status"></div></div></div>
-    <details style="margin-top:.6rem"><summary class="fraco">Ver o pedido</summary><div class="prompt-box" id="ia-prompt"></div></details>
-  </details>
-  <div id="ia-previa"></div>
 </section>
 
 <!-- ============ ENTRAR (JOGADOR) ============ -->
@@ -456,7 +396,7 @@ function nova(tipo){ return Object.assign(MODELOS[tipo](), {tempo: (tipo === 'te
 
 const APELIDOS_TIPO = { mc:'mc', multipla:'mc', multipla_escolha:'mc', quiz:'mc', alternativas:'mc', vf:'vf', verdadeiro_falso:'vf', verdadeiro_ou_falso:'vf', true_false:'vf', texto:'texto', digitar:'texto', digite:'texto', resposta_curta:'texto', ordem:'ordem', ordenar:'ordem', sequencia:'ordem', estimativa:'estimativa', numero:'estimativa', slider:'estimativa', enquete:'enquete', opiniao:'enquete', poll:'enquete' };
 
-// Recebe uma pergunta "solta" (da IA, de arquivo ou do editor) e devolve uma pergunta limpa, ou lança um erro em português.
+// Recebe uma pergunta "solta" (de arquivo ou do editor) e devolve uma pergunta limpa, ou lança um erro em português.
 function normalizar(p){
   if (!p || typeof p !== 'object') throw 'não é uma pergunta válida';
   const tipo = APELIDOS_TIPO[norm(p.tipo || 'mc').replace(/ /g, '_')];
@@ -693,7 +633,6 @@ function pronto(q){
   return true;
 }
 $('#b-novo').onclick = () => { const q = { id: uid(), titulo: 'Novo quiz', perguntas: [] }; salvarQuiz(q); abrirEditor(q); };
-$('#b-novo-ia').onclick = () => { const q = { id: uid(), titulo: 'Novo quiz', perguntas: [] }; salvarQuiz(q); abrirEditor(q); abrirIA(); };
 $('#f-importar').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try {
@@ -763,7 +702,7 @@ function cardPergunta(p, i){
   </div>`;
 }
 function renderEditor(){
-  $('#ed-lista').innerHTML = Q.perguntas.map(cardPergunta).join('') || '<div class="vazio">Nenhuma pergunta ainda. Adicione abaixo ou gere com IA.</div>';
+  $('#ed-lista').innerHTML = Q.perguntas.map(cardPergunta).join('') || '<div class="vazio">Nenhuma pergunta ainda. Adicione abaixo.</div>';
   $('#ed-contagem').textContent = `${Q.perguntas.length} pergunta(s)`;
 }
 function atualizarProblema(i){
@@ -814,200 +753,6 @@ $('#ed-titulo').oninput = e => { Q.titulo = e.target.value; salvarDepois(); };
 $('#ed-voltar').onclick = () => { clearTimeout(tSalvar); salvarQuiz(Q); renderInicio(); mostrar('inicio'); };
 $('#ed-jogar').onclick = () => { salvarQuiz(Q); if (pronto(Q)) hostIniciar(Q); };
 $('#ed-solo').onclick = () => { salvarQuiz(Q); if (pronto(Q)) soloIniciar(Q); };
-$('#ed-ia').onclick = () => abrirIA();
-
-// ================================================================
-//  Gerador com IA (pedido pronto + leitura da resposta)
-// ================================================================
-const FORMATOS_IA = {
-  mc: '{"tipo":"mc","texto":"pergunta","opcoes":["A","B","C","D"],"correta":0,"tempo":20,"explicacao":"..."}  ← "correta" é o índice da alternativa certa (0 a 3); varie a posição',
-  vf: '{"tipo":"vf","texto":"afirmação","correta":true,"tempo":15,"explicacao":"..."}',
-  texto: '{"tipo":"texto","texto":"pergunta","aceitas":["resposta","variação aceita"],"tempo":30,"explicacao":"..."}  ← resposta curta, de 1 a 3 palavras',
-  ordem: '{"tipo":"ordem","texto":"Coloque em ordem ...","itens":["1º","2º","3º","4º"],"tempo":30,"explicacao":"..."}  ← itens já na ordem CORRETA, de 3 a 5',
-  estimativa: '{"tipo":"estimativa","texto":"pergunta com resposta numérica","min":0,"max":100,"resposta":42,"tolerancia":3,"unidade":"anos","tempo":20,"explicacao":"..."}',
-  enquete: '{"tipo":"enquete","texto":"pergunta de opinião","opcoes":["...","...","..."],"tempo":20}  ← sem resposta certa',
-};
-$('#ia-tipos').innerHTML = Object.entries(TIPOS).map(([k, v]) => `<label class="chip"><input type="checkbox" value="${k}" ${k !== 'enquete' ? 'checked' : ''} style="width:auto"> ${v}</label>`).join('');
-function tiposEscolhidos(){ const t = [...document.querySelectorAll('#ia-tipos input:checked')].map(x => x.value); return t.length ? t : ['mc']; }
-// paraApi: a resposta vem pela API com formato garantido (campo "perguntas"); sem ela, pede um array JSON puro.
-function montarPedido(paraApi){
-  const tema = $('#ia-tema').value.trim() || '[escreva o tema]';
-  const tipos = [...document.querySelectorAll('#ia-tipos input:checked')].map(x => x.value);
-  const base = $('#ia-base').value.trim();
-  return `Você é um professor experiente que cria quizzes para jogar ao vivo em sala de aula.
-Crie ${$('#ia-qtd').value} perguntas sobre: ${tema}
-Público: ${$('#ia-publico').value}. Dificuldade: ${$('#ia-dif').value}. Idioma: português do Brasil.
-Use apenas estes tipos de atividade, misturados: ${(tipos.length ? tipos : ['mc']).map(t => TIPOS[t]).join(', ')}.
-${base ? '\nUse SOMENTE as informações do texto-base abaixo. Não invente fatos que não estejam nele.\n<texto-base>\n' + base + '\n</texto-base>\n' : ''}
-Regras:
-${paraApi ? '- Devolva as perguntas no campo "perguntas".' : '- Responda SOMENTE com um array JSON válido, sem texto antes ou depois.'}
-- Perguntas claras e curtas (até 120 caracteres); alternativas com até 60 caracteres.
-- Os fatos precisam estar corretos. Na dúvida, não use a pergunta.
-- Alternativas erradas devem ser plausíveis, nunca absurdas.
-- "explicacao": uma frase curta (até 200 caracteres) que ensina por que a resposta está certa.
-- "tempo" em segundos: 15 a 20 para perguntas simples, 30 para digitar ou ordenar.
-- Use "dobro": true em no máximo uma pergunta, a mais desafiadora.
-
-Formato de cada tipo:
-${(tipos.length ? tipos : ['mc']).map(t => FORMATOS_IA[t]).join('\n')}`;
-}
-function atualizarPedido(){ $('#ia-prompt').textContent = montarPedido(false); }
-['#ia-tema','#ia-publico','#ia-qtd','#ia-dif','#ia-base'].forEach(s => $(s).addEventListener('input', atualizarPedido));
-$('#ia-tipos').addEventListener('change', atualizarPedido);
-function abrirIA(){ atualizarPedido(); mostrarChave(); $('#ia-previa').innerHTML = ''; $('#ia-status').textContent = ''; $('#ia-gerar-status').textContent = ''; mostrar('ia'); $('#ia-tema').focus(); }
-$('#ia-voltar').onclick = () => { if (GERACAO) GERACAO.abort(); renderEditor(); mostrar('editor'); };
-function temTema(){
-  if ($('#ia-tema').value.trim() || $('#ia-base').value.trim()) return true;
-  toast('Escreva o tema primeiro'); $('#ia-tema').focus(); return false;
-}
-
-// ---------- Gerar direto (API do Claude, com a chave do professor guardada neste navegador) ----------
-const CHAVE_IA = 'pixelquiz.chave-ia';
-const SDK_URL = 'https://esm.sh/@anthropic-ai/sdk@1.14.0';
-let GERACAO = null;
-function lerChave(){ return localStorage.getItem(CHAVE_IA) || sessionStorage.getItem(CHAVE_IA) || ''; }
-function mostrarChave(){
-  const k = lerChave(), el = $('#ia-chave-info');
-  el.innerHTML = k ? `🔑 Chave da IA salva (…${esc(k.slice(-4))}) · <a href="#" data-chave="trocar" style="color:var(--destaque)">trocar</a> · <a href="#" data-chave="apagar" style="color:var(--destaque)">apagar</a>`
-    : 'Para gerar com um clique, você vai precisar de uma chave da IA (configuração única). Sem chave, use a opção grátis logo abaixo.';
-}
-$('#ia-chave-info').onclick = e => {
-  const a = e.target.closest('[data-chave]'); if (!a) return; e.preventDefault();
-  if (a.dataset.chave === 'apagar'){ localStorage.removeItem(CHAVE_IA); sessionStorage.removeItem(CHAVE_IA); mostrarChave(); toast('Chave apagada deste navegador'); }
-  else { $('#ia-chave').value = ''; $('#ia-chave-box').hidden = false; $('#ia-chave').focus(); }
-};
-$('#ia-chave-fechar').onclick = () => { $('#ia-chave-box').hidden = true; };
-$('#ia-chave-salvar').onclick = () => {
-  const k = $('#ia-chave').value.trim();
-  if (!/^sk-ant-/.test(k)){ toast('A chave começa com sk-ant-'); $('#ia-chave').focus(); return; }
-  localStorage.removeItem(CHAVE_IA); sessionStorage.removeItem(CHAVE_IA);
-  ($('#ia-lembrar').checked ? localStorage : sessionStorage).setItem(CHAVE_IA, k);
-  $('#ia-chave').value = ''; $('#ia-chave-box').hidden = true; mostrarChave();
-  gerarComIA();
-};
-$('#ia-gerar').onclick = () => gerarComIA();
-$('#ia-cancelar').onclick = () => { if (GERACAO) GERACAO.abort(); };
-
-// Formato que a resposta precisa seguir (a API garante o JSON válido).
-function esquemaPerguntas(tipos){
-  const obj = props => ({ type: 'object', properties: props, required: Object.keys(props), additionalProperties: false });
-  const S = { type: 'string' }, N = { type: 'number' }, I = { type: 'integer' }, B = { type: 'boolean' }, L = { type: 'array', items: { type: 'string' } };
-  const comum = { texto: S, tempo: I, dobro: B, explicacao: S };
-  const por = {
-    mc: { opcoes: L, correta: I }, vf: { correta: B }, texto: { aceitas: L }, ordem: { itens: L },
-    estimativa: { min: N, max: N, resposta: N, tolerancia: N, unidade: S }, enquete: { opcoes: L },
-  };
-  const itens = tipos.map(t => obj(Object.assign({ tipo: { type: 'string', const: t } }, comum, por[t])));
-  return obj({ perguntas: { type: 'array', items: itens.length === 1 ? itens[0] : { anyOf: itens } } });
-}
-function gerarStatus(html){ $('#ia-gerar-status').innerHTML = html; }
-async function gerarComIA(){
-  if (GERACAO || !temTema()) return;
-  const chave = lerChave();
-  if (!chave){ $('#ia-chave-box').hidden = false; $('#ia-chave').focus(); return; }
-  const bt = $('#ia-gerar'), t0 = Date.now();
-  bt.disabled = true; $('#ia-cancelar').hidden = false; $('#ia-previa').innerHTML = '';
-  const relogio = setInterval(() => { bt.textContent = `⏳ Gerando… ${Math.round((Date.now() - t0) / 1000)} s`; }, 500);
-  gerarStatus('<span class="fraco">A IA está escrevendo as perguntas. Costuma levar de 20 segundos a 1 minuto.</span>');
-  let Anthropic;
-  try {
-    ({ default: Anthropic } = await import(SDK_URL));
-    const client = new Anthropic({ apiKey: chave, dangerouslyAllowBrowser: true });
-    GERACAO = client.beta.messages.stream({
-      model: 'claude-opus-5-5',
-      max_tokens: 32000,
-      output_config: { effort: 'medium', format: { type: 'json_schema', schema: esquemaPerguntas(tiposEscolhidos()) } },
-      // Se o modelo recusar por engano, a própria API tenta de novo num modelo reserva.
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
-      messages: [{ role: 'user', content: montarPedido(true) }],
-    });
-    const msg = await GERACAO.finalMessage();
-    if (msg.stop_reason === 'refusal') throw new Error('A IA não quis gerar perguntas sobre esse tema. Tente reformular o tema.');
-    if (msg.stop_reason === 'max_tokens') throw new Error('A resposta ficou longa demais e foi cortada. Peça menos perguntas de cada vez.');
-    const texto = msg.content.filter(b => b.type === 'text').map(b => b.text).join('');
-    const dados = JSON.parse(texto);
-    gerarStatus('');
-    mostrarPrevia(dados.perguntas || [], $('#ia-gerar-status'));
-  } catch (e) {
-    gerarStatus(`<span class="aviso">${esc(erroIA(e, Anthropic))}</span>`);
-  } finally {
-    clearInterval(relogio); GERACAO = null;
-    bt.disabled = false; bt.textContent = '✨ Gerar perguntas'; $('#ia-cancelar').hidden = true;
-  }
-}
-function erroIA(e, A){
-  if (!A) return 'Não consegui carregar a ferramenta da IA. Verifique a internet e recarregue a página.';
-  if (e instanceof A.APIUserAbortError) return 'Geração cancelada.';
-  if (e instanceof A.AuthenticationError) return 'A chave foi recusada. Confira se copiou a chave inteira (clique em “trocar”).';
-  if (e instanceof A.PermissionDeniedError) return 'Essa chave não tem permissão para usar a IA. Confira a chave no console da Anthropic.';
-  if (e instanceof A.RateLimitError) return 'Muitos pedidos seguidos. Espere um minuto e tente de novo.';
-  if (e instanceof A.BadRequestError) return 'A IA recusou o pedido: ' + e.message + ' (se falar em “credit balance”, adicione créditos em Billing no console da Anthropic).';
-  if (e instanceof A.APIConnectionError) return 'Não consegui falar com a IA. Verifique a internet e tente de novo.';
-  if (e instanceof A.APIError) return `A IA está com problema agora (erro ${e.status}). Tente de novo em instantes.`;
-  return e.message || String(e);
-}
-
-// ---------- Sem chave: copiar e colar ----------
-$('#ia-copiar').onclick = () => {
-  if (!temTema()) return;
-  copiar(montarPedido(false));
-  window.open('https://claude.ai/new', '_blank', 'noopener');
-};
-$('#ia-colar').onclick = async () => {
-  try { $('#ia-resposta').value = await navigator.clipboard.readText(); lerColado(); }
-  catch (e) { toast('Cole na caixa com Ctrl+V'); $('#ia-resposta').focus(); }
-};
-$('#ia-resposta').addEventListener('paste', () => setTimeout(lerColado, 0));
-function lerColado(){
-  const st = $('#ia-status'), txt = $('#ia-resposta').value;
-  st.textContent = ''; $('#ia-previa').innerHTML = '';
-  if (!txt.trim()) return;
-  if (txt.includes('Você é um professor experiente que cria quizzes')){ st.innerHTML = '<span class="aviso">Isso é o pedido, não a resposta. No Claude, copie a resposta dele (botão Copy).</span>'; return; }
-  let lista;
-  try { lista = extrairJSON(txt); } catch (e) { st.innerHTML = `<span class="aviso">${esc(e.message || e)}</span>`; return; }
-  mostrarPrevia(lista, st);
-}
-function extrairJSON(txt){
-  txt = String(txt).trim();
-  const bloco = txt.match(/```(?:json)?\s*([\s\S]*?)```/i); if (bloco) txt = bloco[1].trim();
-  const a = txt.indexOf('['), b = txt.lastIndexOf(']');
-  if (a >= 0 && b > a){ try { return JSON.parse(txt.slice(a, b + 1)); } catch (e) {} }
-  const o = txt.indexOf('{'), c = txt.lastIndexOf('}');
-  if (o >= 0 && c > o){
-    const v = JSON.parse(txt.slice(o, c + 1));
-    return Array.isArray(v.perguntas) ? v.perguntas : Array.isArray(v.questoes) ? v.questoes : [v];
-  }
-  throw 'não encontrei as perguntas na resposta. Copie a resposta inteira do Claude.';
-}
-
-// ---------- Revisão (comum aos dois caminhos) ----------
-let PREVIA = [];
-function mostrarPrevia(lista, st){
-  PREVIA = lista.map(p => { try { return { q: normalizar(p) }; } catch (e) { return { erro: String(e), bruto: p }; } });
-  const ok = PREVIA.filter(x => x.q).length;
-  st.innerHTML = `<span class="aviso bom">${ok} pergunta(s) prontas${PREVIA.length - ok ? `, ${PREVIA.length - ok} com problema` : ''}. Revise logo abaixo.</span>`;
-  $('#ia-previa').innerHTML = `<div class="cartao" style="border-color:var(--ok)"><h3>✅ Revise antes de adicionar</h3>
-    <p class="fraco">A IA pode errar. Confira as respostas e desmarque o que não quiser. Depois de adicionar, você ainda pode editar tudo.</p>
-    ${PREVIA.map((x, i) => x.q ? `<div class="cartao prev-item"><input type="checkbox" checked data-p="${i}">
-      <div><span class="tag">${TIPOS[x.q.tipo]}</span>${x.q.dobro ? '<span class="tag" style="background:var(--c2);color:#1b1640">dobro</span>' : ''}<b>${esc(x.q.texto)}</b>
-      ${x.q.opcoes ? `<div class="fraco">${x.q.opcoes.map((o, j) => (x.q.tipo === 'mc' && j === x.q.correta ? '✅ ' : '• ') + esc(o)).join('<br>')}</div>` : ''}
-      ${x.q.tipo !== 'mc' && x.q.tipo !== 'enquete' ? `<div style="color:var(--ok);font-weight:800">✅ ${esc(respostaCerta(x.q))}</div>` : ''}
-      ${x.q.explicacao ? `<div class="fraco" style="font-size:.85rem">💡 ${esc(x.q.explicacao)}</div>` : ''}</div></div>`
-      : `<div class="aviso" style="margin:.4rem 0">Item ${i + 1} ignorado: ${esc(x.erro)}</div>`).join('')}
-    <div class="linha"><button class="prim grande" id="ia-adicionar">Adicionar ao quiz</button></div></div>`;
-  $('#ia-previa').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  $('#ia-adicionar').onclick = () => {
-    const escolhidas = [...document.querySelectorAll('#ia-previa [data-p]:checked')].map(c => PREVIA[+c.dataset.p].q);
-    if (!escolhidas.length){ toast('Nenhuma pergunta marcada'); return; }
-    Q.perguntas.push(...escolhidas.map(paraEditor));
-    if (!Q.titulo || Q.titulo === 'Novo quiz') Q.titulo = $('#ia-tema').value.trim().slice(0, 80) || Q.titulo;
-    $('#ed-titulo').value = Q.titulo;
-    salvarQuiz(Q); renderEditor(); mostrar('editor');
-    $('#ia-resposta').value = ''; $('#ia-previa').innerHTML = ''; $('#ia-status').textContent = ''; $('#ia-gerar-status').textContent = '';
-    toast(`${escolhidas.length} pergunta(s) adicionada(s)`);
-  };
-}
 
 // ================================================================
 //  Apresentador (sala ao vivo)
