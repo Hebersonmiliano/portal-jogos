@@ -60,6 +60,16 @@ o site precisa dos cabeçalhos do arquivo `_headers`.
 
 ## Publicar
 
+### Pixel Quiz Ao Vivo
+
+Disponível em `jogo.html?id=pixel-quiz`, em `jogos/pixel-quiz/` (um único `index.html`). Versão 1.0.0. Plataforma de quiz ao vivo para a sala de aula, com seis tipos de atividade: múltipla escolha, verdadeiro ou falso, digite a resposta (aceita acentos e um erro de digitação), ordenar, estimativa e enquete.
+
+- **Editor:** os quizzes ficam no `localStorage` do navegador (`pixelquiz.quizzes.v1`) e podem ser baixados e importados em JSON. Na primeira visita aparece um quiz de demonstração com um exemplo de cada tipo.
+- **Gerador com IA:** monta o pedido a partir do tema, do público, da quantidade, da dificuldade, dos tipos e de um texto-base opcional. O professor copia o pedido para o Claude (ou outra IA), cola a resposta, revisa e escolhe o que adicionar. Não há chave de API no site.
+- **Ao vivo:** o navegador do apresentador é a sala. A conexão é feita por WebRTC com a biblioteca PeerJS (CDN unpkg, versão 1.5.4) e o servidor público de sinalização do PeerJS, sem backend próprio. Os alunos entram por `jogos/pixel-quiz/index.html?pin=NNNNNN` ou pelo QR Code (gerado com `assets/vendor/qrcode.js`). Se a aba do apresentador fechar, a partida acaba.
+- **Pontuação:** até 1000 pontos por acerto, conforme a rapidez (o dobro nas perguntas “valendo dobro”), mais um bônus de 100 por acerto seguido (até 500). Na estimativa, a pontuação cai conforme a distância da resposta dentro da margem. Enquete não vale pontos. No fim, o apresentador baixa o resultado em CSV.
+- **Treinar:** joga o quiz sozinho neste aparelho, sem conexão.
+
 ### Trilha Dev (antes Missão HTML5)
 
 Disponível em `jogo.html?id=missao-html5`, em `jogos/missao-html5/` (um único `index.html`, sem bibliotecas). Versão 1.7.0. Com uma turma escolhida, o jogo envia o melhor resultado de cada fase ao banco do Portal de Avaliações (repositório `portal-de-avaliacoes`, que publica uma cópia do jogo em `trilha-dev.html`); sem turma, tudo fica no navegador. O id, as pastas e os arquivos continuam como `missao-html5`, para não quebrar os links já compartilhados nem o progresso salvo dos alunos. Jogo de perguntas para o curso de Desenvolvimento de Sistemas, com seis trilhas (HTML5, CSS, JavaScript, lógica de programação, banco de dados e Git), 21 fases e 210 questões. Cada fase sorteia 5 questões; há vidas, cronômetro de 40 segundos que pode ser desligado, XP, patentes, ranking salvo no navegador e um certificado por trilha.
