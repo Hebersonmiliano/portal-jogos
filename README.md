@@ -62,13 +62,14 @@ o site precisa dos cabeçalhos do arquivo `_headers`.
 
 ### Pixel Quiz Ao Vivo
 
-Disponível em `jogo.html?id=pixel-quiz`, em `jogos/pixel-quiz/` (um único `index.html`). Versão 1.2.0. Plataforma de quiz ao vivo para a sala de aula, com seis tipos de atividade: múltipla escolha, verdadeiro ou falso, digite a resposta (aceita acentos e um erro de digitação), ordenar, estimativa e enquete.
+Disponível em `jogo.html?id=pixel-quiz`, em `jogos/pixel-quiz/` (um único `index.html`). Versão 1.3.0. Plataforma de quiz ao vivo para a sala de aula, com seis tipos de atividade: múltipla escolha, verdadeiro ou falso, digite a resposta (aceita acentos e um erro de digitação), ordenar, estimativa e enquete.
 
 - **Editor:** os quizzes ficam no `localStorage` do navegador (`pixelquiz.quizzes.v1`) e podem ser baixados e importados em JSON. Na primeira visita aparece um quiz de demonstração com um exemplo de cada tipo.
 - **Importar:** quizzes prontos entram pelo botão **Importar arquivo** (.json no formato do botão Baixar, ou uma lista de perguntas). O gerador com IA da versão 1.1 foi removido na 1.2.
 - **Ao vivo:** o navegador do apresentador é a sala. A conexão é feita por WebRTC com a biblioteca PeerJS (CDN unpkg, versão 1.5.4) e o servidor público de sinalização do PeerJS, sem backend próprio. Os alunos entram por `jogos/pixel-quiz/index.html?pin=NNNNNN` ou pelo QR Code (gerado com `assets/vendor/qrcode.js`). Se a aba do apresentador fechar, a partida acaba.
 - **Pontuação:** até 1000 pontos por acerto, conforme a rapidez (o dobro nas perguntas “valendo dobro”), mais um bônus de 100 por acerto seguido (até 500). Na estimativa, a pontuação cai conforme a distância da resposta dentro da margem. Enquete não vale pontos. No fim, o apresentador baixa o resultado em CSV.
 - **Treinar:** joga o quiz sozinho neste aparelho, sem conexão.
+- **Música:** gerada no navegador (Web Audio, sem arquivos), com temas para sala, pergunta (acelera nos últimos 5 segundos), ranking e pódio. Toca no telão e no treino; os celulares só têm os efeitos. O botão “Música” liga e desliga, e a escolha fica salva no navegador.
 
 ### Arena Dev
 
