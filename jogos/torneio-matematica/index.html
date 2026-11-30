@@ -64,7 +64,8 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline
 .btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .sound{font:inherit;font-size:14px;font-weight:700;padding:8px 14px;border-radius:99px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:-6px 0 18px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+.modes+.levels{margin-top:0}
 @media (max-width:440px){.modes{grid-template-columns:1fr}}
 .mode{font:inherit;text-align:left;cursor:pointer;border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
 .mode strong{font-family:var(--f-display);font-size:17px}
@@ -210,14 +211,16 @@ body.playing .math-banner{display:none}
         <form id="startForm" autocomplete="off">
           <label class="lbl" for="playerName">Seu nome</label>
           <input type="text" id="playerName" maxlength="24" placeholder="Ex.: Ana Souza" required>
-          <div class="levels" role="group" aria-label="Nível de dificuldade">
-            <button type="button" class="lvl" data-lvl="facil" aria-pressed="true"><strong>Fácil</strong><span>+ e − até 20</span><em>10 pts por acerto</em></button>
-            <button type="button" class="lvl" data-lvl="medio" aria-pressed="false"><strong>Médio</strong><span>+ − até 100 e tabuada até o 9</span><em>20 pts por acerto</em></button>
-            <button type="button" class="lvl" data-lvl="dificil" aria-pressed="false"><strong>Difícil</strong><span>× e ÷ até a tabuada do 9 e contas mistas</span><em>30 pts por acerto</em></button>
-          </div>
           <div class="modes" role="group" aria-label="Modo de jogo">
-            <button type="button" class="mode" data-mode="normal" aria-pressed="true"><strong>Normal</strong><span>Contas do nível escolhido</span></button>
-            <button type="button" class="mode" data-mode="d4" aria-pressed="false"><strong>Desafio das 4</strong><span>+ − × ÷ em partes iguais</span></button>
+            <button type="button" class="mode" data-mode="soma" aria-pressed="true"><strong>Adição e subtração</strong><span>Só contas de + e −</span></button>
+            <button type="button" class="mode" data-mode="multiplicacao" aria-pressed="false"><strong>Multiplicação</strong><span>Tabuada de 1 a 10 · 10 pts por acerto</span></button>
+            <button type="button" class="mode" data-mode="divisao" aria-pressed="false"><strong>Divisão</strong><span>Divisões exatas · 10 pts por acerto</span></button>
+            <button type="button" class="mode" data-mode="d4" aria-pressed="false"><strong>Todos juntos</strong><span>+ − × ÷ em partes iguais</span></button>
+          </div>
+          <div class="levels" id="levelOptions" role="group" aria-label="Nível de dificuldade">
+            <button type="button" class="lvl" data-lvl="facil" aria-pressed="true"><strong>Fácil</strong><span>+ e − até 20</span><em>10 pts por acerto</em></button>
+            <button type="button" class="lvl" data-lvl="medio" aria-pressed="false"><strong>Médio</strong><span>+ e − até 100</span><em>20 pts por acerto</em></button>
+            <button type="button" class="lvl" data-lvl="dificil" aria-pressed="false"><strong>Difícil</strong><span>+ e − com números maiores</span><em>30 pts por acerto</em></button>
           </div>
           <button class="btn" id="startBtn" type="submit">Começar rodada</button>
         </form>
@@ -225,7 +228,8 @@ body.playing .math-banner{display:none}
           <li>Você tem 60 segundos para responder o máximo de contas.</li>
           <li>Acertos seguidos dão bônus de sequência (+5 por acerto a partir do 3º seguido).</li>
           <li>Erro não tira pontos, mas quebra a sequência.</li>
-          <li>No Desafio das 4, as contas se revezam entre soma, subtração, multiplicação e divisão. No fim você vê quanto acertou de cada uma.</li>
+          <li>Na Divisão, use a tabuada. Se 7 × 6 = 42, então 42 ÷ 7 = 6.</li>
+          <li>Em Todos juntos, as quatro operações se revezam. No fim você vê quanto acertou de cada uma.</li>
           <li>A música acelera conforme o tempo acaba. Dá para desligar o som no botão do topo.</li>
         </ul>
       </div>
@@ -280,10 +284,13 @@ body.playing .math-banner{display:none}
       </div>
       <div class="tabs" role="tablist">
         <button class="tab" role="tab" data-tab="geral" aria-selected="true">Geral</button>
+        <button class="tab" role="tab" data-tab="soma" aria-selected="false">Adição e subtração</button>
+        <button class="tab" role="tab" data-tab="multiplicacao" aria-selected="false">Multiplicação</button>
+        <button class="tab" role="tab" data-tab="divisao" aria-selected="false">Divisão</button>
+        <button class="tab" role="tab" data-tab="d4" aria-selected="false">Todos juntos</button>
         <button class="tab" role="tab" data-tab="facil" aria-selected="false">Fácil</button>
         <button class="tab" role="tab" data-tab="medio" aria-selected="false">Médio</button>
         <button class="tab" role="tab" data-tab="dificil" aria-selected="false">Difícil</button>
-        <button class="tab" role="tab" data-tab="d4" aria-selected="false">Desafio das 4</button>
       </div>
       <div id="rankCards" class="rank-cards" aria-live="polite"></div>
       <div class="tablewrap" hidden>
@@ -293,6 +300,10 @@ body.playing .math-banner{display:none}
         </table>
       </div>
       <p class="note" id="rankNote">Carregando ranking…</p>
+      <div id="rankSync" hidden>
+        <p class="note" id="rankSyncNote" role="status"></p>
+        <button class="btn ghost" id="retryRankSync" type="button">Reenviar pontuações</button>
+      </div>
       <div id="teacher">
         <button class="btn ghost" id="resetBtn" type="button" style="font-size:15px;padding:8px 14px;margin-top:8px">Zerar ranking deste aparelho</button>
         <div class="confirm" id="resetConfirm" hidden>
@@ -316,12 +327,24 @@ body.playing .math-banner{display:none}
     dificil:{name:"Difícil",pts:30},
   };
   const ROUND = 60;
+  const ADD_SUB_MODE = "soma";
+  const MULTIPLICATION_MODE = "multiplicacao";
+  const DIVISION_MODE = "divisao";
+  const MODE_NAMES = {
+    [ADD_SUB_MODE]:"Adição e subtração", [MULTIPLICATION_MODE]:"Multiplicação",
+    [DIVISION_MODE]:"Divisão", d4:"Todos juntos",
+  };
+  const usesLevels = m => m === ADD_SUB_MODE || m === "d4";
   const rnd = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
   const pick = (arr) => arr[rnd(0,arr.length-1)];
 
   // ---------- geração de contas ----------
   const OPS = {"+":"Soma","−":"Subtração","×":"Multiplicação","÷":"Divisão","misto":"Mistas"};
-  // Desafio das 4: uma conta da operação pedida, com o tamanho dos números do nível
+  function makeDivisionQuestion(){
+    const divisor = rnd(1,10), ans = rnd(1,10), product = divisor * ans;
+    return {text:`${product} ÷ ${divisor}`, ans, op:"÷", fact:`${divisor} × ${ans} = ${product}`};
+  }
+  // Gera uma conta da operação pedida, com o tamanho dos números do nível.
   function makeOp(lvl, op){
     let a, b, ans;
     if (op === "+"){
@@ -335,8 +358,9 @@ body.playing .math-banner{display:none}
       else { b=rnd(10,99); a=b+rnd(50,200); }
       ans = a-b;
     } else if (op === "×"){
-      const top = lvl === "facil" ? 5 : 9;
-      a=rnd(2,top); b=rnd(2,top); ans=a*b;
+      const min = lvl === "facil" ? 1 : 2;
+      const max = lvl === "facil" ? 10 : 9;
+      a=rnd(min,max); b=rnd(min,max); ans=a*b;
     } else {
       const top = lvl === "facil" ? 5 : 9;
       b=rnd(2,top); ans=rnd(lvl === "facil" ? 1 : 2, top); a=b*ans;
@@ -349,31 +373,6 @@ body.playing .math-banner{display:none}
       for (let i = game.bag.length-1; i > 0; i--){ const j = rnd(0,i); [game.bag[i],game.bag[j]] = [game.bag[j],game.bag[i]]; }
     }
     return game.bag.pop();
-  }
-  function opOf(text){ const s = text.match(/[+−×÷]/g) || []; return s.length > 1 ? "misto" : (s[0] || "+"); }
-
-  function makeQuestion(lvl){
-    let a,b,op,ans;
-    if (lvl === "facil"){
-      op = pick(["+","−"]);
-      if (op === "+"){ a=rnd(1,10); b=rnd(1,10); ans=a+b; }
-      else { a=rnd(2,20); b=rnd(1,a); ans=a-b; }
-      return {text:`${a} ${op} ${b}`, ans};
-    }
-    if (lvl === "medio"){
-      op = pick(["+","−","×","×"]);
-      if (op === "+"){ a=rnd(10,60); b=rnd(5,40); ans=a+b; }
-      else if (op === "−"){ a=rnd(20,100); b=rnd(5,a); ans=a-b; }
-      else { a=rnd(2,9); b=rnd(2,9); ans=a*b; }
-      return {text:`${a} ${op} ${b}`, ans};
-    }
-    // difícil
-    const kind = pick(["×","÷","mix","+"]);
-    if (kind === "×"){ a=rnd(2,9); b=rnd(2,9); return {text:`${a} × ${b}`, ans:a*b}; }
-    if (kind === "÷"){ b=rnd(2,9); ans=rnd(2,9); a=b*ans; return {text:`${a} ÷ ${b}`, ans}; }
-    if (kind === "+"){ a=rnd(50,200); b=rnd(10,99); return pick([{text:`${a} + ${b}`, ans:a+b},{text:`${a+b} − ${b}`, ans:a}]); }
-    a=rnd(2,6); b=rnd(2,6); const c=rnd(1,10);
-    return pick([{text:`${a} × ${b} + ${c}`, ans:a*b+c},{text:`${a} × ${b} − ${c}`, ans:a*b-c},{text:`${c} + ${a} × ${b}`, ans:c+a*b}]);
   }
 
   // ---------- música (gerada no navegador) ----------
@@ -471,10 +470,15 @@ body.playing .math-banner{display:none}
   document.querySelectorAll(".lvl").forEach(b => b.addEventListener("click", () => setLevel(b.dataset.lvl)));
   setLevel(level);
 
-  let mode = "normal";
-  try { if (localStorage.getItem("tm_mode") === "d4") mode = "d4"; } catch(e){}
+  let mode = ADD_SUB_MODE;
+  try {
+    const saved = localStorage.getItem("tm_mode");
+    if (Object.hasOwn(MODE_NAMES, saved)) mode = saved;
+  } catch(e){}
   function setMode(m){
     mode = m;
+    $("levelOptions").hidden = !usesLevels(m);
+    $("startBtn").textContent = usesLevels(m) ? "Começar rodada" : `Começar ${MODE_NAMES[m].toLowerCase()}`;
     document.querySelectorAll(".mode").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
     try { localStorage.setItem("tm_mode", m); } catch(e){}
   }
@@ -506,10 +510,11 @@ body.playing .math-banner{display:none}
   });
 
   function startGame(name){
-    game = {name, level, mode, bag:[], score:0, streak:0, best:0, correct:0, total:0, log:[], end: Date.now()+ROUND*1000, q:null};
+    const roundLevel = usesLevels(mode) ? level : "facil";
+    game = {name, level:roundLevel, mode, bag:[], score:0, streak:0, best:0, correct:0, total:0, log:[], end: Date.now()+ROUND*1000, q:null};
     enterFullscreen();
     document.body.classList.add("playing");
-    $("whoPlays").textContent = `${name} · ${LEVELS[level].name}${mode === "d4" ? " · Desafio das 4" : ""}`;
+    $("whoPlays").textContent = `${name} · ${categoryName(mode, roundLevel)}`;
     show("scr-play");
     $("feedback").textContent = ""; $("feedback").className = "feedback";
     nextQuestion();
@@ -522,9 +527,12 @@ body.playing .math-banner{display:none}
   }
 
   function nextQuestion(){
-    const op = game.mode === "d4" ? nextD4Op() : null;
-    let q; do { q = op ? makeOp(game.level, op) : makeQuestion(game.level); } while (game.q && q.text === game.q.text);
-    if (!q.op) q.op = opOf(q.text);
+    const op = game.mode === "d4" ? nextD4Op() : "×";
+    let q;
+    do {
+      if (game.mode === DIVISION_MODE) q = makeDivisionQuestion();
+      else q = makeOp(game.level, game.mode === ADD_SUB_MODE ? pick(["+","−"]) : op);
+    } while (game.q && q.text === game.q.text);
     game.q = q;
     $("question").textContent = q.text;
     $("answer").value = "";
@@ -563,6 +571,7 @@ body.playing .math-banner{display:none}
     } else {
       game.streak = 0;
       $("feedback").textContent = `Quase! ${game.q.text} = ${game.q.ans}`;
+      if (game.q.fact) $("feedback").textContent += ` · ${game.q.fact}`;
       $("feedback").className = "feedback no"; inp.classList.add("flash-no"); Music.sfx("no");
     }
     game.log.push({q:game.q.text, ans:game.q.ans, given:val, ok, op:game.q.op});
@@ -593,7 +602,7 @@ body.playing .math-banner{display:none}
       const c = l.filter(r => r.ok).length, sp = document.createElement("span");
       sp.textContent = `${OPS[op]} ${c}/${l.length}`; if (c/l.length < 0.5) sp.className = "fraca"; box.appendChild(sp);
     }
-    $("endMeta").textContent = `${g.name} · ${LEVELS[g.level].name}${g.mode === "d4" ? " · Desafio das 4" : ""} · ${g.correct} de ${g.total} certas (${pct}%) · maior sequência ${g.best}`;
+    $("endMeta").textContent = `${g.name} · ${categoryName(g.mode, g.level)} · ${g.correct} de ${g.total} certas (${pct}%) · maior sequência ${g.best}`;
     $("endTitle").textContent = g.correct >= 20 ? "Que fera!" : g.correct >= 10 ? "Mandou bem!" : "Fim da rodada!";
     const ul = $("review"); ul.textContent = "";
     if (!g.log.length){ const li=document.createElement("li"); li.textContent="Nenhuma resposta nesta rodada."; ul.appendChild(li); }
@@ -603,9 +612,10 @@ body.playing .math-banner{display:none}
       const b = document.createElement("span"); b.className = r.ok ? "v" : "x"; b.textContent = r.ok ? "✓" : `✗ (${r.given})`;
       li.append(a,b); ul.appendChild(li);
     });
-    $("againBtn").textContent = `Repetir ${LEVELS[g.level].name}`;
+    $("againBtn").textContent = usesLevels(g.mode) ? "Repetir rodada" : `Repetir ${MODE_NAMES[g.mode].toLowerCase()}`;
+    $("changeLevelBtn").textContent = "Trocar modo";
     $("againBtn").focus();
-    if (g.total) selectRankTab(g.mode === "d4" ? "d4" : g.level);
+    if (g.total) selectRankTab(g.mode);
     saveScore(g);
   }
 
@@ -613,7 +623,7 @@ body.playing .math-banner{display:none}
   $("againBtn").addEventListener("click", () => startGame(game.name));
   $("changeLevelBtn").addEventListener("click", () => {
     show("scr-start");
-    document.querySelector(`.lvl[data-lvl="${level}"]`).focus();
+    document.querySelector(`.mode[data-mode="${mode}"]`).focus();
   });
   $("otherBtn").addEventListener("click", () => { $("playerName").value = ""; show("scr-start"); $("playerName").focus(); });
 
@@ -641,8 +651,11 @@ body.playing .math-banner{display:none}
     const best = new Map();
     for (const r of list){
       const m = r.mode || "normal";
-      if (lvl === "d4" && m !== "d4") continue;
-      if (lvl !== "geral" && lvl !== "d4" && (r.level !== lvl || m !== "normal")) continue;
+      if (lvl === "geral"){
+        if (m !== "normal" && m !== "d4") continue;
+      } else if (LEVELS[lvl]){
+        if (m !== "normal" || r.level !== lvl) continue;
+      } else if (m !== lvl || (usesLevels(lvl) && r.level !== level)) continue;
       const k = (r.nameKey || norm(r.name||"")) + "|" + r.level + "|" + m;
       const cur = best.get(k);
       if (!cur || r.score > cur.score || (r.score === cur.score && r.at < cur.at)) best.set(k, r);
@@ -655,6 +668,7 @@ body.playing .math-banner{display:none}
   const SCHOOL_RANK_LIMIT = 10;
   function pedir(caminho, corpo){
     const op = corpo ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(corpo), cache:"no-store"} : {cache:"no-store"};
+    if (typeof AbortSignal.timeout === "function") op.signal = AbortSignal.timeout(10000);
     return fetch(API + caminho, op).then(r => r.json().catch(() => ({})).then(d => {
       if (!r.ok){ const e = new Error(d.error || "Falha"); e.status = r.status; throw e; }
       return d;
@@ -664,45 +678,106 @@ body.playing .math-banner{display:none}
   const turma = "TORNEIO DE MATEMATICA";
   let scope = "escola", online = undefined, onlineErr = false, reqId = 0, firstLoad = true, lastSent = null;
 
-  function trailFor(t){ return t === "geral" ? "" : t === "d4" ? "d4-" + level : t; }
+  function categoryName(category, selectedLevel = level){
+    if (category === "geral") return "Geral";
+    if (usesLevels(category)) return MODE_NAMES[category] + " · " + LEVELS[selectedLevel].name;
+    if (MODE_NAMES[category]) return MODE_NAMES[category];
+    return LEVELS[category].name;
+  }
+  function trailFor(t, selectedLevel = level){
+    if (t === "geral") return "";
+    return usesLevels(t) ? t + "-" + selectedLevel : t;
+  }
 
-  function filaLoad(){ try { return JSON.parse(localStorage.getItem("tm_fila") || "[]"); } catch(e){ return []; } }
-  function filaSave(f){ try { localStorage.setItem("tm_fila", JSON.stringify(f.slice(-50))); } catch(e){} }
-  let enviando = false;
+  let memoryQueue = null, syncRequest = null, retryTimer = null, retryDelay = 15000, currentScore = null;
+  function filaLoad(){
+    if (memoryQueue) return memoryQueue;
+    try {
+      const entries = JSON.parse(localStorage.getItem("tm_fila") || "[]");
+      return Array.isArray(entries) ? entries.filter(entry => entry && typeof entry === "object") : [];
+    } catch(e){ return []; }
+  }
+  function filaSave(entries){
+    try {
+      localStorage.setItem("tm_fila", JSON.stringify(entries));
+      memoryQueue = null;
+    } catch(e){ memoryQueue = entries; }
+  }
+
   async function flush(){
-    if (enviando) return null;
-    enviando = true;
-    let fila = filaLoad(), ok = 0, falhou = false;
+    let fila = filaLoad();
+    const saved = new Set(), rejected = new Set();
     while (fila.length){
       const item = fila[0];
-      try { await pedir("/api/game/result", item); ok++; }
+      const key = JSON.stringify(item);
+      try {
+        let reply;
+        try { reply = await pedir("/api/game/result", item); }
+        catch(e){
+          if (e.status !== 404 || item.game !== GAME_ID || !item.turma || item.turma === turma || !/turma/i.test(e.message)) throw e;
+          reply = await pedir("/api/game/result", {...item, turma});
+        }
+        if (reply.ok !== true || !Number.isInteger(reply.xp) || reply.xp < item.xp) break;
+        saved.add(key);
+      }
       catch(e){
-        // Dado recusado ou turma apagada: descarta. Servidor sem a rota (ainda não publicado) ou fora do ar: guarda.
-        if (e.status !== 400 && !(e.status === 404 && item.turma !== turma && /turma/i.test(e.message))){ falhou = true; break; }
+        if (e.status !== 400) break;
+        rejected.add(key);
       }
       fila = filaLoad();
-      const index = fila.findIndex((entry) => JSON.stringify(entry) === JSON.stringify(item));
+      const index = fila.findIndex(entry => JSON.stringify(entry) === key);
       if (index !== -1){ fila.splice(index, 1); filaSave(fila); }
     }
-    enviando = false;
-    return {ok, falhou, pendentes: fila.length};
+    return {saved, rejected};
+  }
+
+  function syncRanking(){
+    if (syncRequest) return syncRequest;
+    clearTimeout(retryTimer);
+    if (!filaLoad().length) return;
+
+    $("rankSync").hidden = false;
+    $("rankSyncNote").textContent = "Enviando pontuações ao ranking da escola…";
+    $("retryRankSync").hidden = false;
+    $("retryRankSync").disabled = true;
+    const request = navigator.locks?.request
+      ? navigator.locks.request("torneio-matematica-sync", flush)
+      : flush();
+    syncRequest = request.catch(() => ({saved:new Set(), rejected:new Set()})).then(({saved, rejected}) => {
+      const pending = filaLoad();
+      $("retryRankSync").disabled = false;
+      $("retryRankSync").hidden = pending.length === 0;
+      const pendingMessage = memoryQueue
+        ? "Envio pendente. Mantenha esta página aberta para uma nova tentativa."
+        : "Pontuações pendentes neste navegador. O jogo tentará enviar de novo automaticamente.";
+      $("rankSyncNote").textContent = pending.length ? pendingMessage
+        : rejected.size ? "Há pontuações recusadas pelo servidor. Elas continuam disponíveis em Este aparelho."
+        : "Pontuações sincronizadas com o ranking da escola.";
+
+      if (currentScore){
+        if (saved.has(currentScore)) $("saveNote").textContent = "Pontuação confirmada no ranking da escola.";
+        else if (rejected.has(currentScore)) $("saveNote").textContent = "O servidor recusou esta pontuação. Confira em Este aparelho.";
+        else if (pending.some(entry => JSON.stringify(entry) === currentScore)) $("saveNote").textContent = pendingMessage;
+      }
+      if (saved.size && scope !== "local") loadOnline();
+      if (pending.length){
+        retryTimer = setTimeout(syncRanking, retryDelay);
+        retryDelay = Math.min(retryDelay * 2, 120000);
+      } else retryDelay = 15000;
+    }).finally(() => { syncRequest = null; });
+    return syncRequest;
   }
 
   function sendOnline(g){
     if (g.name.trim().length < 2) return;
     const acc = g.total ? g.correct / g.total : 0;
-    const res = {game:GAME_ID, name:g.name, turma, trail:(g.mode === "d4" ? "d4-" : "") + g.level, phase:0,
+    const res = {game:GAME_ID, name:g.name, turma, trail:trailFor(g.mode, g.level), phase:0,
       xp:Math.min(3000, g.score), stars: acc >= 0.9 ? 3 : acc >= 0.7 ? 2 : 1, firstTry:Math.min(5, g.best)};
+    currentScore = JSON.stringify(res);
     lastSent = {name:shortName(g.name), turma};
     const fila = filaLoad(); fila.push(res); filaSave(fila);
     $("saveNote").textContent = "Enviando para o ranking da escola…";
-    flush().then(r => {
-      if (!r) return;
-      $("saveNote").textContent = r.falhou
-        ? "Sem conexão com o ranking da escola. A pontuação ficou guardada aqui e será enviada na próxima rodada."
-        : r.ok ? `Pontuação salva no ranking da escola · ${LEVELS[g.level].name}${g.mode === "d4" ? " · Desafio das 4" : ""}.` : "O ranking da escola recusou o envio. A pontuação está salva neste aparelho.";
-      if (scope !== "local") loadOnline();
-    });
+    syncRanking();
   }
 
   function loadOnline(){
@@ -735,11 +810,12 @@ body.playing .math-banner{display:none}
     const body = $("rankBody"); body.textContent = "";
     $("col3").textContent = tab === "geral" ? "Categorias" : "Estrelas";
     $("col3").style.textAlign = "";
-    const lvlName = tab === "geral" ? "" : tab === "d4" ? "Desafio das 4 · " + LEVELS[level].name : LEVELS[tab].name;
+    const lvlName = tab === "geral" ? "" : categoryName(tab);
     $("rankNote").textContent = "Ranking da escola"
       + (lvlName ? ", " + lvlName : "") + `. Mostra os ${SCHOOL_RANK_LIMIT} primeiros, com o primeiro nome e a inicial do sobrenome.`
-      + (tab === "geral" ? " Cada card informa quantas categorias de nível e modo têm pontuação. Os pontos são a soma da melhor rodada de cada categoria." : "")
-      + (tab === "d4" ? " O nível do Desafio é o escolhido na tela inicial." : "");
+      + (tab === "geral" ? " Soma as melhores rodadas de Todos juntos e do antigo modo Normal." : "")
+      + (LEVELS[tab] ? " Pontuações do antigo modo Normal." : "")
+      + (usesLevels(tab) ? " Veja o ranking do nível escolhido na tela inicial." : "");
     if (online === undefined) return emptyRow("Carregando ranking…");
     if (onlineErr || !online) return emptyRow("O ranking da escola não respondeu agora. Veja a aba Este aparelho ou tente de novo daqui a pouco.");
     if (!online.length) return emptyRow("Ninguém entrou neste ranking ainda. Seja o primeiro!");
@@ -759,13 +835,13 @@ body.playing .math-banner{display:none}
   function render(){
     if (scope !== "local") return renderOnline();
     $("col3").textContent = "Acertos"; $("col3").style.textAlign = "";
-    $("rankNote").textContent = "Ranking salvo neste computador ou celular. Cada aluno aparece uma vez por nível, com sua melhor pontuação.";
+    $("rankNote").textContent = "Ranking salvo neste computador ou celular. Mostra as melhores pontuações por categoria.";
     const body = $("rankBody"); body.textContent = "";
     const list = bestPerStudent(rows, tab);
     if (!list.length){
       const tr = document.createElement("tr"); const td = document.createElement("td");
       td.colSpan = 4; td.className = "empty";
-      td.textContent = tab === "geral" ? "Ninguém jogou ainda. Seja o primeiro a entrar no ranking!" : (tab === "d4" ? "Ninguém jogou o Desafio das 4 ainda." : `Ninguém jogou o nível ${LEVELS[tab].name} ainda.`);
+      td.textContent = tab === "geral" ? "Ninguém jogou ainda. Seja o primeiro a entrar no ranking!" : `Ainda não há pontuações em ${categoryName(tab)}.`;
       tr.appendChild(td); body.appendChild(tr); return;
     }
     list.forEach((r,i) => {
@@ -792,11 +868,13 @@ body.playing .math-banner{display:none}
   rows = localLoad();
   $("teacher").hidden = true;
   loadOnline();
-  flush();
-  window.addEventListener("online", () => {
-    flush().then((result) => { if (result?.ok && scope !== "local") loadOnline(); });
+  syncRanking();
+  $("retryRankSync").addEventListener("click", syncRanking);
+  window.addEventListener("online", syncRanking);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) syncRanking();
   });
-  document.querySelectorAll(".lvl").forEach(b => b.addEventListener("click", () => { if (tab === "d4" && scope !== "local") loadOnline(); }));
+  document.querySelectorAll(".lvl").forEach(b => b.addEventListener("click", () => { if (usesLevels(tab)) loadOnline(); }));
 
 
   function celebrateRecord(g){
@@ -838,7 +916,7 @@ body.playing .math-banner{display:none}
       title.textContent = name;
       if (mine){const badge = document.createElement("span");badge.className = "you-badge";badge.textContent = "Você";title.appendChild(badge);}
       const detail = document.createElement("small");
-      const category = tab === "geral" ? "Geral" : tab === "d4" ? "Desafio das 4 · " + LEVELS[level].name : LEVELS[tab].name;
+      const category = categoryName(tab);
       detail.textContent = category + " · " + cells[2].textContent + (scope === "local" ? " acertos" : tab === "geral" ? (cells[2].textContent === "1" ? " categoria" : " categorias") : "");
       info.append(title,detail);
       const score = document.createElement("div");score.className = "rank-score";score.textContent = cells[3].textContent;
