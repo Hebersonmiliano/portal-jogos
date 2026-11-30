@@ -1,0 +1,1254 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Pixel Quiz Ao Vivo</title>
+<meta name="theme-color" content="#14122b">
+<link rel="icon" type="image/svg+xml" href="../../assets/marca/icone.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<!-- Conexão ao vivo entre aparelhos (WebRTC). O navegador do apresentador é a "sala". -->
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="../../assets/vendor/qrcode.js?v=1.4.4"></script>
+<style>
+:root{
+  --fundo:#14122b; --fundo2:#1e1b3d; --cartao:#262252; --linha:#3a3570; --texto:#f4f2ff; --fraco:#a9a3d6;
+  --c0:#e4572e; --c1:#17a8a5; --c2:#e0a400; --c3:#8a4fff; --ok:#2fbf71; --erro:#e5484d; --destaque:#ffd23f;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:radial-gradient(circle at 20% 0%,#2a2360 0,var(--fundo) 60%) fixed;color:var(--texto);font-family:Nunito,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;padding:.7em 1.1em;font-weight:800;background:var(--linha);transition:transform .08s,filter .15s}
+button:hover:not(:disabled){filter:brightness(1.15)}
+button:active:not(:disabled){transform:scale(.97)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.prim{background:var(--destaque);color:#1b1640}
+.sec{background:transparent;border:2px solid var(--linha)}
+.perigo{background:var(--erro)}
+.peq{padding:.4em .7em;font-size:.85rem;border-radius:9px}
+input,select,textarea{background:#110f26;border:2px solid var(--linha);border-radius:10px;padding:.55em .7em;width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--destaque)}
+label{font-weight:700;font-size:.9rem;color:var(--fraco)}
+h1,h2,h3{margin:.2em 0 .5em}
+.logo{font-family:"Press Start 2P",monospace;font-size:clamp(1.1rem,3.5vw,1.9rem);line-height:1.5;color:var(--destaque);text-shadow:3px 3px 0 #5a2bd6}
+.tela{display:none;min-height:100vh;padding:clamp(12px,3vw,32px);max-width:1100px;margin:0 auto}
+.tela.ativa{display:block}
+.centro{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:calc(100vh - 64px)}
+.linha{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.entre{justify-content:space-between}
+.cartao{background:var(--cartao);border:2px solid var(--linha);border-radius:16px;padding:1rem 1.1rem;margin:.8rem 0}
+.fraco{color:var(--fraco)}
+.vazio{color:var(--fraco);text-align:center;padding:1.5rem}
+.grade2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.7rem}
+.aviso{background:#3b1d2a;border:2px solid var(--erro);border-radius:10px;padding:.4em .7em;font-size:.85rem;font-weight:700}
+.bom{background:#163a2a;border-color:var(--ok)}
+.chip{display:inline-flex;align-items:center;gap:.3em;background:var(--linha);border-radius:999px;padding:.25em .75em;font-weight:800;font-size:.85rem}
+/* início */
+.menu-ini{display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center;margin:1.2rem 0}
+.menu-ini button{font-size:1.05rem;padding:.9em 1.4em}
+.quiz-item{display:flex;gap:.8rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.quiz-item h3{margin:0}
+/* editor */
+.perg{border-left:6px solid var(--c3)}
+.perg[data-tipo=mc]{border-left-color:var(--c0)} .perg[data-tipo=vf]{border-left-color:var(--c1)}
+.perg[data-tipo=texto]{border-left-color:var(--c2)} .perg[data-tipo=ordem]{border-left-color:var(--c3)}
+.perg[data-tipo=estimativa]{border-left-color:#3d8bff} .perg[data-tipo=enquete]{border-left-color:#ff5fa2}
+.perg textarea{min-height:58px;resize:vertical}
+.opc-ed{display:flex;gap:.4rem;align-items:center;margin:.3rem 0}
+.opc-ed input[type=radio]{width:auto;transform:scale(1.4);accent-color:var(--ok)}
+.opc-ed .letra{flex:0 0 2rem}
+.campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.5rem;margin-top:.5rem}
+.add-tipos{display:flex;gap:.4rem;flex-wrap:wrap}
+.barra-ed{position:sticky;top:0;z-index:5;background:var(--fundo);padding:.6rem 0;border-bottom:2px solid var(--linha)}
+/* alternativas */
+.letra{display:inline-grid;place-items:center;width:2rem;height:2rem;border-radius:8px;background:rgba(0,0,0,.28);font-family:"Press Start 2P",monospace;font-size:.75rem}
+.barok{background:var(--ok)}.c0{background:var(--c0)}.c1{background:var(--c1)}.c2{background:var(--c2);color:#1b1640}.c3{background:var(--c3)}
+.resp{display:grid;gap:.7rem;margin-top:1rem}
+.resp-mc,.resp-enquete,.resp-vf{grid-template-columns:1fr 1fr}
+.opc{display:flex;align-items:center;gap:.7rem;text-align:left;font-size:clamp(1rem,2.6vw,1.35rem);min-height:clamp(70px,14vh,130px);padding:.8rem 1rem;border-radius:16px;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+.opc.escolhida{outline:4px solid #fff}
+.resp-texto,.resp-estimativa,.resp-ordem{grid-template-columns:1fr}
+.grande{font-size:1.4rem;padding:.7em .9em}
+.ordem-esc{min-height:3rem;display:flex;flex-direction:column;gap:.4rem}
+.ordem-item{display:flex;gap:.6rem;align-items:center;justify-content:flex-start;text-align:left;font-size:1.05rem;background:var(--cartao);border:2px solid var(--linha)}
+.ordem-item .num{display:inline-grid;place-items:center;width:1.8rem;height:1.8rem;border-radius:50%;background:var(--c3);font-weight:900}
+.ordem-item.usado{opacity:.35}
+.valor-est{font-family:"Press Start 2P",monospace;font-size:clamp(1.3rem,5vw,2.4rem);color:var(--destaque);text-align:center;margin:.3rem 0}
+input[type=range]{accent-color:var(--destaque);padding:0;border:0;background:none;height:2.2rem}
+/* apresentador */
+.pin-box{background:#fff;color:#1b1640;border-radius:18px;padding:.6rem 1.4rem;display:inline-block}
+.pin-box small{display:block;font-weight:800}
+.pin{font-family:"Press Start 2P",monospace;font-size:clamp(1.8rem,6vw,3.4rem);letter-spacing:.15em}
+.jogadores{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin:1rem 0;max-width:900px}
+.jogadores .chip{font-size:1.05rem;padding:.4em 1em;animation:pula .35s}
+.jogadores .chip.off{opacity:.4}
+@keyframes pula{from{transform:scale(.4)}to{transform:scale(1)}}
+.topo-q{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.q-texto{font-size:clamp(1.4rem,4vw,2.6rem);font-weight:900;text-align:center;background:#fff;color:#1b1640;border-radius:16px;padding:1rem 1.2rem;margin:1rem 0}
+.relogio{display:grid;place-items:center;width:clamp(64px,10vw,96px);aspect-ratio:1;border-radius:50%;background:var(--c3);font-family:"Press Start 2P",monospace;font-size:clamp(1rem,2.6vw,1.6rem)}
+.relogio.alerta{background:var(--erro);animation:pulsa .5s infinite alternate}
+@keyframes pulsa{to{transform:scale(1.08)}}
+.barra-tempo{height:10px;border-radius:9px;background:var(--linha);overflow:hidden;margin:.5rem 0}
+.barra-tempo i{display:block;height:100%;width:100%;background:var(--destaque);transition:width .1s linear}
+.dist{display:flex;align-items:flex-end;justify-content:center;gap:1rem;height:240px;margin:1rem 0}
+.dist .col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;width:min(140px,22vw);height:100%}
+.dist .bar{width:100%;border-radius:10px 10px 0 0;min-height:8px;transition:height .6s}
+.dist .n{font-weight:900;font-size:1.3rem}
+.dist .rot{font-weight:800;margin-top:.3rem;text-align:center;font-size:.95rem}
+.certa-box{background:var(--ok);border-radius:14px;padding:.7rem 1rem;font-weight:900;font-size:1.3rem;text-align:center}
+.expl{background:var(--cartao);border-radius:14px;padding:.7rem 1rem;margin-top:.8rem;text-align:center}
+.ranking{list-style:none;padding:0;margin:1rem auto;max-width:700px}
+.ranking li{display:flex;justify-content:space-between;align-items:center;background:var(--cartao);border-radius:12px;padding:.7rem 1rem;margin:.45rem 0;font-size:1.25rem;font-weight:800;animation:pula .3s both}
+.ranking li .ganho{color:var(--ok);font-size:.9rem;margin-left:.6rem}
+.podio{display:flex;align-items:flex-end;justify-content:center;gap:1rem;margin:1.5rem 0}
+.degrau{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;width:min(200px,28vw);border-radius:14px 14px 0 0;padding:.8rem .4rem;font-weight:900;animation:sobe .9s both}
+.degrau .nome{font-size:clamp(1rem,2.5vw,1.5rem);word-break:break-word;text-align:center}
+.degrau .med{font-size:2.4rem}
+@keyframes sobe{from{transform:translateY(120%);opacity:0}}
+/* jogador */
+.feedback{border-radius:22px;padding:2rem 1rem;width:min(520px,100%)}
+.feedback.ok{background:var(--ok)} .feedback.erro{background:var(--erro)} .feedback.neutro{background:var(--c3)}
+.feedback .icone{font-size:4rem}
+.cab-jog{display:flex;justify-content:space-between;align-items:center;font-weight:800}
+.q-jog{font-size:clamp(1.1rem,3.5vw,1.6rem);font-weight:900;text-align:center;margin:.6rem 0}
+.status{min-height:1.4em;font-weight:800;margin-top:.6rem}
+/* ia */
+.prompt-box{white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace;font-size:.8rem;max-height:220px;overflow:auto;background:#0d0b1f;border-radius:10px;padding:.7rem}
+.prev-item{display:flex;gap:.6rem;align-items:flex-start}
+.prev-item input{width:auto;margin-top:.3rem;transform:scale(1.3)}
+.tag{font-size:.75rem;font-weight:900;padding:.15em .5em;border-radius:6px;background:var(--linha);margin-right:.4rem}
+/* confete */
+.confete{position:fixed;top:-12px;width:10px;height:14px;z-index:50;pointer-events:none;animation:cai linear forwards}
+@keyframes cai{to{transform:translateY(110vh) rotate(720deg)}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#fff;color:#1b1640;font-weight:800;padding:.6em 1.2em;border-radius:12px;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+@media (max-width:560px){.resp-mc,.resp-enquete{grid-template-columns:1fr}.opc{min-height:62px}}
+</style>
+</head>
+<body>
+
+<!-- ============ INÍCIO ============ -->
+<section class="tela" id="t-inicio">
+  <div class="linha entre">
+    <div class="logo">PIXEL QUIZ<br>AO VIVO</div>
+    <button class="sec peq" data-ir="ajuda">Como funciona?</button>
+  </div>
+  <p class="fraco">Crie quizzes com 6 tipos de atividade, gere perguntas com IA e jogue ao vivo: a turma entra pelo celular com um PIN.</p>
+  <div class="menu-ini">
+    <button class="prim" id="b-novo">＋ Criar quiz</button>
+    <button class="c3" id="b-novo-ia">✨ Criar com IA</button>
+    <button class="c1" data-ir="entrar">📱 Entrar num jogo</button>
+    <label class="sec" style="display:inline-flex;align-items:center;border:2px solid var(--linha);border-radius:12px;padding:.9em 1.4em;cursor:pointer;color:var(--texto);font-size:1.05rem">⤒ Importar arquivo<input type="file" id="f-importar" accept=".json,application/json" hidden></label>
+  </div>
+  <h2>Meus quizzes</h2>
+  <div id="lista-quizzes"></div>
+  <p class="fraco" style="font-size:.85rem">Os quizzes ficam salvos neste navegador. Use “Baixar” para guardar uma cópia ou levar para outro computador.</p>
+</section>
+
+<!-- ============ AJUDA ============ -->
+<section class="tela" id="t-ajuda">
+  <button class="sec peq" data-ir="inicio">← Voltar</button>
+  <h1>Como funciona</h1>
+  <div class="cartao"><h3>1. Crie o quiz</h3>Escreva as perguntas ou use <b>Gerar com IA</b>: informe o tema, copie o pedido pronto para o Claude (ou outra IA), cole a resposta de volta e revise antes de salvar.</div>
+  <div class="cartao"><h3>2. Jogue ao vivo</h3>Abra o quiz no computador ligado ao projetor e clique em <b>Jogar ao vivo</b>. Os alunos abrem o link (ou leem o QR Code) no celular e digitam o PIN e um apelido. O seu navegador é a sala: não feche esta aba durante o jogo.</div>
+  <div class="cartao"><h3>3. Pontuação</h3>Acertar vale até 1000 pontos: quanto mais rápido, mais pontos. Perguntas “valendo dobro” valem até 2000. Acertos seguidos dão bônus de sequência. Na estimativa, quanto mais perto do valor certo, mais pontos. Enquetes não valem pontos.</div>
+  <div class="cartao"><h3>Tipos de atividade</h3>
+    <b>Múltipla escolha</b> (2 a 4 alternativas) · <b>Verdadeiro ou falso</b> · <b>Digite a resposta</b> (aceita acentos e pequenos erros de digitação) · <b>Ordenar</b> (toque nos itens na ordem certa) · <b>Estimativa</b> (escolha um número) · <b>Enquete</b> (opinião, sem resposta certa).</div>
+  <div class="cartao"><h3>Treinar sozinho</h3>Joga o quiz neste aparelho, sem conexão com outros. Bom para revisar ou testar as perguntas.</div>
+  <div class="cartao"><h3>Conexão</h3>O jogo ao vivo precisa de internet. Algumas redes muito restritas bloqueiam a conexão entre aparelhos; se isso acontecer, teste com os dados móveis ou com outra rede.</div>
+</section>
+
+<!-- ============ EDITOR ============ -->
+<section class="tela" id="t-editor">
+  <div class="barra-ed">
+    <div class="linha entre">
+      <button class="sec peq" id="ed-voltar">← Meus quizzes</button>
+      <span class="fraco" id="ed-salvo">Salvo</span>
+    </div>
+    <div class="linha" style="margin-top:.5rem">
+      <input id="ed-titulo" placeholder="Título do quiz" style="flex:1;min-width:200px;font-size:1.2rem;font-weight:800">
+      <button class="c3" id="ed-ia">✨ Gerar com IA</button>
+      <button class="c1" id="ed-solo">▶ Treinar</button>
+      <button class="prim" id="ed-jogar">📡 Jogar ao vivo</button>
+    </div>
+  </div>
+  <p class="fraco" id="ed-contagem"></p>
+  <div id="ed-lista"></div>
+  <div class="cartao">
+    <b>Adicionar pergunta:</b>
+    <div class="add-tipos" id="ed-add" style="margin-top:.5rem"></div>
+  </div>
+</section>
+
+<!-- ============ GERADOR COM IA ============ -->
+<section class="tela" id="t-ia">
+  <button class="sec peq" id="ia-voltar">← Voltar ao quiz</button>
+  <h1>✨ Gerar perguntas com IA</h1>
+  <div class="cartao">
+    <h3>1. Diga o que você quer</h3>
+    <div class="grade2">
+      <div><label>Tema ou assunto *</label><input id="ia-tema" placeholder="Ex.: Sistema Solar, Revolução Francesa, laços em JavaScript"></div>
+      <div><label>Público</label><select id="ia-publico"><option>Ensino Fundamental I</option><option>Ensino Fundamental II</option><option selected>Ensino Médio</option><option>Curso técnico</option><option>Ensino superior</option><option>Público geral</option></select></div>
+      <div><label>Quantidade</label><select id="ia-qtd"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></div>
+      <div><label>Dificuldade</label><select id="ia-dif"><option>fácil</option><option selected>média</option><option>difícil</option><option>misturada (fácil → difícil)</option></select></div>
+    </div>
+    <label style="display:block;margin-top:.7rem">Tipos de atividade</label>
+    <div class="linha" id="ia-tipos"></div>
+    <label style="display:block;margin-top:.7rem">Texto-base (opcional): cole um trecho da aula, apostila ou artigo para as perguntas saírem só dele</label>
+    <textarea id="ia-base" rows="4" maxlength="15000" placeholder="Opcional"></textarea>
+  </div>
+  <div class="cartao">
+    <h3>2. Copie o pedido e cole na IA</h3>
+    <div class="linha"><button class="prim" id="ia-copiar">📋 Copiar pedido</button><a href="https://claude.ai/new" target="_blank" rel="noopener"><button class="c3" type="button">Abrir o Claude ↗</button></a><span class="fraco">Também funciona com outras IAs de conversa.</span></div>
+    <details style="margin-top:.6rem"><summary class="fraco">Ver o pedido</summary><div class="prompt-box" id="ia-prompt"></div></details>
+  </div>
+  <div class="cartao">
+    <h3>3. Cole a resposta da IA aqui</h3>
+    <textarea id="ia-resposta" rows="6" placeholder='Cole aqui tudo o que a IA respondeu (o JSON com as perguntas).'></textarea>
+    <div class="linha" style="margin-top:.6rem"><button class="prim" id="ia-ler">Revisar perguntas</button><span class="status" id="ia-status"></span></div>
+  </div>
+  <div id="ia-previa"></div>
+</section>
+
+<!-- ============ ENTRAR (JOGADOR) ============ -->
+<section class="tela" id="t-entrar">
+  <button class="sec peq" data-ir="inicio">← Início</button>
+  <div class="centro">
+    <div class="logo">PIXEL QUIZ</div>
+    <div class="cartao" style="width:min(420px,100%)">
+      <label>PIN do jogo</label>
+      <input id="j-pin" inputmode="numeric" maxlength="6" placeholder="000000" class="grande" style="text-align:center;letter-spacing:.2em;font-weight:900">
+      <label style="display:block;margin-top:.7rem">Seu apelido</label>
+      <input id="j-nome" maxlength="16" placeholder="Apelido" class="grande" style="text-align:center;font-weight:800">
+      <button class="prim grande" id="j-entrar" style="width:100%;margin-top:1rem">Entrar</button>
+      <div class="status" id="j-status"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ JOGADOR: MENSAGEM ============ -->
+<section class="tela" id="t-jmsg">
+  <div class="centro">
+    <div class="chip" id="jm-nome"></div>
+    <h1 id="jm-titulo" style="font-size:clamp(1.6rem,6vw,2.6rem)"></h1>
+    <p class="fraco" id="jm-sub" style="font-size:1.15rem"></p>
+    <div id="jm-extra"></div>
+  </div>
+</section>
+
+<!-- ============ JOGADOR: RESPONDER ============ -->
+<section class="tela" id="t-jresp">
+  <div class="cab-jog"><span id="jr-num"></span><span class="chip" id="jr-pontos"></span></div>
+  <div class="barra-tempo"><i id="jr-barra"></i></div>
+  <div class="q-jog" id="jr-texto"></div>
+  <div id="jr-area"></div>
+</section>
+
+<!-- ============ JOGADOR: RESULTADO ============ -->
+<section class="tela" id="t-jfb">
+  <div class="centro"><div class="feedback" id="jf-box"></div></div>
+</section>
+
+<!-- ============ APRESENTADOR: SALA ============ -->
+<section class="tela" id="t-hlobby">
+  <div class="linha entre"><button class="sec peq" id="hl-sair">✕ Encerrar sala</button><button class="sec peq" data-tela-cheia>⛶ Tela cheia</button></div>
+  <div class="centro" style="min-height:auto;padding-top:1rem">
+    <h2 id="hl-titulo"></h2>
+    <div class="linha" style="justify-content:center;gap:1.5rem">
+      <div>
+        <p style="font-size:1.15rem;margin:.2rem">Entre pelo celular em</p>
+        <p style="font-weight:900;font-size:1.05rem;word-break:break-all;max-width:520px" id="hl-link"></p>
+        <div class="pin-box"><small>PIN do jogo</small><span class="pin" id="hl-pin">······</span></div>
+        <div class="linha" style="justify-content:center;margin-top:.5rem"><button class="sec peq" id="hl-copiar">Copiar link</button></div>
+      </div>
+      <div id="hl-qr" role="img" aria-label="QR Code para entrar" style="width:190px;height:190px;border-radius:12px;background:#fff;padding:6px;display:none"></div>
+    </div>
+    <div class="status" id="hl-status"></div>
+    <h3><span id="hl-qtd">0</span> jogador(es) na sala</h3>
+    <div class="jogadores" id="hl-jogadores"></div>
+    <p class="fraco" style="font-size:.85rem">Clique num nome para remover o jogador.</p>
+    <button class="prim grande" id="hl-comecar" disabled>Começar ▶</button>
+  </div>
+</section>
+
+<!-- ============ APRESENTADOR: PERGUNTA ============ -->
+<section class="tela" id="t-hq">
+  <div class="topo-q">
+    <span class="chip" id="hq-num"></span>
+    <span class="chip" id="hq-tipo"></span>
+    <span class="chip" id="hq-resp"></span>
+  </div>
+  <div class="q-texto" id="hq-texto"></div>
+  <div class="linha" style="justify-content:center;gap:1.5rem">
+    <div class="relogio" id="hq-relogio"></div>
+  </div>
+  <div id="hq-area"></div>
+  <div class="linha" style="justify-content:flex-end;margin-top:1rem">
+    <button class="sec peq" data-tela-cheia>⛶</button>
+    <button class="sec" id="hq-encerrar">Encerrar tempo ⏭</button>
+  </div>
+</section>
+
+<!-- ============ APRESENTADOR: RESULTADO DA PERGUNTA ============ -->
+<section class="tela" id="t-hres">
+  <div class="topo-q"><span class="chip" id="hr-num"></span><button class="prim" id="hr-seguir">Ver ranking ▶</button></div>
+  <div class="q-texto" id="hr-texto" style="font-size:clamp(1.1rem,3vw,1.8rem)"></div>
+  <div id="hr-certa"></div>
+  <div id="hr-dist"></div>
+  <div id="hr-expl"></div>
+</section>
+
+<!-- ============ APRESENTADOR: RANKING ============ -->
+<section class="tela" id="t-hrank">
+  <div class="topo-q"><h1>🏆 Ranking</h1><button class="prim grande" id="hk-prox">Próxima ▶</button></div>
+  <ol class="ranking" id="hk-lista"></ol>
+</section>
+
+<!-- ============ APRESENTADOR: PÓDIO ============ -->
+<section class="tela" id="t-hfim">
+  <div class="centro" style="min-height:auto">
+    <h1 class="logo">PÓDIO</h1>
+    <div class="podio" id="hf-podio"></div>
+    <ol class="ranking" id="hf-lista" style="width:100%"></ol>
+    <div class="linha" style="justify-content:center">
+      <button class="c1" id="hf-csv">⤓ Baixar resultados (planilha)</button>
+      <button class="prim" id="hf-novo">Jogar de novo</button>
+      <button class="sec" id="hf-sair">Voltar ao início</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TREINO SOLO ============ -->
+<section class="tela" id="t-solo">
+  <div class="cab-jog"><button class="sec peq" id="so-sair">✕ Sair</button><span id="so-num"></span><span class="chip" id="so-pontos"></span></div>
+  <div class="barra-tempo"><i id="so-barra"></i></div>
+  <div class="q-texto" id="so-texto"></div>
+  <div id="so-area"></div>
+</section>
+<section class="tela" id="t-solofb">
+  <div class="centro"><div class="feedback" id="sf-box"></div></div>
+</section>
+
+<script>
+'use strict';
+// ================================================================
+//  Utilidades
+// ================================================================
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const LETRAS = ['A','B','C','D'];
+const PREFIXO = 'pixelquiz-v1-';
+const TIPOS = { mc:'Múltipla escolha', vf:'Verdadeiro ou falso', texto:'Digite a resposta', ordem:'Ordenar', estimativa:'Estimativa', enquete:'Enquete' };
+const ICONES = { mc:'🔤', vf:'✔✘', texto:'⌨', ordem:'↕', estimativa:'🎚', enquete:'📊' };
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+
+function mostrar(id){
+  document.querySelectorAll('.tela').forEach(t => t.classList.toggle('ativa', t.id === 't-' + id));
+  window.scrollTo(0, 0);
+}
+function toast(msg){
+  const d = document.createElement('div'); d.className = 'toast'; d.textContent = msg;
+  document.body.append(d); setTimeout(() => d.remove(), 2600);
+}
+function embaralhar(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function norm(s){ return String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); }
+function lev(a, b){
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  const d = Array.from({length: a.length + 1}, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function copiar(txt){
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(txt).then(() => toast('Copiado!'));
+  const t = document.createElement('textarea'); t.value = txt; document.body.append(t); t.select();
+  try { document.execCommand('copy'); toast('Copiado!'); } catch (e) { toast('Não consegui copiar'); } t.remove();
+}
+function baixar(nome, conteudo, tipo){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([conteudo], {type: tipo}));
+  a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+let AC;
+function som(tipo){
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const seq = { tick:[[880,.05]], ok:[[660,.1],[880,.18]], erro:[[260,.15],[200,.25]], fim:[[523,.15],[659,.15],[784,.15],[1047,.45]], entra:[[520,.06],[780,.09]], prep:[[440,.1],[440,.1],[660,.2]] }[tipo];
+    let t = AC.currentTime;
+    for (const [f, d] of seq){
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.type = 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(.14, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+      o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d); t += d * .95;
+    }
+  } catch (e) {}
+}
+function confete(){
+  const cores = ['#e4572e','#17a8a5','#e0a400','#8a4fff','#ffd23f','#2fbf71'];
+  for (let i = 0; i < 120; i++){
+    const c = document.createElement('div'); c.className = 'confete';
+    c.style.left = Math.random() * 100 + 'vw'; c.style.background = cores[i % cores.length];
+    c.style.animationDuration = 2 + Math.random() * 2.5 + 's'; c.style.animationDelay = Math.random() * 1.2 + 's';
+    document.body.append(c); setTimeout(() => c.remove(), 6000);
+  }
+}
+document.addEventListener('click', e => {
+  const ir = e.target.closest('[data-ir]'); if (ir) mostrar(ir.dataset.ir);
+  if (e.target.closest('[data-tela-cheia]')){
+    if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {});
+  }
+});
+
+// Cronômetro: atualiza barra/relógio e chama aoAcabar. Devolve função para parar.
+function cronometro(seg, aoTick, aoAcabar){
+  const t0 = performance.now(); let ultimo = -1, parado = false;
+  const id = setInterval(() => {
+    if (parado) return;
+    const rest = Math.max(0, seg - (performance.now() - t0) / 1000);
+    aoTick(rest, rest / seg);
+    const s = Math.ceil(rest);
+    if (s !== ultimo && s <= 5 && s > 0) som('tick');
+    ultimo = s;
+    if (rest <= 0){ parar(); aoAcabar(); }
+  }, 100);
+  aoTick(seg, 1);
+  function parar(){ parado = true; clearInterval(id); }
+  return parar;
+}
+
+// ================================================================
+//  Perguntas: modelos, validação, correção, pontuação
+// ================================================================
+const MODELOS = {
+  mc: () => ({tipo:'mc', texto:'', opcoes:['','','',''], correta:0}),
+  vf: () => ({tipo:'vf', texto:'', correta:true}),
+  texto: () => ({tipo:'texto', texto:'', aceitas:[]}),
+  ordem: () => ({tipo:'ordem', texto:'', itens:['','','','','']}),
+  estimativa: () => ({tipo:'estimativa', texto:'', min:0, max:100, resposta:50, tolerancia:5, unidade:''}),
+  enquete: () => ({tipo:'enquete', texto:'', opcoes:['','','','']}),
+};
+function nova(tipo){ return Object.assign(MODELOS[tipo](), {tempo: (tipo === 'texto' || tipo === 'ordem') ? 30 : 20, dobro:false, explicacao:''}); }
+
+const APELIDOS_TIPO = { mc:'mc', multipla:'mc', multipla_escolha:'mc', quiz:'mc', alternativas:'mc', vf:'vf', verdadeiro_falso:'vf', verdadeiro_ou_falso:'vf', true_false:'vf', texto:'texto', digitar:'texto', digite:'texto', resposta_curta:'texto', ordem:'ordem', ordenar:'ordem', sequencia:'ordem', estimativa:'estimativa', numero:'estimativa', slider:'estimativa', enquete:'enquete', opiniao:'enquete', poll:'enquete' };
+
+// Recebe uma pergunta "solta" (da IA, de arquivo ou do editor) e devolve uma pergunta limpa, ou lança um erro em português.
+function normalizar(p){
+  if (!p || typeof p !== 'object') throw 'não é uma pergunta válida';
+  const tipo = APELIDOS_TIPO[norm(p.tipo || 'mc').replace(/ /g, '_')];
+  if (!tipo) throw `tipo desconhecido (“${p.tipo}”)`;
+  const texto = String(p.texto ?? p.pergunta ?? '').trim();
+  if (!texto) throw 'falta o texto da pergunta';
+  const q = { tipo, texto: texto.slice(0, 300), tempo: clamp(parseInt(p.tempo) || 20, 5, 240), dobro: !!p.dobro, explicacao: String(p.explicacao ?? '').trim().slice(0, 400) };
+  const lista = (v, min, max, nome) => {
+    if (!Array.isArray(v)) throw `faltam ${nome}`;
+    const l = v.map(x => String(x ?? '').trim()).filter(Boolean).map(x => x.slice(0, 120));
+    if (l.length < min) throw `precisa de pelo menos ${min} ${nome} preenchidas`;
+    if (l.length > max) throw `no máximo ${max} ${nome}`;
+    return l;
+  };
+  switch (tipo){
+    case 'mc': {
+      q.opcoes = lista(p.opcoes ?? p.alternativas, 2, 4, 'alternativas');
+      let c = p.correta;
+      if (typeof c === 'string' && !/^\d+$/.test(c.trim())){
+        const L = LETRAS.indexOf(c.trim().toUpperCase());
+        c = L >= 0 && c.trim().length === 1 ? L : q.opcoes.findIndex(o => norm(o) === norm(c));
+      }
+      c = parseInt(c);
+      if (!(c >= 0 && c < q.opcoes.length)) throw 'marque qual alternativa é a correta';
+      q.correta = c; break;
+    }
+    case 'vf': {
+      let c = p.correta;
+      if (typeof c === 'string') c = ['true','verdadeiro','v','sim','certo'].includes(norm(c)) ? true : ['false','falso','f','nao','errado'].includes(norm(c)) ? false : null;
+      if (typeof c !== 'boolean') throw 'diga se é verdadeiro ou falso';
+      q.correta = c; break;
+    }
+    case 'texto': {
+      const a = typeof p.aceitas === 'string' ? p.aceitas.split(';') : (p.aceitas ?? p.respostas ?? (p.resposta != null ? [p.resposta] : null));
+      q.aceitas = lista(a, 1, 10, 'respostas aceitas').map(x => x.slice(0, 60));
+      break;
+    }
+    case 'ordem': q.itens = lista(p.itens, 2, 6, 'itens'); break;
+    case 'estimativa': {
+      const n = k => Number(String(p[k] ?? '').replace(',', '.'));
+      Object.assign(q, { min: n('min'), max: n('max'), resposta: n('resposta'), tolerancia: Math.abs(n('tolerancia')) || 0, unidade: String(p.unidade ?? '').trim().slice(0, 20) });
+      if (![q.min, q.max, q.resposta, q.tolerancia].every(Number.isFinite)) throw 'preencha mínimo, máximo, resposta e margem com números';
+      if (q.min >= q.max) throw 'o mínimo precisa ser menor que o máximo';
+      if (q.resposta < q.min || q.resposta > q.max) throw 'a resposta precisa estar entre o mínimo e o máximo';
+      q.passo = [q.min, q.max, q.resposta].every(Number.isInteger) && (q.max - q.min) <= 100000 ? 1 : 0.1;
+      break;
+    }
+    case 'enquete': q.opcoes = lista(p.opcoes ?? p.alternativas, 2, 4, 'opções'); break;
+  }
+  return q;
+}
+// Do editor (com campos vazios) para o jogo.
+function limpar(p){
+  const c = JSON.parse(JSON.stringify(p));
+  if (c.tipo === 'mc' && Array.isArray(c.opcoes)){
+    const keep = []; let nc = -1;
+    c.opcoes.forEach((o, i) => { if (String(o).trim()){ if (i === c.correta) nc = keep.length; keep.push(o); } });
+    if (keep.length >= 2 && nc < 0) throw 'a alternativa marcada como correta está vazia';
+    c.opcoes = keep; c.correta = nc;
+  }
+  return normalizar(c);
+}
+// Do jogo para o editor (com espaços vazios para preencher).
+function paraEditor(q){
+  const c = JSON.parse(JSON.stringify(q)); delete c.passo;
+  const pad = (a, n) => { a = a.slice(); while (a.length < n) a.push(''); return a; };
+  if (c.opcoes) c.opcoes = pad(c.opcoes, 4);
+  if (c.tipo === 'ordem') c.itens = pad(c.itens, 5);
+  return c;
+}
+// O que o celular recebe (sem a resposta!).
+function pacote(q, idx, total){
+  const b = { t:'q', idx, total, tipo:q.tipo, texto:q.texto, tempo:q.tempo, dobro:q.dobro };
+  if (q.tipo === 'mc' || q.tipo === 'enquete') b.opcoes = q.opcoes;
+  if (q.tipo === 'ordem'){
+    let it = embaralhar(q.itens), n = 0;
+    while (it.every((x, i) => x === q.itens[i]) && n++ < 10) it = embaralhar(q.itens);
+    b.itens = it;
+  }
+  if (q.tipo === 'estimativa') Object.assign(b, { min:q.min, max:q.max, passo:q.passo, unidade:q.unidade });
+  return b;
+}
+function corrigir(q, v){
+  switch (q.tipo){
+    case 'mc': case 'vf': return { certo: v === q.correta, fator: 1 };
+    case 'texto': {
+      const n = norm(v);
+      return { certo: !!n && q.aceitas.some(a => { const na = norm(a); return na === n || (na.length >= 5 && lev(na, n) <= 1); }), fator: 1 };
+    }
+    case 'ordem': return { certo: Array.isArray(v) && v.length === q.itens.length && v.every((x, i) => x === q.itens[i]), fator: 1 };
+    case 'estimativa': {
+      const x = Number(v), d = Math.abs(x - q.resposta);
+      if (!Number.isFinite(x) || d > q.tolerancia) return { certo: false, fator: 0 };
+      return { certo: true, fator: q.tolerancia ? 1 - 0.5 * d / q.tolerancia : 1 };
+    }
+    case 'enquete': return { certo: null, fator: 0 };
+  }
+}
+function pontuar(q, r, seg, seq){
+  if (!r.certo) return 0;
+  const base = Math.round(1000 * (1 - 0.5 * Math.min(seg / q.tempo, 1)) * r.fator) * (q.dobro ? 2 : 1);
+  return base + (seq >= 2 ? 100 * Math.min(seq - 1, 5) : 0);
+}
+// Sem separador de milhar abaixo de 10 000, para anos aparecerem como 1969 (e não 1.969).
+function fmtNum(n){ n = Number(n); return n.toLocaleString('pt-BR', {maximumFractionDigits: 2, useGrouping: Math.abs(n) >= 10000}); }
+function respostaCerta(q){
+  switch (q.tipo){
+    case 'mc': return `${LETRAS[q.correta]}) ${q.opcoes[q.correta]}`;
+    case 'vf': return q.correta ? 'Verdadeiro' : 'Falso';
+    case 'texto': return q.aceitas.join(' / ');
+    case 'ordem': return q.itens.join(' → ');
+    case 'estimativa': return `${fmtNum(q.resposta)} ${q.unidade}`.trim() + (q.tolerancia ? ` (vale de ${fmtNum(q.resposta - q.tolerancia)} a ${fmtNum(q.resposta + q.tolerancia)})` : '');
+    default: return '';
+  }
+}
+// Avalia a resposta de um jogador e atualiza pontos/sequência. Usado no ao vivo e no treino.
+function aplicar(j, q, resp){
+  let r = null;
+  if (resp) r = corrigir(q, resp.v);
+  if (q.tipo === 'enquete'){ j.ganho = 0; j.certo = null; return; }
+  if (r && r.certo){ j.seq++; j.acertos++; j.ganho = pontuar(q, r, resp.seg, j.seq); j.certo = true; }
+  else { j.seq = 0; j.ganho = 0; j.certo = false; }
+  j.pontos += j.ganho;
+}
+
+// Monta os botões/campos de resposta (celular e treino). Chama enviar(valor) uma vez.
+function montarResposta(el, b, enviar){
+  let feito = false;
+  const fim = v => { if (feito) return; feito = true; el.querySelectorAll('button,input').forEach(x => x.disabled = true); enviar(v); };
+  el.innerHTML = ''; el.className = 'resp resp-' + b.tipo;
+  const botao = (html, cls, fn) => { const bt = document.createElement('button'); bt.className = cls; bt.innerHTML = html; bt.onclick = fn; el.append(bt); return bt; };
+  if (b.tipo === 'mc' || b.tipo === 'enquete'){
+    b.opcoes.forEach((o, i) => { const bt = botao(`<span class="letra">${LETRAS[i]}</span><span>${esc(o)}</span>`, 'opc c' + i, () => { bt.classList.add('escolhida'); fim(i); }); });
+  } else if (b.tipo === 'vf'){
+    const v = botao('<span class="letra">V</span><span>Verdadeiro</span>', 'opc c1', () => { v.classList.add('escolhida'); fim(true); });
+    const f = botao('<span class="letra">F</span><span>Falso</span>', 'opc c0', () => { f.classList.add('escolhida'); fim(false); });
+  } else if (b.tipo === 'texto'){
+    el.innerHTML = '<input class="grande" maxlength="60" placeholder="Digite sua resposta" autocomplete="off" autocapitalize="off"><button class="prim grande">Enviar</button>';
+    const inp = el.querySelector('input'), bt = el.querySelector('button');
+    const ok = () => { if (inp.value.trim()) fim(inp.value.trim()); };
+    bt.onclick = ok; inp.onkeydown = e => { if (e.key === 'Enter') ok(); };
+    setTimeout(() => inp.focus(), 50);
+  } else if (b.tipo === 'ordem'){
+    const escolha = [];
+    el.innerHTML = '<p class="fraco" style="margin:0;text-align:center">Toque nos itens na ordem certa. Toque de novo para desfazer.</p><div class="ordem-esc"></div><div class="ordem-esc" data-disp></div><div class="linha"><button class="sec" data-limpar style="flex:1">Limpar</button><button class="prim" data-enviar style="flex:2" disabled>Enviar</button></div>';
+    const disp = el.querySelector('[data-disp]');
+    const desenhar = () => {
+      disp.innerHTML = '';
+      b.itens.forEach((it, i) => {
+        const pos = escolha.indexOf(i);
+        const bt = document.createElement('button');
+        bt.className = 'ordem-item'; bt.disabled = feito;
+        bt.innerHTML = `<span class="num" style="${pos < 0 ? 'background:var(--linha)' : ''}">${pos < 0 ? '' : pos + 1}</span><span>${esc(it)}</span>`;
+        bt.onclick = () => { if (pos < 0) escolha.push(i); else escolha.splice(pos); desenhar(); };
+        disp.append(bt);
+      });
+      el.querySelector('[data-enviar]').disabled = feito || escolha.length !== b.itens.length;
+    };
+    el.querySelector('[data-limpar]').onclick = () => { escolha.length = 0; desenhar(); };
+    el.querySelector('[data-enviar]').onclick = () => fim(escolha.map(i => b.itens[i]));
+    desenhar();
+  } else if (b.tipo === 'estimativa'){
+    const meio = b.passo === 1 ? Math.round((b.min + b.max) / 2) : (b.min + b.max) / 2;
+    el.innerHTML = `<div class="valor-est">${fmtNum(meio)} ${esc(b.unidade || '')}</div>
+      <input type="range" min="${b.min}" max="${b.max}" step="${b.passo}" value="${meio}">
+      <div class="linha entre fraco"><span>${fmtNum(b.min)}</span><span>${fmtNum(b.max)}</span></div>
+      <div class="linha"><input type="number" min="${b.min}" max="${b.max}" step="${b.passo}" value="${meio}" style="flex:1" class="grande"><button class="prim grande" style="flex:1">Enviar</button></div>`;
+    const r = el.querySelector('[type=range]'), n = el.querySelector('[type=number]'), vis = el.querySelector('.valor-est');
+    const sync = v => { vis.textContent = `${fmtNum(v)} ${b.unidade || ''}`; };
+    r.oninput = () => { n.value = r.value; sync(r.value); };
+    n.oninput = () => { r.value = n.value; sync(n.value); };
+    el.querySelector('button').onclick = () => { const v = clamp(Number(n.value), b.min, b.max); if (Number.isFinite(v)) fim(v); };
+  }
+  return { parar(){ feito = true; el.querySelectorAll('button,input').forEach(x => x.disabled = true); } };
+}
+
+// ================================================================
+//  Armazenamento dos quizzes
+// ================================================================
+const CHAVE = 'pixelquiz.quizzes.v1';
+function carregar(){ try { return JSON.parse(localStorage.getItem(CHAVE)) || []; } catch (e) { return []; } }
+function gravar(lista){ try { localStorage.setItem(CHAVE, JSON.stringify(lista)); return true; } catch (e) { toast('Não consegui salvar neste navegador'); return false; } }
+function salvarQuiz(q){ q.atualizado = Date.now(); const l = carregar(); const i = l.findIndex(x => x.id === q.id); if (i >= 0) l[i] = q; else l.unshift(q); gravar(l); }
+function quizDemo(){
+  return { id: uid(), titulo: 'Demonstração: um de cada tipo', atualizado: Date.now(), perguntas: [
+    { tipo:'mc', texto:'Qual é o maior planeta do Sistema Solar?', opcoes:['Terra','Júpiter','Saturno','Marte'], correta:1, tempo:20, dobro:false, explicacao:'Júpiter tem mais de 11 vezes o diâmetro da Terra.' },
+    { tipo:'vf', texto:'A água ferve a 100 °C ao nível do mar.', correta:true, tempo:15, dobro:false, explicacao:'Ao nível do mar, sob 1 atmosfera, a água ferve a 100 °C.' },
+    { tipo:'texto', texto:'Qual é a capital do Brasil?', aceitas:['Brasília','Brasilia'], tempo:30, dobro:false, explicacao:'Brasília é a capital desde 1960.' },
+    { tipo:'ordem', texto:'Coloque em ordem, do menor para o maior:', itens:['Átomo','Célula','Formiga','Elefante','',], tempo:30, dobro:false, explicacao:'' },
+    { tipo:'estimativa', texto:'Em que ano o ser humano pisou na Lua pela primeira vez?', min:1950, max:2000, resposta:1969, tolerancia:3, unidade:'', tempo:20, dobro:true, explicacao:'A Apollo 11 pousou na Lua em 20 de julho de 1969.' },
+    { tipo:'enquete', texto:'Qual tipo de pergunta você mais gostou?', opcoes:['Múltipla escolha','Digitar','Ordenar','Estimativa'], tempo:20, dobro:false, explicacao:'' },
+  ].map(paraEditor) };
+}
+
+// ================================================================
+//  Tela inicial
+// ================================================================
+function renderInicio(){
+  let l = carregar();
+  if (!l.length && !localStorage.getItem(CHAVE + '.demo')){ l = [quizDemo()]; gravar(l); localStorage.setItem(CHAVE + '.demo', '1'); }
+  const el = $('#lista-quizzes');
+  if (!l.length){ el.innerHTML = '<div class="vazio">Nenhum quiz ainda. Crie o primeiro!</div>'; return; }
+  el.innerHTML = l.map(q => `
+    <div class="cartao quiz-item" data-id="${q.id}">
+      <div><h3>${esc(q.titulo || 'Sem título')}</h3><span class="fraco">${q.perguntas.length} pergunta(s) · ${new Date(q.atualizado || Date.now()).toLocaleDateString('pt-BR')}</span></div>
+      <div class="linha">
+        <button class="prim peq" data-a="vivo">📡 Jogar ao vivo</button>
+        <button class="c1 peq" data-a="solo">▶ Treinar</button>
+        <button class="sec peq" data-a="editar">✎ Editar</button>
+        <button class="sec peq" data-a="duplicar">⧉ Duplicar</button>
+        <button class="sec peq" data-a="baixar">⤓ Baixar</button>
+        <button class="sec peq" data-a="excluir" title="Excluir">🗑</button>
+      </div>
+    </div>`).join('');
+}
+$('#lista-quizzes').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const id = b.closest('[data-id]').dataset.id, l = carregar(), q = l.find(x => x.id === id); if (!q) return;
+  switch (b.dataset.a){
+    case 'editar': abrirEditor(q); break;
+    case 'vivo': if (pronto(q)) hostIniciar(q); break;
+    case 'solo': if (pronto(q)) soloIniciar(q); break;
+    case 'duplicar': { const c = JSON.parse(JSON.stringify(q)); c.id = uid(); c.titulo += ' (cópia)'; salvarQuiz(c); renderInicio(); break; }
+    case 'baixar': baixar((q.titulo || 'quiz').replace(/[^\w\-À-ú ]+/g, '').trim().replace(/\s+/g, '-') + '.json', JSON.stringify({ formato:'pixel-quiz', versao:1, titulo:q.titulo, perguntas:q.perguntas }, null, 2), 'application/json'); break;
+    case 'excluir': if (confirm(`Excluir “${q.titulo}”? Isso não pode ser desfeito.`)){ gravar(l.filter(x => x.id !== id)); renderInicio(); } break;
+  }
+});
+// Confere se o quiz pode ser jogado; mostra o primeiro problema.
+function pronto(q){
+  if (!q.perguntas.length){ alert('Este quiz ainda não tem perguntas.'); return false; }
+  for (let i = 0; i < q.perguntas.length; i++){
+    try { limpar(q.perguntas[i]); } catch (e) { alert(`Pergunta ${i + 1}: ${e}.\nAbra o editor para corrigir.`); return false; }
+  }
+  return true;
+}
+$('#b-novo').onclick = () => { const q = { id: uid(), titulo: 'Novo quiz', perguntas: [] }; salvarQuiz(q); abrirEditor(q); };
+$('#b-novo-ia').onclick = () => { const q = { id: uid(), titulo: 'Novo quiz', perguntas: [] }; salvarQuiz(q); abrirEditor(q); abrirIA(); };
+$('#f-importar').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    const lista = Array.isArray(d) ? d : d.perguntas;
+    if (!Array.isArray(lista)) throw 'o arquivo não tem uma lista de perguntas';
+    const ok = [], erros = [];
+    lista.forEach((p, i) => { try { ok.push(paraEditor(normalizar(p))); } catch (err) { erros.push(`${i + 1}: ${err}`); } });
+    if (!ok.length) throw 'nenhuma pergunta válida';
+    salvarQuiz({ id: uid(), titulo: String(d.titulo || f.name.replace(/\.json$/i, '')).slice(0, 80), perguntas: ok });
+    renderInicio();
+    toast(`${ok.length} pergunta(s) importada(s)` + (erros.length ? `, ${erros.length} ignorada(s)` : ''));
+  } catch (err) { alert('Não consegui importar: ' + err); }
+};
+
+// ================================================================
+//  Editor
+// ================================================================
+let Q = null, tSalvar = null;
+function abrirEditor(q){ Q = q; $('#ed-titulo').value = q.titulo; renderEditor(); mostrar('editor'); }
+function salvarDepois(){ $('#ed-salvo').textContent = 'Salvando…'; clearTimeout(tSalvar); tSalvar = setTimeout(() => { salvarQuiz(Q); $('#ed-salvo').textContent = 'Salvo ✓'; }, 400); }
+function cardPergunta(p, i){
+  let prob = ''; try { limpar(p); } catch (e) { prob = `<div class="aviso" style="margin-top:.5rem">⚠ ${esc(e)}</div>`; }
+  const tempos = [5,10,15,20,30,45,60,90,120];
+  if (!tempos.includes(p.tempo)) tempos.push(p.tempo);
+  let corpo = '';
+  if (p.tipo === 'mc' || p.tipo === 'enquete'){
+    corpo = p.opcoes.map((o, j) => `<div class="opc-ed"><span class="letra c${j}">${LETRAS[j]}</span>
+      <input data-k="opcao" data-j="${j}" value="${esc(o)}" placeholder="Alternativa ${LETRAS[j]}${j >= 2 ? ' (opcional)' : ''}">
+      ${p.tipo === 'mc' ? `<input type="radio" name="c${i}" data-k="correta" value="${j}" ${p.correta === j ? 'checked' : ''} title="Correta">` : ''}</div>`).join('')
+      + (p.tipo === 'mc' ? '<span class="fraco" style="font-size:.8rem">Marque o círculo da alternativa correta.</span>' : '<span class="fraco" style="font-size:.8rem">Enquete: não há resposta certa e não vale pontos.</span>');
+  } else if (p.tipo === 'vf'){
+    corpo = `<div class="linha"><label class="chip"><input type="radio" name="c${i}" data-k="correta" value="true" ${p.correta ? 'checked' : ''} style="width:auto"> Verdadeiro</label>
+      <label class="chip"><input type="radio" name="c${i}" data-k="correta" value="false" ${!p.correta ? 'checked' : ''} style="width:auto"> Falso</label></div>`;
+  } else if (p.tipo === 'texto'){
+    corpo = `<label>Respostas aceitas (separe com ;)</label><input data-k="aceitas" value="${esc(p.aceitas.join('; '))}" placeholder="Ex.: Brasília; Brasilia; DF">
+      <span class="fraco" style="font-size:.8rem">Maiúsculas, acentos e um erro de digitação (em palavras de 5+ letras) são aceitos.</span>`;
+  } else if (p.tipo === 'ordem'){
+    corpo = '<label>Itens na ordem CERTA (de 2 a 5; deixe vazio o que não usar). Os alunos recebem embaralhado.</label>' +
+      p.itens.map((o, j) => `<div class="opc-ed"><span class="letra c3">${j + 1}</span><input data-k="item" data-j="${j}" value="${esc(o)}" placeholder="Item ${j + 1}"></div>`).join('');
+  } else if (p.tipo === 'estimativa'){
+    corpo = `<div class="campos">
+      <div><label>Mínimo</label><input type="number" data-k="min" value="${p.min}"></div>
+      <div><label>Máximo</label><input type="number" data-k="max" value="${p.max}"></div>
+      <div><label>Resposta certa</label><input type="number" data-k="resposta" value="${p.resposta}"></div>
+      <div><label>Margem aceita (±)</label><input type="number" min="0" data-k="tolerancia" value="${p.tolerancia}"></div>
+      <div><label>Unidade</label><input data-k="unidade" value="${esc(p.unidade)}" placeholder="ex.: km, anos"></div></div>`;
+  }
+  return `<div class="cartao perg" data-i="${i}" data-tipo="${p.tipo}">
+    <div class="linha entre"><b>${i + 1}. ${ICONES[p.tipo]} ${TIPOS[p.tipo]}</b>
+      <div class="linha">
+        <button class="sec peq" data-acao="subir" ${i === 0 ? 'disabled' : ''} title="Subir">↑</button>
+        <button class="sec peq" data-acao="descer" ${i === Q.perguntas.length - 1 ? 'disabled' : ''} title="Descer">↓</button>
+        <button class="sec peq" data-acao="duplicar" title="Duplicar">⧉</button>
+        <button class="sec peq" data-acao="remover" title="Remover">🗑</button>
+      </div></div>
+    <textarea data-k="texto" placeholder="Escreva a pergunta" maxlength="300" style="margin-top:.5rem">${esc(p.texto)}</textarea>
+    <div style="margin-top:.4rem">${corpo}</div>
+    <div class="campos">
+      <div><label>Tipo</label><select data-k="tipo">${Object.entries(TIPOS).map(([k, v]) => `<option value="${k}" ${k === p.tipo ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+      <div><label>Tempo</label><select data-k="tempo">${tempos.sort((a, b) => a - b).map(t => `<option value="${t}" ${t === p.tempo ? 'selected' : ''}>${t} s</option>`).join('')}</select></div>
+      <div><label>Pontos</label><select data-k="dobro"><option value="0">Normal</option><option value="1" ${p.dobro ? 'selected' : ''}>Valendo dobro</option></select></div>
+    </div>
+    <label style="display:block;margin-top:.5rem">Explicação (aparece depois da resposta, opcional)</label>
+    <input data-k="explicacao" value="${esc(p.explicacao)}" maxlength="400" placeholder="Por que essa é a resposta certa?">
+    <div data-prob>${prob}</div>
+  </div>`;
+}
+function renderEditor(){
+  $('#ed-lista').innerHTML = Q.perguntas.map(cardPergunta).join('') || '<div class="vazio">Nenhuma pergunta ainda. Adicione abaixo ou gere com IA.</div>';
+  $('#ed-contagem').textContent = `${Q.perguntas.length} pergunta(s)`;
+}
+function atualizarProblema(i){
+  const card = $(`#ed-lista [data-i="${i}"] [data-prob]`); if (!card) return;
+  try { limpar(Q.perguntas[i]); card.innerHTML = ''; } catch (e) { card.innerHTML = `<div class="aviso" style="margin-top:.5rem">⚠ ${esc(e)}</div>`; }
+}
+function editarCampo(e){
+  const t = e.target, k = t.dataset.k; if (!k) return;
+  const i = +t.closest('[data-i]').dataset.i, p = Q.perguntas[i], j = +t.dataset.j;
+  switch (k){
+    case 'texto': case 'explicacao': case 'unidade': p[k] = t.value; break;
+    case 'opcao': p.opcoes[j] = t.value; break;
+    case 'item': p.itens[j] = t.value; break;
+    case 'aceitas': p.aceitas = t.value.split(';').map(s => s.trim()).filter(Boolean); break;
+    case 'correta': p.correta = p.tipo === 'vf' ? t.value === 'true' : +t.value; break;
+    case 'min': case 'max': case 'resposta': case 'tolerancia': p[k] = parseFloat(t.value); break;
+    case 'tempo': p.tempo = +t.value; break;
+    case 'dobro': p.dobro = t.value === '1'; break;
+    case 'tipo': {
+      if (e.type !== 'change') return;
+      const n = nova(t.value);
+      Object.assign(n, { texto: p.texto, tempo: p.tempo, dobro: p.dobro, explicacao: p.explicacao });
+      if (n.opcoes && p.opcoes) n.opcoes = p.opcoes.slice();
+      Q.perguntas[i] = n; renderEditor(); salvarDepois(); return;
+    }
+  }
+  atualizarProblema(i); salvarDepois();
+}
+$('#ed-lista').addEventListener('input', editarCampo);
+$('#ed-lista').addEventListener('change', editarCampo);
+$('#ed-lista').addEventListener('click', e => {
+  const b = e.target.closest('[data-acao]'); if (!b) return;
+  const i = +b.closest('[data-i]').dataset.i, P = Q.perguntas;
+  if (b.dataset.acao === 'subir' && i > 0) [P[i - 1], P[i]] = [P[i], P[i - 1]];
+  if (b.dataset.acao === 'descer' && i < P.length - 1) [P[i + 1], P[i]] = [P[i], P[i + 1]];
+  if (b.dataset.acao === 'duplicar') P.splice(i + 1, 0, JSON.parse(JSON.stringify(P[i])));
+  if (b.dataset.acao === 'remover' && confirm('Remover esta pergunta?')) P.splice(i, 1);
+  renderEditor(); salvarDepois();
+});
+$('#ed-add').innerHTML = Object.entries(TIPOS).map(([k, v]) => `<button class="sec peq" data-novo="${k}">${ICONES[k]} ${v}</button>`).join('');
+$('#ed-add').onclick = e => {
+  const b = e.target.closest('[data-novo]'); if (!b) return;
+  Q.perguntas.push(nova(b.dataset.novo)); renderEditor(); salvarDepois();
+  const cards = document.querySelectorAll('#ed-lista .perg'); const ult = cards[cards.length - 1];
+  ult.scrollIntoView({ behavior: 'smooth', block: 'center' }); ult.querySelector('textarea').focus();
+};
+$('#ed-titulo').oninput = e => { Q.titulo = e.target.value; salvarDepois(); };
+$('#ed-voltar').onclick = () => { clearTimeout(tSalvar); salvarQuiz(Q); renderInicio(); mostrar('inicio'); };
+$('#ed-jogar').onclick = () => { salvarQuiz(Q); if (pronto(Q)) hostIniciar(Q); };
+$('#ed-solo').onclick = () => { salvarQuiz(Q); if (pronto(Q)) soloIniciar(Q); };
+$('#ed-ia').onclick = () => abrirIA();
+
+// ================================================================
+//  Gerador com IA (pedido pronto + leitura da resposta)
+// ================================================================
+const FORMATOS_IA = {
+  mc: '{"tipo":"mc","texto":"pergunta","opcoes":["A","B","C","D"],"correta":0,"tempo":20,"explicacao":"..."}  ← "correta" é o índice da alternativa certa (0 a 3); varie a posição',
+  vf: '{"tipo":"vf","texto":"afirmação","correta":true,"tempo":15,"explicacao":"..."}',
+  texto: '{"tipo":"texto","texto":"pergunta","aceitas":["resposta","variação aceita"],"tempo":30,"explicacao":"..."}  ← resposta curta, de 1 a 3 palavras',
+  ordem: '{"tipo":"ordem","texto":"Coloque em ordem ...","itens":["1º","2º","3º","4º"],"tempo":30,"explicacao":"..."}  ← itens já na ordem CORRETA, de 3 a 5',
+  estimativa: '{"tipo":"estimativa","texto":"pergunta com resposta numérica","min":0,"max":100,"resposta":42,"tolerancia":3,"unidade":"anos","tempo":20,"explicacao":"..."}',
+  enquete: '{"tipo":"enquete","texto":"pergunta de opinião","opcoes":["...","...","..."],"tempo":20}  ← sem resposta certa',
+};
+$('#ia-tipos').innerHTML = Object.entries(TIPOS).map(([k, v]) => `<label class="chip"><input type="checkbox" value="${k}" ${k !== 'enquete' ? 'checked' : ''} style="width:auto"> ${v}</label>`).join('');
+function montarPedido(){
+  const tema = $('#ia-tema').value.trim() || '[escreva o tema]';
+  const tipos = [...document.querySelectorAll('#ia-tipos input:checked')].map(x => x.value);
+  const base = $('#ia-base').value.trim();
+  return `Você é um professor experiente que cria quizzes para jogar ao vivo em sala de aula.
+Crie ${$('#ia-qtd').value} perguntas sobre: ${tema}
+Público: ${$('#ia-publico').value}. Dificuldade: ${$('#ia-dif').value}. Idioma: português do Brasil.
+Use apenas estes tipos de atividade, misturados: ${(tipos.length ? tipos : ['mc']).map(t => TIPOS[t]).join(', ')}.
+${base ? '\nUse SOMENTE as informações do texto-base abaixo. Não invente fatos que não estejam nele.\n<texto-base>\n' + base + '\n</texto-base>\n' : ''}
+Regras:
+- Responda SOMENTE com um array JSON válido, sem texto antes ou depois.
+- Perguntas claras e curtas (até 120 caracteres); alternativas com até 60 caracteres.
+- Os fatos precisam estar corretos. Na dúvida, não use a pergunta.
+- Alternativas erradas devem ser plausíveis, nunca absurdas.
+- "explicacao": uma frase curta (até 200 caracteres) que ensina por que a resposta está certa.
+- "tempo" em segundos: 15 a 20 para perguntas simples, 30 para digitar ou ordenar.
+- Use "dobro": true em no máximo uma pergunta, a mais desafiadora.
+
+Formato de cada tipo:
+${(tipos.length ? tipos : ['mc']).map(t => FORMATOS_IA[t]).join('\n')}`;
+}
+function atualizarPedido(){ $('#ia-prompt').textContent = montarPedido(); }
+['#ia-tema','#ia-publico','#ia-qtd','#ia-dif','#ia-base'].forEach(s => $(s).addEventListener('input', atualizarPedido));
+$('#ia-tipos').addEventListener('change', atualizarPedido);
+function abrirIA(){ atualizarPedido(); $('#ia-previa').innerHTML = ''; $('#ia-status').textContent = ''; mostrar('ia'); $('#ia-tema').focus(); }
+$('#ia-voltar').onclick = () => { renderEditor(); mostrar('editor'); };
+$('#ia-copiar').onclick = () => {
+  if (!$('#ia-tema').value.trim() && !$('#ia-base').value.trim()){ toast('Escreva o tema primeiro'); $('#ia-tema').focus(); return; }
+  copiar(montarPedido());
+};
+function extrairJSON(txt){
+  txt = String(txt).trim();
+  const bloco = txt.match(/```(?:json)?\s*([\s\S]*?)```/i); if (bloco) txt = bloco[1].trim();
+  const a = txt.indexOf('['), b = txt.lastIndexOf(']');
+  if (a >= 0 && b > a){ try { return JSON.parse(txt.slice(a, b + 1)); } catch (e) {} }
+  const o = txt.indexOf('{'), c = txt.lastIndexOf('}');
+  if (o >= 0 && c > o){
+    const v = JSON.parse(txt.slice(o, c + 1));
+    return Array.isArray(v.perguntas) ? v.perguntas : Array.isArray(v.questoes) ? v.questoes : [v];
+  }
+  throw 'não encontrei o JSON na resposta. Copie a resposta inteira da IA.';
+}
+let PREVIA = [];
+$('#ia-ler').onclick = () => {
+  const st = $('#ia-status'); st.textContent = '';
+  let lista;
+  try { lista = extrairJSON($('#ia-resposta').value); } catch (e) { st.innerHTML = `<span class="aviso">${esc(e.message || e)}</span>`; return; }
+  PREVIA = lista.map((p, i) => { try { return { q: normalizar(p) }; } catch (e) { return { erro: String(e), bruto: p }; } });
+  const ok = PREVIA.filter(x => x.q).length;
+  st.innerHTML = `<span class="aviso bom">${ok} pergunta(s) prontas${PREVIA.length - ok ? `, ${PREVIA.length - ok} com problema` : ''}. Revise e desmarque o que não quiser.</span>`;
+  $('#ia-previa').innerHTML = `<div class="cartao"><h3>4. Revise antes de adicionar</h3>
+    <p class="fraco">A IA pode errar. Confira as respostas: depois de adicionar, você ainda pode editar tudo no quiz.</p>
+    ${PREVIA.map((x, i) => x.q ? `<div class="cartao prev-item"><input type="checkbox" checked data-p="${i}">
+      <div><span class="tag">${TIPOS[x.q.tipo]}</span>${x.q.dobro ? '<span class="tag" style="background:var(--c2);color:#1b1640">dobro</span>' : ''}<b>${esc(x.q.texto)}</b>
+      ${x.q.opcoes ? `<div class="fraco">${x.q.opcoes.map((o, j) => (x.q.tipo === 'mc' && j === x.q.correta ? '✅ ' : '• ') + esc(o)).join('<br>')}</div>` : ''}
+      ${x.q.tipo !== 'mc' && x.q.tipo !== 'enquete' ? `<div style="color:var(--ok);font-weight:800">✅ ${esc(respostaCerta(x.q))}</div>` : ''}
+      ${x.q.explicacao ? `<div class="fraco" style="font-size:.85rem">💡 ${esc(x.q.explicacao)}</div>` : ''}</div></div>`
+      : `<div class="aviso" style="margin:.4rem 0">Item ${i + 1} ignorado: ${esc(x.erro)}</div>`).join('')}
+    <div class="linha"><button class="prim grande" id="ia-adicionar">Adicionar ao quiz</button></div></div>`;
+  $('#ia-adicionar').onclick = () => {
+    const escolhidas = [...document.querySelectorAll('#ia-previa [data-p]:checked')].map(c => PREVIA[+c.dataset.p].q);
+    if (!escolhidas.length){ toast('Nenhuma pergunta marcada'); return; }
+    Q.perguntas.push(...escolhidas.map(paraEditor));
+    if (!Q.titulo || Q.titulo === 'Novo quiz') Q.titulo = $('#ia-tema').value.trim().slice(0, 80) || Q.titulo;
+    $('#ed-titulo').value = Q.titulo;
+    salvarQuiz(Q); renderEditor(); mostrar('editor');
+    $('#ia-resposta').value = ''; $('#ia-previa').innerHTML = ''; $('#ia-status').textContent = '';
+    toast(`${escolhidas.length} pergunta(s) adicionada(s)`);
+  };
+};
+
+// ================================================================
+//  Apresentador (sala ao vivo)
+// ================================================================
+const H = { peer: null, jogadores: new Map(), fase: 'off' };
+function hostIniciar(quiz){
+  hostFechar();
+  Object.assign(H, { quiz, perguntas: quiz.perguntas.map(limpar), jogadores: new Map(), idx: -1, fase: 'lobby', pin: null, pararRelogio: null, atual: null });
+  $('#hl-titulo').textContent = quiz.titulo;
+  $('#hl-pin').textContent = '······'; $('#hl-link').textContent = ''; $('#hl-qr').style.display = 'none';
+  renderLobby(); mostrar('hlobby'); criarSala(0);
+}
+function hostFechar(){
+  if (H.pararRelogio) H.pararRelogio();
+  clearTimeout(H.tPrep);
+  if (H.peer){ try { H.peer.destroy(); } catch (e) {} }
+  H.peer = null; H.fase = 'off';
+}
+function hostStatus(txt, erro){ $('#hl-status').innerHTML = txt ? `<span class="${erro ? 'aviso' : 'fraco'}">${esc(txt)}</span>` : ''; }
+function criarSala(tent){
+  if (typeof Peer === 'undefined'){ hostStatus('Não consegui carregar a conexão ao vivo. Verifique a internet e recarregue a página.', true); return; }
+  const pin = String(Math.floor(100000 + Math.random() * 900000));
+  hostStatus('Abrindo a sala…');
+  const peer = new Peer(PREFIXO + pin, { debug: 0 });
+  H.peer = peer;
+  peer.on('open', () => {
+    if (H.peer !== peer) return;
+    H.pin = pin; hostStatus('');
+    $('#hl-pin').textContent = pin;
+    const link = location.href.split(/[?#]/)[0] + '?pin=' + pin;
+    $('#hl-link').textContent = link;
+    try {
+      const qr = qrcode(0, 'M'); qr.addData(link); qr.make();
+      $('#hl-qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); $('#hl-qr').style.display = '';
+    } catch (e) { $('#hl-qr').style.display = 'none'; }
+  });
+  peer.on('error', e => {
+    if (H.peer !== peer) return;
+    if (e.type === 'unavailable-id' && tent < 5){ peer.destroy(); criarSala(tent + 1); return; }
+    if (e.type === 'peer-unavailable') return;
+    hostStatus('Problema na conexão: ' + (e.type || e.message) + '. Se persistir, recarregue a página.', true);
+  });
+  peer.on('disconnected', () => { if (H.peer === peer && !peer.destroyed) setTimeout(() => { try { peer.reconnect(); } catch (e) {} }, 1500); });
+  peer.on('connection', conn => {
+    conn.on('data', d => hostDados(conn, d));
+    conn.on('close', () => { if (conn.jog && conn.jog.conn === conn){ conn.jog.conn = null; renderLobby(); atualizarContagem(); } });
+  });
+}
+function enviar(j, msg){ try { if (j.conn && j.conn.open) j.conn.send(msg); } catch (e) {} }
+function todos(msg){ H.jogadores.forEach(j => enviar(j, msg)); }
+function ordenados(){ return [...H.jogadores.values()].sort((a, b) => b.pontos - a.pontos); }
+function hostDados(conn, d){
+  if (!d || typeof d !== 'object' || H.fase === 'off') return;
+  if (d.t === 'join'){
+    const nome = String(d.nome || '').replace(/\s+/g, ' ').trim().slice(0, 16);
+    if (!nome){ conn.send({ t:'erro', msg:'Digite um apelido.' }); return; }
+    const chave = nome.toLowerCase();
+    let j = H.jogadores.get(chave);
+    if (j){
+      if (j.conn && j.conn.open && j.conn !== conn && j.token !== d.token){ conn.send({ t:'erro', msg:'Esse apelido já está em uso. Escolha outro.' }); return; }
+      j.conn = conn; j.token = d.token;
+    } else {
+      if (H.fase === 'fim'){ conn.send({ t:'erro', msg:'Este jogo já terminou.' }); return; }
+      if (H.jogadores.size >= 200){ conn.send({ t:'erro', msg:'A sala está cheia.' }); return; }
+      j = { nome, conn, token: d.token, pontos: 0, seq: 0, acertos: 0, resp: null, ganho: 0, certo: null };
+      H.jogadores.set(chave, j); som('entra');
+    }
+    conn.jog = j;
+    conn.send({ t:'ok', nome: j.nome, pontos: j.pontos, titulo: H.quiz.titulo });
+    if (H.fase === 'pergunta' && !j.resp) conn.send(H.atual);
+    else if (H.fase === 'pergunta') conn.send({ t:'msg', titulo:'Resposta enviada!', sub:'Aguarde os outros…' });
+    else if (H.fase === 'prep') conn.send({ t:'prep', idx: H.idx, total: H.perguntas.length });
+    else if (H.fase !== 'lobby') conn.send({ t:'msg', titulo:'Você está no jogo!', sub:'Aguarde a próxima pergunta.' });
+    renderLobby(); atualizarContagem();
+  } else if (d.t === 'ans'){
+    const j = conn.jog;
+    if (!j || H.fase !== 'pergunta' || d.idx !== H.idx || j.resp) return;
+    j.resp = { v: d.v, seg: (performance.now() - H.t0) / 1000 };
+    conn.send({ t:'msg', titulo:'Resposta enviada!', sub:'Aguarde os outros…' });
+    atualizarContagem();
+    const online = [...H.jogadores.values()].filter(x => x.conn && x.conn.open);
+    if (online.length && online.every(x => x.resp)) setTimeout(encerrarPergunta, 600);
+  }
+}
+function renderLobby(){
+  if (H.fase !== 'lobby') return;
+  const l = [...H.jogadores.values()];
+  $('#hl-qtd').textContent = l.length;
+  $('#hl-jogadores').innerHTML = l.map(j => `<button class="chip ${j.conn && j.conn.open ? '' : 'off'}" data-tirar="${esc(j.nome.toLowerCase())}" title="Remover">${esc(j.nome)}</button>`).join('') || '<span class="fraco">Esperando jogadores…</span>';
+  $('#hl-comecar').disabled = !l.length;
+}
+$('#hl-jogadores').onclick = e => {
+  const b = e.target.closest('[data-tirar]'); if (!b) return;
+  const j = H.jogadores.get(b.dataset.tirar); if (!j) return;
+  enviar(j, { t:'kick' }); H.jogadores.delete(b.dataset.tirar);
+  setTimeout(() => { try { j.conn && j.conn.close(); } catch (e) {} }, 300);
+  renderLobby();
+};
+$('#hl-copiar').onclick = () => { if ($('#hl-link').textContent) copiar($('#hl-link').textContent); };
+$('#hl-sair').onclick = () => { if (confirm('Encerrar a sala? Os jogadores serão desconectados.')){ hostFechar(); renderInicio(); mostrar('inicio'); } };
+$('#hl-comecar').onclick = () => proxima();
+window.addEventListener('beforeunload', e => { if (H.fase !== 'off' && H.fase !== 'lobby' && H.fase !== 'fim'){ e.preventDefault(); e.returnValue = ''; } });
+
+function atualizarContagem(){
+  if (H.fase !== 'pergunta') return;
+  const l = [...H.jogadores.values()];
+  $('#hq-resp').textContent = `${l.filter(j => j.resp).length} / ${l.length} responderam`;
+}
+function areaApresentador(el, q, b){
+  el.innerHTML = ''; el.className = 'resp resp-' + q.tipo;
+  if (q.tipo === 'mc' || q.tipo === 'enquete') el.innerHTML = q.opcoes.map((o, i) => `<div class="opc c${i}"><span class="letra">${LETRAS[i]}</span><span>${esc(o)}</span></div>`).join('');
+  else if (q.tipo === 'vf') el.innerHTML = '<div class="opc c1"><span class="letra">V</span>Verdadeiro</div><div class="opc c0"><span class="letra">F</span>Falso</div>';
+  else if (q.tipo === 'texto') el.innerHTML = '<div class="cartao" style="text-align:center;font-size:1.4rem;font-weight:800">⌨ Digite a resposta no celular</div>';
+  else if (q.tipo === 'ordem') el.innerHTML = '<p style="text-align:center;font-weight:800;font-size:1.2rem">↕ Coloque em ordem no celular:</p>' + b.itens.map(x => `<div class="cartao" style="margin:.3rem auto;max-width:640px;font-size:1.3rem;font-weight:800;text-align:center">${esc(x)}</div>`).join('');
+  else if (q.tipo === 'estimativa') el.innerHTML = `<div class="cartao" style="text-align:center;font-size:1.4rem;font-weight:800">🎚 Escolha um número entre ${fmtNum(q.min)} e ${fmtNum(q.max)} ${esc(q.unidade)}</div>`;
+}
+function proxima(){
+  H.idx++;
+  if (H.idx >= H.perguntas.length) return fimDeJogo();
+  const q = H.perguntas[H.idx];
+  H.fase = 'prep';
+  H.jogadores.forEach(j => { j.resp = null; j.ganho = 0; j.certo = null; });
+  todos({ t:'prep', idx: H.idx, total: H.perguntas.length });
+  $('#hq-num').textContent = `Pergunta ${H.idx + 1} de ${H.perguntas.length}`;
+  $('#hq-tipo').textContent = `${ICONES[q.tipo]} ${TIPOS[q.tipo]}${q.dobro ? ' · ⭐ VALENDO DOBRO' : ''}`;
+  $('#hq-resp').textContent = 'Prepare-se…';
+  $('#hq-texto').textContent = q.texto;
+  $('#hq-area').innerHTML = ''; $('#hq-encerrar').disabled = true;
+  const rel = $('#hq-relogio'); rel.classList.remove('alerta'); rel.textContent = '3';
+  mostrar('hq'); som('prep');
+  let n = 3;
+  const passo = () => {
+    n--;
+    if (H.fase !== 'prep') return;
+    if (n > 0){ rel.textContent = n; H.tPrep = setTimeout(passo, 1000); }
+    else comecarPergunta();
+  };
+  H.tPrep = setTimeout(passo, 1000);
+}
+function comecarPergunta(){
+  const q = H.perguntas[H.idx];
+  H.atual = pacote(q, H.idx, H.perguntas.length);
+  H.fase = 'pergunta';
+  areaApresentador($('#hq-area'), q, H.atual);
+  $('#hq-encerrar').disabled = false;
+  todos(H.atual);
+  H.t0 = performance.now();
+  atualizarContagem();
+  const rel = $('#hq-relogio');
+  H.pararRelogio = cronometro(q.tempo, rest => { rel.textContent = Math.ceil(rest); rel.classList.toggle('alerta', rest <= 5); }, encerrarPergunta);
+}
+$('#hq-encerrar').onclick = () => encerrarPergunta();
+function encerrarPergunta(){
+  if (H.fase !== 'pergunta') return;
+  H.fase = 'resultado';
+  if (H.pararRelogio) H.pararRelogio();
+  const q = H.perguntas[H.idx];
+  H.jogadores.forEach(j => aplicar(j, q, j.resp));
+  const rank = ordenados();
+  rank.forEach((j, i) => enviar(j, { t:'res', certo: j.certo, ganho: j.ganho, pontos: j.pontos, pos: i + 1, total: rank.length, seq: j.seq, respondeu: !!j.resp, resposta: respostaCerta(q), explicacao: q.explicacao, enquete: q.tipo === 'enquete' }));
+  // tela de resultado
+  $('#hr-num').textContent = `Pergunta ${H.idx + 1} de ${H.perguntas.length}`;
+  $('#hr-texto').textContent = q.texto;
+  $('#hr-certa').innerHTML = q.tipo === 'enquete' ? '' : `<div class="certa-box">✅ ${esc(respostaCerta(q))}</div>`;
+  $('#hr-dist').innerHTML = distribuicao(q);
+  $('#hr-expl').innerHTML = q.explicacao ? `<div class="expl">💡 ${esc(q.explicacao)}</div>` : '';
+  $('#hr-seguir').textContent = 'Ver ranking ▶';
+  mostrar('hres'); som(q.tipo === 'enquete' ? 'entra' : 'ok');
+  // anima as barras
+  requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('#hr-dist .bar').forEach(b => b.style.height = b.dataset.h)));
+}
+function distribuicao(q){
+  const l = [...H.jogadores.values()], resp = l.filter(j => j.resp);
+  const barras = cols => {
+    const max = Math.max(1, ...cols.map(c => c.n));
+    return `<div class="dist">${cols.map(c => `<div class="col"><span class="n">${c.n}${c.ok ? ' ✓' : ''}</span><div class="bar ${c.cls}" style="height:0" data-h="${Math.round(c.n / max * 180) + 8}px"></div><span class="rot">${c.rot}</span></div>`).join('')}</div>`;
+  };
+  if (q.tipo === 'mc' || q.tipo === 'enquete')
+    return barras(q.opcoes.map((o, i) => ({ n: resp.filter(j => j.resp.v === i).length, cls: 'c' + i, rot: `${LETRAS[i]}) ${esc(o)}`, ok: q.tipo === 'mc' && i === q.correta })));
+  if (q.tipo === 'vf')
+    return barras([true, false].map(v => ({ n: resp.filter(j => j.resp.v === v).length, cls: v ? 'c1' : 'c0', rot: v ? 'Verdadeiro' : 'Falso', ok: v === q.correta })));
+  const certos = l.filter(j => j.certo).length;
+  if (q.tipo === 'texto'){
+    const cont = new Map();
+    resp.forEach(j => { const k = norm(j.resp.v); const c = cont.get(k) || { txt: String(j.resp.v), n: 0, ok: corrigir(q, j.resp.v).certo }; c.n++; cont.set(k, c); });
+    const top = [...cont.values()].sort((a, b) => b.n - a.n).slice(0, 8);
+    return `<p style="text-align:center;font-size:1.3rem;font-weight:800">${certos} de ${l.length} acertaram</p><div class="linha" style="justify-content:center">${top.map(c => `<span class="chip" style="font-size:1.1rem;background:${c.ok ? 'var(--ok)' : 'var(--linha)'}">${esc(c.txt)} × ${c.n}</span>`).join('')}</div>`;
+  }
+  if (q.tipo === 'ordem') return barras([{ n: certos, cls: 'barok', rot: 'Ordem certa', ok: true }, { n: l.length - certos, cls: 'c0', rot: 'Errou ou não respondeu' }]);
+  if (q.tipo === 'estimativa'){
+    const vals = resp.map(j => Number(j.resp.v)).filter(Number.isFinite);
+    const media = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+    return `<p style="text-align:center;font-size:1.3rem;font-weight:800">${certos} de ${l.length} chegaram perto o suficiente${media != null ? ` · média da turma: ${fmtNum(Math.round(media * 10) / 10)} ${esc(q.unidade)}` : ''}</p>`;
+  }
+  return '';
+}
+$('#hr-seguir').onclick = () => {
+  const rank = ordenados();
+  $('#hk-lista').innerHTML = rank.slice(0, 10).map((j, i) => `<li style="animation-delay:${i * 60}ms"><span>${i + 1}. ${esc(j.nome)}${j.seq >= 2 ? ` <span title="Sequência de acertos">🔥${j.seq}</span>` : ''}</span><span>${j.pontos.toLocaleString('pt-BR')}${j.ganho ? `<span class="ganho">+${j.ganho}</span>` : ''}</span></li>`).join('') || '<li>Nenhum jogador</li>';
+  $('#hk-prox').textContent = H.idx + 1 >= H.perguntas.length ? 'Ver pódio 🏆' : 'Próxima ▶';
+  mostrar('hrank');
+};
+$('#hk-prox').onclick = () => proxima();
+function fimDeJogo(){
+  H.fase = 'fim';
+  const rank = ordenados();
+  rank.forEach((j, i) => enviar(j, { t:'fim', pos: i + 1, total: rank.length, pontos: j.pontos, acertos: j.acertos }));
+  const cores = ['#c0c0c0', '#ffd23f', '#cd7f32'], meds = ['🥈', '🥇', '🥉'], alt = ['190px', '250px', '150px'];
+  const ordem = [rank[1], rank[0], rank[2]];
+  $('#hf-podio').innerHTML = ordem.map((j, k) => j ? `<div class="degrau" style="background:${cores[k]};color:#1b1640;height:${alt[k]};animation-delay:${[0.6, 1.2, 0][k]}s"><span class="med">${meds[k]}</span><span class="nome">${esc(j.nome)}</span><span>${j.pontos.toLocaleString('pt-BR')}</span></div>` : '').join('');
+  $('#hf-lista').innerHTML = rank.slice(3).map((j, i) => `<li><span>${i + 4}. ${esc(j.nome)}</span><span>${j.pontos.toLocaleString('pt-BR')}</span></li>`).join('');
+  mostrar('hfim'); som('fim'); setTimeout(confete, 1300);
+}
+$('#hf-csv').onclick = () => {
+  const n = H.perguntas.length, linhas = [['Posição', 'Apelido', 'Pontos', 'Acertos', 'Perguntas valendo ponto']];
+  const valendo = H.perguntas.filter(q => q.tipo !== 'enquete').length;
+  ordenados().forEach((j, i) => linhas.push([i + 1, j.nome, j.pontos, j.acertos, valendo]));
+  const csv = '﻿' + linhas.map(l => l.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+  baixar(`resultado-${(H.quiz.titulo || 'quiz').replace(/[^\wÀ-ú]+/g, '-')}-${new Date().toISOString().slice(0, 10)}.csv`, csv, 'text/csv;charset=utf-8');
+};
+$('#hf-novo').onclick = () => hostIniciar(H.quiz);
+$('#hf-sair').onclick = () => { hostFechar(); renderInicio(); mostrar('inicio'); };
+
+// ================================================================
+//  Jogador (celular)
+// ================================================================
+const P = { peer: null, conn: null, nome: '', pontos: 0, fim: false };
+P.token = sessionStorage.getItem('pixelquiz.token') || uid(); sessionStorage.setItem('pixelquiz.token', P.token);
+function jStatus(t){ $('#j-status').innerHTML = t ? `<span class="aviso">${esc(t)}</span>` : ''; }
+function jMsg(titulo, sub, extra){
+  $('#jm-nome').textContent = P.nome ? `${P.nome} · ${P.pontos.toLocaleString('pt-BR')} pts` : '';
+  $('#jm-titulo').textContent = titulo; $('#jm-sub').textContent = sub || ''; $('#jm-extra').innerHTML = extra || '';
+  mostrar('jmsg');
+}
+function jogadorEntrar(){
+  const pin = $('#j-pin').value.replace(/\D/g, ''), nome = $('#j-nome').value.replace(/\s+/g, ' ').trim();
+  if (pin.length !== 6){ jStatus('O PIN tem 6 números.'); return; }
+  if (!nome){ jStatus('Escolha um apelido.'); return; }
+  if (typeof Peer === 'undefined'){ jStatus('Sem conexão com a internet. Verifique e recarregue a página.'); return; }
+  jStatus(''); $('#j-status').innerHTML = '<span class="fraco">Conectando…</span>'; $('#j-entrar').disabled = true;
+  if (P.peer){ try { P.peer.destroy(); } catch (e) {} }
+  P.fim = false; P.ok = false;
+  const peer = new Peer({ debug: 0 }); P.peer = peer;
+  const desistir = setTimeout(() => { if (!P.ok && P.peer === peer){ jStatus('Não consegui conectar. Confira o PIN e a internet e tente de novo.'); $('#j-entrar').disabled = false; mostrar('entrar'); } }, 15000);
+  peer.on('open', () => {
+    const conn = peer.connect(PREFIXO + pin, { reliable: true }); P.conn = conn;
+    conn.on('open', () => conn.send({ t:'join', nome, token: P.token }));
+    conn.on('data', d => jogadorDados(d, pin));
+    conn.on('close', () => { if (P.peer === peer && !P.fim && P.ok) jMsg('Conexão perdida 😕', 'O apresentador saiu ou a internet caiu.', '<button class="prim grande" onclick="jogadorEntrar()">Reconectar</button>'); });
+  });
+  peer.on('error', e => {
+    if (P.peer !== peer) return;
+    clearTimeout(desistir);
+    $('#j-entrar').disabled = false; mostrar('entrar');
+    jStatus(e.type === 'peer-unavailable' ? 'Sala não encontrada. Confira o PIN.' : 'Erro de conexão (' + (e.type || 'desconhecido') + '). Tente de novo.');
+  });
+}
+$('#j-entrar').onclick = jogadorEntrar;
+$('#j-nome').onkeydown = e => { if (e.key === 'Enter') jogadorEntrar(); };
+$('#j-pin').onkeydown = e => { if (e.key === 'Enter') $('#j-nome').focus(); };
+let jParar = null, jCtl = null;
+function jogadorDados(d, pin){
+  if (!d || typeof d !== 'object') return;
+  if (jParar && d.t !== 'q'){ jParar(); jParar = null; }
+  switch (d.t){
+    case 'erro': P.ok = false; $('#j-entrar').disabled = false; mostrar('entrar'); jStatus(d.msg); try { P.peer.destroy(); } catch (e) {} break;
+    case 'ok':
+      P.ok = true; P.nome = d.nome; P.pontos = d.pontos || 0; $('#j-entrar').disabled = false;
+      sessionStorage.setItem('pixelquiz.ultimo', JSON.stringify({ pin, nome: d.nome }));
+      jMsg('Você entrou! 🎉', `Procure seu apelido no telão. Quiz: ${d.titulo || ''}`);
+      break;
+    case 'kick': P.fim = true; jMsg('Você saiu da sala', 'O apresentador removeu seu apelido.'); try { P.peer.destroy(); } catch (e) {} break;
+    case 'msg': jMsg(d.titulo, d.sub); break;
+    case 'prep': if (navigator.vibrate) navigator.vibrate(60); jMsg(`Pergunta ${d.idx + 1} de ${d.total}`, 'Prepare-se! Olhe para o telão.'); break;
+    case 'q': {
+      $('#jr-num').textContent = `${d.idx + 1}/${d.total}${d.dobro ? ' · ⭐ dobro' : ''}`;
+      $('#jr-pontos').textContent = P.pontos.toLocaleString('pt-BR') + ' pts';
+      $('#jr-texto').textContent = d.texto;
+      mostrar('jresp');
+      const barra = $('#jr-barra');
+      if (jParar) jParar();
+      jCtl = montarResposta($('#jr-area'), d, v => {
+        if (jParar){ jParar(); jParar = null; }
+        try { P.conn.send({ t:'ans', idx: d.idx, v }); } catch (e) {}
+        jMsg('Resposta enviada!', 'Aguarde os outros…');
+      });
+      jParar = cronometro(d.tempo, (r, f) => barra.style.width = f * 100 + '%', () => { jCtl.parar(); jParar = null; jMsg('⏰ Tempo esgotado', 'Aguarde o resultado.'); });
+      break;
+    }
+    case 'res': {
+      P.pontos = d.pontos;
+      const box = $('#jf-box');
+      if (d.enquete){ box.className = 'feedback neutro'; box.innerHTML = `<div class="icone">📊</div><h2>Voto registrado!</h2><p>Veja o resultado no telão.</p>`; }
+      else {
+        box.className = 'feedback ' + (d.certo ? 'ok' : 'erro');
+        box.innerHTML = `<div class="icone">${d.certo ? '✅' : d.respondeu ? '❌' : '⏰'}</div>
+          <h1>${d.certo ? 'Acertou!' : d.respondeu ? 'Não foi dessa vez' : 'Sem resposta'}</h1>
+          ${d.certo ? `<h2>+${d.ganho.toLocaleString('pt-BR')} pontos</h2>${d.seq >= 2 ? `<p>🔥 ${d.seq} acertos seguidos!</p>` : ''}` : `<p>Resposta certa: <b>${esc(d.resposta)}</b></p>`}`;
+        if (navigator.vibrate) navigator.vibrate(d.certo ? 80 : [60, 60, 60]);
+        som(d.certo ? 'ok' : 'erro');
+      }
+      box.innerHTML += `<p style="font-weight:900;font-size:1.2rem">${d.pos}º lugar de ${d.total} · ${d.pontos.toLocaleString('pt-BR')} pts</p>`;
+      mostrar('jfb'); break;
+    }
+    case 'fim': {
+      P.fim = true; P.pontos = d.pontos;
+      const med = ['🥇', '🥈', '🥉'][d.pos - 1] || '🎮';
+      jMsg(`${med} ${d.pos}º lugar`, `${d.pontos.toLocaleString('pt-BR')} pontos · ${d.acertos} acerto(s) · ${d.total} jogador(es)`, '<p class="fraco">Obrigado por jogar!</p>');
+      if (d.pos <= 3){ som('fim'); confete(); }
+      break;
+    }
+  }
+}
+
+// ================================================================
+//  Treino sozinho
+// ================================================================
+const S = {};
+function soloIniciar(quiz){
+  Object.assign(S, { quiz, perguntas: quiz.perguntas.map(limpar), idx: -1, j: { pontos: 0, seq: 0, acertos: 0 } });
+  soloProxima();
+}
+function soloProxima(){
+  S.idx++;
+  if (S.idx >= S.perguntas.length) return soloFim();
+  const q = S.perguntas[S.idx], b = pacote(q, S.idx, S.perguntas.length);
+  $('#so-num').textContent = `${S.idx + 1}/${S.perguntas.length}${q.dobro ? ' · ⭐ dobro' : ''}`;
+  $('#so-pontos').textContent = S.j.pontos.toLocaleString('pt-BR') + ' pts';
+  $('#so-texto').textContent = q.texto;
+  mostrar('solo');
+  const t0 = performance.now(), barra = $('#so-barra');
+  let parar = null;
+  const ctl = montarResposta($('#so-area'), b, v => { if (parar) parar(); soloResultado(q, { v, seg: (performance.now() - t0) / 1000 }); });
+  parar = cronometro(q.tempo, (r, f) => barra.style.width = f * 100 + '%', () => { ctl.parar(); soloResultado(q, null); });
+  S.parar = parar;
+}
+function soloResultado(q, resp){
+  aplicar(S.j, q, resp);
+  const j = S.j, box = $('#sf-box');
+  if (q.tipo === 'enquete'){ box.className = 'feedback neutro'; box.innerHTML = '<div class="icone">📊</div><h2>Opinião registrada</h2>'; }
+  else {
+    box.className = 'feedback ' + (j.certo ? 'ok' : 'erro');
+    box.innerHTML = `<div class="icone">${j.certo ? '✅' : resp ? '❌' : '⏰'}</div><h1>${j.certo ? 'Acertou!' : resp ? 'Não foi dessa vez' : 'Tempo esgotado'}</h1>
+      ${j.certo ? `<h2>+${j.ganho.toLocaleString('pt-BR')} pontos</h2>${j.seq >= 2 ? `<p>🔥 ${j.seq} acertos seguidos!</p>` : ''}` : `<p>Resposta certa: <b>${esc(respostaCerta(q))}</b></p>`}`;
+    som(j.certo ? 'ok' : 'erro');
+  }
+  if (q.explicacao) box.innerHTML += `<p>💡 ${esc(q.explicacao)}</p>`;
+  box.innerHTML += `<button class="prim grande" id="sf-prox">${S.idx + 1 >= S.perguntas.length ? 'Ver resultado' : 'Próxima ▶'}</button>`;
+  $('#sf-prox').onclick = soloProxima;
+  mostrar('solofb');
+}
+function soloFim(){
+  const valendo = S.perguntas.filter(q => q.tipo !== 'enquete').length;
+  const box = $('#sf-box'); box.className = 'feedback neutro';
+  box.innerHTML = `<div class="icone">🏁</div><h1>${S.j.pontos.toLocaleString('pt-BR')} pontos</h1><p>${S.j.acertos} de ${valendo} acerto(s)</p>
+    <div class="linha" style="justify-content:center"><button class="prim" id="sf-de-novo">Jogar de novo</button><button class="sec" id="sf-sair">Sair</button></div>`;
+  $('#sf-de-novo').onclick = () => soloIniciar(S.quiz);
+  $('#sf-sair').onclick = () => { renderInicio(); mostrar('inicio'); };
+  mostrar('solofb'); som('fim'); if (valendo && S.j.acertos / valendo >= 0.7) confete();
+}
+$('#so-sair').onclick = () => { if (S.parar) S.parar(); renderInicio(); mostrar('inicio'); };
+
+// ================================================================
+//  Partida
+// ================================================================
+(function iniciar(){
+  renderInicio();
+  const pin = new URLSearchParams(location.search).get('pin');
+  if (pin){
+    $('#j-pin').value = pin.replace(/\D/g, '').slice(0, 6);
+    try { const u = JSON.parse(sessionStorage.getItem('pixelquiz.ultimo')); if (u && u.pin === $('#j-pin').value) $('#j-nome').value = u.nome; } catch (e) {}
+    mostrar('entrar'); setTimeout(() => $('#j-nome').focus(), 50);
+  } else mostrar('inicio');
+})();
+</script>
+</body>
+</html>

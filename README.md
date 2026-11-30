@@ -60,6 +60,16 @@ o site precisa dos cabeçalhos do arquivo `_headers`.
 
 ## Publicar
 
+### Pixel Quiz Ao Vivo
+
+Disponível em `jogo.html?id=pixel-quiz`, em `jogos/pixel-quiz/` (um único `index.html`). Versão 1.0.0. Plataforma de quiz ao vivo para a sala de aula, com seis tipos de atividade: múltipla escolha, verdadeiro ou falso, digite a resposta (aceita acentos e um erro de digitação), ordenar, estimativa e enquete.
+
+- **Editor:** os quizzes ficam no `localStorage` do navegador (`pixelquiz.quizzes.v1`) e podem ser baixados e importados em JSON. Na primeira visita aparece um quiz de demonstração com um exemplo de cada tipo.
+- **Gerador com IA:** monta o pedido a partir do tema, do público, da quantidade, da dificuldade, dos tipos e de um texto-base opcional. O professor copia o pedido para o Claude (ou outra IA), cola a resposta, revisa e escolhe o que adicionar. Não há chave de API no site.
+- **Ao vivo:** o navegador do apresentador é a sala. A conexão é feita por WebRTC com a biblioteca PeerJS (CDN unpkg, versão 1.5.4) e o servidor público de sinalização do PeerJS, sem backend próprio. Os alunos entram por `jogos/pixel-quiz/index.html?pin=NNNNNN` ou pelo QR Code (gerado com `assets/vendor/qrcode.js`). Se a aba do apresentador fechar, a partida acaba.
+- **Pontuação:** até 1000 pontos por acerto, conforme a rapidez (o dobro nas perguntas “valendo dobro”), mais um bônus de 100 por acerto seguido (até 500). Na estimativa, a pontuação cai conforme a distância da resposta dentro da margem. Enquete não vale pontos. No fim, o apresentador baixa o resultado em CSV.
+- **Treinar:** joga o quiz sozinho neste aparelho, sem conexão.
+
 ### Arena Dev
 
 Disponível em `jogo.html?id=arena-dev`, em `jogos/arena-dev/` (um único `index.html`, HTML5, CSS3 e JavaScript puros, sem bibliotecas). Versão 1.0.0. Torneio eliminatório para Desenvolvimento de Sistemas: o aluno enfrenta adversários do computador em quartas, semifinal e final; quem acerta primeiro marca o ponto e vence quem fizer 5. As perguntas são geradas na hora em seis categorias (aritmética, precedência de operadores em JavaScript, binário/hexadecimal, potências de 2, lógica booleana e resto/divisão inteira), em três níveis. Há também Treino de 60 segundos e modo 2 jogadores.
