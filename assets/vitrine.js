@@ -169,6 +169,12 @@ function desenhar() {
     if (favs.length) conteudo.append(secao("Seus favoritos", favs));
   }
 
+  if (estado.genero === "Educativo" && !estado.busca.trim()) {
+    const atalho = el("a", "botao botao-sec", "Sala de Desafios");
+    atalho.href = "https://sala-de-desafios.vercel.app/";
+    conteudo.append(atalho);
+  }
+
   const lista = filtrar();
   const disponiveis = lista.filter((j) => j.status === "disponivel")
     .sort((a, b) => (b.lancamento || "").localeCompare(a.lancamento || ""));
