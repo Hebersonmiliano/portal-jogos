@@ -7,7 +7,7 @@
 *{box-sizing:border-box}body{margin:0;background:#111723;color:#fff1d5;font:16px system-ui;min-height:100svh;display:grid;place-items:center}main{width:min(940px,96vw);padding:18px 0}header,.stats,.controls{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}header{color:#ffba72;font-weight:800;letter-spacing:.11em;margin-bottom:10px}.stats{background:#222c3a;padding:10px 14px;border-radius:12px 12px 0 0;font-weight:700}.stage{position:relative;background:#202631}canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated}.overlay{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:#11172388;padding:8px}.overlay[hidden]{display:none}.card{background:#101725f0;border:1px solid #ffba7280;border-radius:15px;padding:clamp(10px,3vw,30px);max-width:430px}h1{font-size:clamp(26px,6vw,62px);letter-spacing:-.06em;margin:0;color:#fff1d5}p{margin:8px 0 14px}button{font:inherit;font-weight:800;border:0;border-radius:8px;padding:10px 14px;background:#ffba72;color:#1b2028;cursor:pointer;touch-action:none}button:focus-visible{outline:3px solid white;outline-offset:3px}.controls{padding:10px;background:#222c3a;border-radius:0 0 12px 12px}.controls div{display:flex;gap:6px}.controls button{background:#374456;color:white}.hint{color:#c3cbda;text-align:center;margin:12px 0 0;font-size:14px}@media(max-width:480px){.stats,.controls{font-size:14px}.controls button{padding:9px}.hint{display:none}}
 </style>
 <main>
-<header><span>PORTAL-JOGOS</span><span>ARCADE</span></header>
+<header><span>PORTAL-JOGOS</span><button id="sound" type="button" aria-pressed="true">Música ligada</button></header>
 <div class="stats"><span id="count"></span><span id="time"></span><span id="speed"></span><span id="best"></span></div>
 <div class="stage"><canvas width="640" height="360" aria-label="Pista de corrida na serra"></canvas><div class="overlay"><div class="card"><h1>Serra 8-Bit</h1><p id="message"></p><button id="start">Jogar</button></div></div></div>
 <div class="controls"><div><button data-key="ArrowLeft">Esquerda</button><button data-key="ArrowRight">Direita</button></div><button id="pause" disabled>Pausar</button><div><button data-key="ArrowDown">Frear</button><button data-key="ArrowUp">Acelerar</button></div></div>
@@ -28,8 +28,42 @@ const maxSpeed = 320;
 byId('message').textContent = `Ultrapasse ${goal} carros em ${duration} segundos.`;
 let state = 'ready', elapsed = 0, speed = 0, player = 0, score = 0;
 let cars = [], nextCar = 0, distance = 0, best = 0, impact = 0;
+let musicEnabled = true, audio, nextNote = 0, beat = 0;
+const melody = [76,79,81,79,74,76,79,76,72,76,79,76,71,74,77,74];
+const bass = [45,43,41,40];
 try { best = Number(localStorage.getItem('serra8bit.best')) || 0; } catch {}
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+function unlockMusic() {
+  if (!musicEnabled || !window.AudioContext) return;
+  audio ??= new window.AudioContext();
+  if (audio.state === 'suspended') audio.resume().catch(() => {});
+}
+
+function note(pitch, time, length, volume, wave) {
+  const oscillator = audio.createOscillator();
+  const envelope = audio.createGain();
+  oscillator.type = wave;
+  oscillator.frequency.value = 440 * 2 ** ((pitch - 69) / 12);
+  envelope.gain.setValueAtTime(.001, time);
+  envelope.gain.exponentialRampToValueAtTime(volume, time + .012);
+  envelope.gain.exponentialRampToValueAtTime(.001, time + length);
+  oscillator.connect(envelope).connect(audio.destination);
+  oscillator.start(time);
+  oscillator.stop(time + length);
+}
+
+function playMusic() {
+  if (!musicEnabled || audio?.state !== 'running') return;
+  const now = audio.currentTime;
+  if (nextNote < now) nextNote = now + .015;
+  while (nextNote < now + .075) {
+    note(melody[beat % melody.length], nextNote, .11, .028, 'triangle');
+    if (beat % 2 === 0) note(bass[Math.floor(beat / 4) % bass.length], nextNote, .18, .04, 'sine');
+    beat++;
+    nextNote += .17 - .038 * speed / maxSpeed;
+  }
+}
 
 function reset() {
   elapsed = speed = player = score = distance = impact = nextCar = 0;
@@ -74,7 +108,7 @@ function advance(dt) {
   speed = clamp(speed + acceleration * dt, 0, maxSpeed);
   const steer = Number(keys.has('ArrowRight')) - Number(keys.has('ArrowLeft'));
   if (speed > 3) player = clamp(player + steer * dt * (1 + speed / 200), -.86, .86);
-  distance += speed * dt;
+  distance += speed * dt * 1.65;
   impact = Math.max(0, impact - dt);
   if (elapsed >= nextCar) {
     const lane = lanes[Math.floor(Math.random() * lanes.length)];
@@ -82,7 +116,7 @@ function advance(dt) {
     nextCar = elapsed + Math.max(.77, 1.25 - elapsed / 140);
   }
   for (const car of cars) {
-    car.z += Math.max(0, speed - 75) * dt / 420;
+    car.z += Math.max(0, speed - 75) * dt / 350;
     if (!car.hit && car.z > .89 && car.z < 1.03 && Math.abs(car.lane - player) < .22) {
       impact = .32;
       speed *= .5;
@@ -135,13 +169,27 @@ function draw() {
   for (let y=115;y<360;y++) {
     const z = Math.sqrt((y-115)/245);
     const r = road(z);
-    const stripe = Math.floor((distance*.02 + 35/(z+.15)))%2;
+    const stripe = Math.floor((distance*.027 + 22/(z+.15)))%2;
     ctx.fillStyle = stripe ? '#29423b' : '#314d42'; ctx.fillRect(0,y,640,1);
     ctx.fillStyle = stripe ? '#ffc98c' : '#9d504e'; ctx.fillRect(r.x-r.width*1.04,y,r.width*2.08,1);
     ctx.fillStyle = '#343745'; ctx.fillRect(r.x-r.width,y,r.width*2,1);
     if (stripe) {
       ctx.fillStyle = '#e4d8b7';
       for (const side of [-1,1]) ctx.fillRect(r.x+side*r.width/3-z*2,y,1+z*4,1);
+    }
+  }
+  const travel = distance / 135;
+  for (let index = 13; index >= 0; index--) {
+    const depth = 1 - (index + 1 - travel % 1) / 14;
+    const z = depth ** 1.85;
+    const r = road(z);
+    const height = 3 + z * 39;
+    for (const side of [-1, 1]) {
+      const x = r.x + side * (r.width * 1.12 + 5);
+      ctx.fillStyle = '#202832';
+      ctx.fillRect(x, r.y - height, 2 + z * 8, height);
+      ctx.fillStyle = '#ffe2a0';
+      ctx.fillRect(x, r.y - height, 2 + z * 8, 2 + z * 6);
     }
   }
   for (const car of cars) {
@@ -169,7 +217,17 @@ function draw() {
   byId('best').textContent = `Recorde ${best}`;
 }
 
-byId('start').onclick = () => state === 'paused' ? pause() : reset();
+byId('start').onclick = () => {
+  unlockMusic();
+  if (state === 'paused') pause();
+  else reset();
+};
+byId('sound').onclick = () => {
+  musicEnabled = !musicEnabled;
+  byId('sound').textContent = musicEnabled ? 'Música ligada' : 'Música desligada';
+  byId('sound').setAttribute('aria-pressed', String(musicEnabled));
+  if (musicEnabled) unlockMusic();
+};
 byId('pause').onclick = pause;
 window.addEventListener('keydown', event => {
   const key = aliases[event.key.toLowerCase()] || event.key;
@@ -194,7 +252,10 @@ let last = performance.now();
 function frame(now) {
   const dt = Math.min(.05, (now-last)/1000);
   last = now;
-  if (state === 'running') advance(dt);
+  if (state === 'running') {
+    advance(dt);
+    if (state === 'running') playMusic();
+  }
   draw();
   requestAnimationFrame(frame);
 }

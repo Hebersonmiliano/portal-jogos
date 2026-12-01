@@ -42,7 +42,7 @@ window.JOGOS = [
     descricao: "Acelere pela serra e ultrapasse o tráfego antes que o tempo acabe. A noite e a neblina reduzem a visibilidade, e as batidas custam velocidade. Seu recorde fica salvo no navegador.",
     controles: "Setas ou WASD para dirigir. P para pausar. No celular, use os botões na tela.",
     url: "jogos/serra-8-bit/index.html",
-    versao: "1.1.0",
+    versao: "1.2.0",
     cor: "#304766",
     icone: "🏁",
     engine: "HTML5 · Canvas 2D",
