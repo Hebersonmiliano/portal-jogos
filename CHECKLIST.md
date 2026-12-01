@@ -58,8 +58,17 @@ Atualizações feitas e próximas melhorias. `[x]` = feito e publicado no site �
 - [x] Sair da pista freia menos (1 s fora: fica com 79% da velocidade, antes 61%)
 - [x] Batida em árvore ou placa: o carro mantém 32% da velocidade (antes 8%) e volta para a pista
 
+### Versão 1.6: dois jogadores
+- [x] Dois jogadores em rede: cada aluno no seu PC, com código de 4 números (como no xadrez)
+- [x] Quem cria escolhe carro e pista; o colega escolhe o próprio carro (com os upgrades e a pintura da garagem dele)
+- [x] Os dois correm juntos contra 6 rivais do computador, e cada um vê a corrida na própria tela
+- [x] Nome do colega em cima do carro dele e em destaque no mapa
+- [x] Resultado igual nas duas telas, com moedas para cada um, e "Próxima corrida" escolhida por quem criou
+- [x] Se o colega sair, a corrida continua com o carro dele dirigido pelo computador
+- [ ] Testar uma corrida em rede entre dois computadores reais da escola
+
 ### Ideias para depois
-- [ ] Dois jogadores (tela dividida ou em rede com código)
+- [ ] Tela dividida (dois jogadores no mesmo PC)
 
 ## Xadrez da Turma
 
