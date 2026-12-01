@@ -26,14 +26,20 @@ const lanes = [-.65, 0, .65];
 const palette = ['#ff6683', '#ffc562', '#b294ff', '#62dcad'];
 const aliases = {w:'ArrowUp', a:'ArrowLeft', s:'ArrowDown', d:'ArrowRight'};
 const phases = [
-  {name:'Entardecer na serra', duration:90, goal:40, interval:1.2},
-  {name:'Trecho noturno', duration:90, goal:48, interval:1.05},
-  {name:'Descida na neblina', duration:100, goal:55, interval:.96},
+  {name:'Largada na serra', duration:75, goal:32, interval:1.28, night:0, fog:0},
+  {name:'Vale do entardecer', duration:80, goal:39, interval:1.16, night:.25, fog:0},
+  {name:'Curvas do mirante', duration:85, goal:46, interval:1.08, night:.48, fog:.1},
+  {name:'Trecho noturno', duration:85, goal:51, interval:1.02, night:1, fog:.11},
+  {name:'Passo dos caminhões', duration:90, goal:57, interval:.98, night:.73, fog:.24},
+  {name:'Descida na neblina', duration:90, goal:62, interval:.91, night:.85, fog:.84},
+  {name:'Amanhecer no vale', duration:95, goal:68, interval:.87, night:.14, fog:.32},
+  {name:'Final do campeonato', duration:95, goal:74, interval:.82, night:.35, fog:.52},
 ];
 let phaseIndex = 0;
+let championship = {score:0, crashes:0, elapsed:0};
 let {duration, goal} = phases[0];
 const maxSpeed = 320;
-byId('message').textContent = `Ultrapasse ${goal} carros em ${duration} segundos.`;
+byId('message').textContent = `Campeonato Arcade · ${phases.length} etapas. Na largada, ultrapasse ${goal} carros em até ${duration} segundos.`;
 let state = 'ready', elapsed = 0, speed = 0, player = 0, score = 0;
 let cars = [], nextCar = 0, distance = 0, best = 0, impact = 0, crashes = 0;
 let musicEnabled = true, audio, engine, engineGain, nextNote = 0, beat = 0;
@@ -99,6 +105,7 @@ function reset() {
   state = 'running';
   overlay.hidden = true;
   byId('pause').disabled = false;
+  byId('pause').textContent = 'Pausar';
   byId('pause').focus();
 }
 
@@ -121,15 +128,26 @@ function pause() {
 
 function finish(won) {
   const morePhases = won && phaseIndex < phases.length - 1;
+  if (won) {
+    championship.score += score;
+    championship.crashes += crashes;
+    championship.elapsed += elapsed;
+  }
   state = morePhases ? 'next' : 'finished';
   keys.clear();
   overlay.hidden = false;
   byId('pause').disabled = true;
-  const result = morePhases ? 'Fase concluída!' : won ? 'Você venceu a campanha!' : 'Tempo esgotado.';
-  byId('message').textContent = `${result} ${elapsed.toFixed(1).replace('.', ',')} s · ${score}/${goal} ultrapassagens · ${crashes} batidas · Recorde da fase ${best}.`;
-  byId('start').textContent = morePhases ? 'Próxima fase' : won ? 'Reiniciar campanha' : 'Tentar fase de novo';
+  const result = morePhases ? 'Etapa concluída!' : won ? 'Campeão da Serra!' : 'Tempo esgotado.';
+  const stageResult = `${formatTime(elapsed)} · ${score}/${goal} ultrapassagens · ${crashes} batidas · Recorde ${best}`;
+  const total = `Geral · ${championship.score} ultrapassagens · ${championship.crashes} batidas · ${formatTime(championship.elapsed)}`;
+  byId('message').textContent = `${result} ${stageResult}.${won ? ' ' + total + '.' : ''}`;
+  byId('start').textContent = morePhases ? 'Próxima etapa' : won ? 'Novo campeonato' : 'Tentar etapa de novo';
   byId('start').dataset.campaignComplete = String(won && !morePhases);
   byId('start').focus();
+}
+
+function formatTime(seconds) {
+  return `${seconds.toFixed(1).replace('.', ',')} s`;
 }
 
 function advance(dt) {
@@ -143,7 +161,9 @@ function advance(dt) {
   if (elapsed >= nextCar) {
     const lane = lanes[Math.floor(Math.random() * lanes.length)];
     const roll = Math.random();
-    const type = roll < .22 ? 'truck' : roll < .42 ? 'fast' : roll < .64 && phaseIndex > 0 ? 'switch' : 'normal';
+    const truckChance = phaseIndex === 4 ? .39 : .2;
+    const type = roll < truckChance ? 'truck' : roll < truckChance + .19 ? 'fast' :
+      roll < truckChance + .19 + phaseIndex * .035 ? 'switch' : 'normal';
     const trafficSpeed = {truck:55, fast:135, switch:90, normal:75}[type];
     const targetLane = lane === 0 ? (Math.random() < .5 ? -.65 : .65) : 0;
     cars.push({lane, targetLane, trafficSpeed, type, z:0, hit:false, color:palette[Math.floor(Math.random()*palette.length)]});
@@ -199,8 +219,9 @@ function drawCar(x, y, size, color, truck = false) {
 }
 
 function draw() {
-  const night = phaseIndex > 0 ? 1 : clamp((elapsed-22)/18,0,1);
-  const fog = phaseIndex === 2 ? .8 + Math.sin(elapsed / 5) * .19 : clamp((elapsed-42)/10,0,.44);
+  const phase = phases[phaseIndex];
+  const night = clamp(phase.night + (phaseIndex < 3 ? elapsed / duration * .28 : 0),0,1);
+  const fog = clamp(phase.fog + Math.sin(elapsed / 5) * phase.fog * .21,0,1);
   const sky = ctx.createLinearGradient(0,0,0,125);
   sky.addColorStop(0, night > .55 ? '#121b3e' : '#284975');
   sky.addColorStop(1, night > .55 ? '#574567' : '#f3a16e');
@@ -270,7 +291,7 @@ function draw() {
   }
   const shake = reducedMotion ? 0 : Math.sin(distance / 19) * (impact ? 3 : rush);
   drawCar(320+player*260+shake,341,64,impact ? '#ff796f' : '#54dcff');
-  byId('phase').textContent = `Fase ${phaseIndex + 1}/3 · ${phases[phaseIndex].name}`;
+  byId('phase').textContent = `Etapa ${phaseIndex + 1}/${phases.length} · ${phase.name}`;
   byId('count').textContent = `Ultrapassagens ${score}/${goal}`;
   byId('time').textContent = `${Math.ceil(duration-elapsed)} s`;
   byId('speed').textContent = `${Math.round(speed)} km/h`;
@@ -282,7 +303,10 @@ byId('start').onclick = () => {
   if (state === 'paused') pause();
   else {
     if (state === 'next') phaseIndex++;
-    if (byId('start').dataset.campaignComplete === 'true') phaseIndex = 0;
+    if (byId('start').dataset.campaignComplete === 'true') {
+      phaseIndex = 0;
+      championship = {score:0, crashes:0, elapsed:0};
+    }
     byId('start').dataset.campaignComplete = 'false';
     reset();
   }
