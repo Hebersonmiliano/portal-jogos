@@ -704,10 +704,17 @@ const MODELOS = {
     cabBase: [34, 166, 48], cabTopo: [50, 150, 9],
   },
 };
-function pneu(g, x, y, w, h, ladoInterno) {
+// fase 0..2: posição da banda de rodagem. Trocar a fase conforme a velocidade faz o pneu "girar".
+function pneu(g, x, y, w, h, ladoInterno, fase = 0) {
   g.fillStyle = "#121212"; retArred(g, x, y, w, h, 7);
-  g.fillStyle = "#262626";
-  for (let k = y + 4; k < y + h - 3; k += 5) g.fillRect(x + 3, k, w - 6, 2);
+  g.save(); g.beginPath(); g.rect(x + 2, y + 2, w - 4, h - 4); g.clip();
+  g.fillStyle = "#303030";
+  const meio = x + w / 2;
+  for (let k = y - 6 + fase * 2; k < y + h; k += 6) {      // blocos desencontrados, fáceis de ver girando
+    g.fillRect(x + 3, k, w / 2 - 4, 3);
+    g.fillRect(meio + 1, k + 3, w / 2 - 4, 3);
+  }
+  g.restore();
   g.fillStyle = "#3b3b3b";
   if (ladoInterno !== 0) g.fillRect(ladoInterno < 0 ? x + 2 : x + w - 7, y + 4, 5, h - 8);
   g.fillStyle = "rgba(255,255,255,.08)"; g.fillRect(x + 2, y + 2, w - 4, 3);
@@ -715,10 +722,10 @@ function pneu(g, x, y, w, h, ladoInterno) {
 function poligono(g, pts) {
   g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath();
 }
-function fazerCarro(cor, giro, freio, modelo = "cupe") {
+function fazerCarro(cor, giro, freio, modelo = "cupe", fase = 0, esc = 2) {
   const M = MODELOS[modelo] || MODELOS.cupe;
-  const c = tela(400, 240), g = c.getContext("2d");
-  g.scale(2, 2);
+  const c = tela(200 * esc, 120 * esc), g = c.getContext("2d");
+  g.scale(esc, esc);
   const sx = 0, topo = M.cabTopo, base = M.cabBase;   // teto parado: ao virar, só os pneus mudam
   // sombra macia
   const sg = g.createRadialGradient(100, 110, 10, 100, 110, 100);
@@ -726,8 +733,9 @@ function fazerCarro(cor, giro, freio, modelo = "cupe") {
   g.fillStyle = sg; g.beginPath(); g.ellipse(100, 110, 100, 11, 0, 0, 7); g.fill();
   // pneus (ao virar, aparece o lado de dentro)
   const [pw, ph] = M.pneu;
-  pneu(g, 6 + (giro < 0 ? 4 : 0), 114 - ph, pw, ph, giro < 0 ? 1 : 0);
-  pneu(g, 194 - pw - (giro > 0 ? 4 : 0), 114 - ph, pw, ph, giro > 0 ? -1 : 0);
+  // pneus saem um pouco para fora e para baixo da carroceria, para a banda de rodagem aparecer girando
+  pneu(g, 1 + (giro < 0 ? 3 : 0), 118 - ph - 4, pw + 2, ph + 4, giro < 0 ? 1 : 0, fase);
+  pneu(g, 197 - pw - (giro > 0 ? 3 : 0), 118 - ph - 4, pw + 2, ph + 4, giro > 0 ? -1 : 0, fase);
   // carroceria com degradê e contorno
   const gr = g.createLinearGradient(0, 44, 0, 106);
   gr.addColorStop(0, clarear(cor, 0.45)); gr.addColorStop(0.25, cor); gr.addColorStop(0.7, escurecer(cor, 0.2)); gr.addColorStop(1, escurecer(cor, 0.55));
@@ -814,11 +822,13 @@ function fazerCarro(cor, giro, freio, modelo = "cupe") {
   return c;
 }
 const cacheCarros = {};
-function imagensCarro(cor, modelo = "cupe") {
-  const chave = cor + "|" + modelo;
+// esc 2 = carro do jogador (grande na tela); esc 1 = rivais (menores, economiza memória)
+function imagensCarro(cor, modelo = "cupe", esc = 2) {
+  const chave = cor + "|" + modelo + "|" + esc;
   if (!cacheCarros[chave]) {
     const v = {};
-    for (const giro of [-1, 0, 1]) for (const f of [0, 1]) v[giro + "_" + f] = fazerCarro(cor, giro, !!f, modelo);
+    for (const giro of [-1, 0, 1]) for (const f of [0, 1]) for (const fase of [0, 1, 2]) v[giro + "_" + f + "_" + fase] = fazerCarro(cor, giro, !!f, modelo, fase, esc);
+    v["0_0"] = v["0_0_0"];
     cacheCarros[chave] = v;
   }
   return cacheCarros[chave];
@@ -1389,7 +1399,7 @@ function montarGridRede(grid) {
       terminou: false, tempo: Infinity, volta: 0, seg: null, freio: false, giro: 0,
       netD: +g.dist || 0, netT: performance.now(), alvoX: +g.x || 0,
     };
-    r.imgs = imagensCarro(r.cor, r.modelo);
+    r.imgs = imagensCarro(r.cor, r.modelo, eu ? 2 : 1);
     if (eu) jog = r;
     return r;
   });
@@ -1499,7 +1509,7 @@ function montarGrid(demo, remoto) {
     r.modelo = ehJog ? carro.modelo : ehRemoto ? remoto.modelo : ["cupe", "muscle", "compacto"][ordem[pos] % 3];
     r.idx = pos;
     if (ehRemoto) { r.remoto = true; r.base = 0.9; r.netD = r.dist; r.netT = performance.now(); r.alvoX = r.x; }
-    r.imgs = imagensCarro(r.cor, r.modelo);
+    r.imgs = imagensCarro(r.cor, r.modelo, ehJog ? 2 : 1);
     corredores.push(r);
     if (ehJog) jog = r;
   }
@@ -1741,6 +1751,8 @@ function atualizar(dt) {
   const pSeg = segAt(posCam + PLAYER_Z);
   const k = pSeg.curva * (jog.vel / VMAX) * dt;
   offCeu += k * 0.002; offLonge += k * 0.012; offPerto += k * 0.022;
+  // giro dos pneus: até 24 trocas de posição por segundo na velocidade máxima
+  for (const r of corredores) r.roda = ((r.roda || 0) + Math.min(1, r.vel / VMAX) * dt * 24) % 3;
 
   if (estado !== "menu") {
     for (const r of corredores) {
@@ -1872,7 +1884,7 @@ function desenharCarroJogador(pSeg, pPct) {
   const quica = fora ? (Math.random() * 2 - 1) * pct * 3.5 : Math.sin(performance.now() / 70) * pct * 0.8;
   const y = H / 2 - (esc * camY * H / 2) - 6 + quica;
   const giro = jog.vel > 1 && Math.abs(jog.giro) > 0.35 ? Math.sign(jog.giro) : 0;
-  const img = jog.imgs[giro + "_" + (jog.freio ? 1 : 0)];
+  const img = jog.imgs[giro + "_" + (jog.freio ? 1 : 0) + "_" + Math.floor(jog.roda || 0)];
   const dw = CARRO_MUNDO * esc * W / 2, dh = dw * img.height / img.width;
   if (nitroT > 0) {
     for (const [ex, ey] of MODELOS[jog.modelo].escap) {
@@ -1937,7 +1949,7 @@ function render() {
       const sy = U.interp(s.p1.tela.y, s.p2.tela.y, pc);
       const rel = r.x - jog.x + (s.curva * 0.02);
       const giro = r.giro;
-      desenharSprite(r.imgs[giro + "_" + (r.freio ? 1 : 0)], CARRO_MUNDO, esc, sx, sy, -0.5, -1, s.clip, alfa);
+      desenharSprite(r.imgs[giro + "_" + (r.freio ? 1 : 0) + "_" + Math.floor(r.roda || 0)], CARRO_MUNDO, esc, sx, sy, -0.5, -1, s.clip, alfa);
       if (r.remoto) {
         const dw = CARRO_MUNDO * esc * W / 2, ty = sy - dw * 0.62 - 4;
         if (dw > 24 && ty < s.clip && ty > 10) texto(r.nome, sx, ty, U.lim(dw / 6, 12, 24), "#ffd23f", "center");

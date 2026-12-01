@@ -67,6 +67,11 @@ Atualizações feitas e próximas melhorias. `[x]` = feito e publicado no site �
 - [x] Se o colega sair, a corrida continua com o carro dele dirigido pelo computador
 - [ ] Testar uma corrida em rede entre dois computadores reais da escola
 
+### Versão 1.6.1: pneus girando
+- [x] Os pneus giram conforme a velocidade (parados com o carro parado), no seu carro e nos rivais
+- [x] Pneus mais aparentes nas laterais e embaixo da carroceria
+- [x] Rivais desenhados em resolução normal, para não pesar nos computadores da escola
+
 ### Ideias para depois
 - [ ] Tela dividida (dois jogadores no mesmo PC)
 
