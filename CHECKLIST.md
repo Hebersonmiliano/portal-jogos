@@ -51,6 +51,13 @@ Atualizações feitas e próximas melhorias. `[x]` = feito e publicado no site �
 - [x] Rivais ficam um pouco mais rápidos conforme o carro melhora
 - [x] Saldo de moedas no menu e níveis nos cartões dos carros
 
+### Versão 1.5.1: jogabilidade mais suave
+- [x] Direção progressiva: o carro começa a virar suave e volta ao centro sozinho
+- [x] O carro vira bem também em baixa velocidade (2,8× mais que antes)
+- [x] Curvas puxam menos para fora (força 0,25 → 0,19)
+- [x] Sair da pista freia menos (1 s fora: fica com 79% da velocidade, antes 61%)
+- [x] Batida em árvore ou placa: o carro mantém 32% da velocidade (antes 8%) e volta para a pista
+
 ### Ideias para depois
 - [ ] Dois jogadores (tela dividida ou em rede com código)
 
