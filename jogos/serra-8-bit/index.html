@@ -6,9 +6,12 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#111723;color:#fff1d5;font:16px system-ui;min-height:100svh;display:grid;place-items:center}main{width:min(940px,96vw);padding:18px 0}header,.stats,.controls{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}header{color:#ffba72;font-weight:800;letter-spacing:.11em;margin-bottom:10px}.stats{background:#222c3a;padding:10px 14px;border-radius:12px 12px 0 0;font-weight:700}.stage{position:relative;background:#202631}canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated}.overlay{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:#11172388;padding:8px}.overlay[hidden]{display:none}.card{background:#101725f0;border:1px solid #ffba7280;border-radius:15px;padding:clamp(10px,3vw,30px);max-width:430px}h1{font-size:clamp(26px,6vw,62px);letter-spacing:-.06em;margin:0;color:#fff1d5}p{margin:8px 0 14px}button{font:inherit;font-weight:800;border:0;border-radius:8px;padding:10px 14px;background:#ffba72;color:#1b2028;cursor:pointer;touch-action:none}button:focus-visible{outline:3px solid white;outline-offset:3px}.controls{padding:10px;background:#222c3a;border-radius:0 0 12px 12px}.controls div{display:flex;gap:6px}.controls button{background:#374456;color:white}.hint{color:#c3cbda;text-align:center;margin:12px 0 0;font-size:14px}@media(max-width:480px){.stats,.controls{font-size:14px}.controls button{padding:9px}.hint{display:none}}
 </style>
+<style>
+@media(pointer:coarse),(max-width:540px){.controls button{min-width:48px;min-height:48px;padding:8px}.controls{justify-content:center}.controls div{flex:1;justify-content:center}}
+</style>
 <main>
-<header><span>PORTAL-JOGOS</span><button id="sound" type="button" aria-pressed="true">Música ligada</button></header>
-<div class="stats"><span id="count"></span><span id="time"></span><span id="speed"></span><span id="best"></span></div>
+<header><span>PORTAL-JOGOS</span><button id="sound" type="button" aria-pressed="true">Som ligado</button></header>
+<div class="stats"><span id="phase"></span><span id="count"></span><span id="time"></span><span id="speed"></span><span id="best"></span></div>
 <div class="stage"><canvas width="640" height="360" aria-label="Pista de corrida na serra"></canvas><div class="overlay"><div class="card"><h1>Serra 8-Bit</h1><p id="message"></p><button id="start">Jogar</button></div></div></div>
 <div class="controls"><div><button data-key="ArrowLeft">Esquerda</button><button data-key="ArrowRight">Direita</button></div><button id="pause" disabled>Pausar</button><div><button data-key="ArrowDown">Frear</button><button data-key="ArrowUp">Acelerar</button></div></div>
 <p class="hint">Setas ou WASD para dirigir · P para pausar</p>
@@ -22,21 +25,39 @@ const keys = new Set();
 const lanes = [-.65, 0, .65];
 const palette = ['#ff6683', '#ffc562', '#b294ff', '#62dcad'];
 const aliases = {w:'ArrowUp', a:'ArrowLeft', s:'ArrowDown', d:'ArrowRight'};
-const duration = 90;
-const goal = 40;
+const phases = [
+  {name:'Entardecer na serra', duration:90, goal:40, interval:1.2},
+  {name:'Trecho noturno', duration:90, goal:48, interval:1.05},
+  {name:'Descida na neblina', duration:100, goal:55, interval:.96},
+];
+let phaseIndex = 0;
+let {duration, goal} = phases[0];
 const maxSpeed = 320;
 byId('message').textContent = `Ultrapasse ${goal} carros em ${duration} segundos.`;
 let state = 'ready', elapsed = 0, speed = 0, player = 0, score = 0;
-let cars = [], nextCar = 0, distance = 0, best = 0, impact = 0;
-let musicEnabled = true, audio, nextNote = 0, beat = 0;
+let cars = [], nextCar = 0, distance = 0, best = 0, impact = 0, crashes = 0;
+let musicEnabled = true, audio, engine, engineGain, nextNote = 0, beat = 0;
 const melody = [76,79,81,79,74,76,79,76,72,76,79,76,71,74,77,74];
 const bass = [45,43,41,40];
-try { best = Number(localStorage.getItem('serra8bit.best')) || 0; } catch {}
+function readBest() {
+  try {
+    return Number(localStorage.getItem(phaseIndex === 0 ? 'serra8bit.best' : `serra8bit.best.${phaseIndex}`)) || 0;
+  } catch { return 0; }
+}
+best = readBest();
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 function unlockMusic() {
   if (!musicEnabled || !window.AudioContext) return;
-  audio ??= new window.AudioContext();
+  if (!audio) {
+    audio = new window.AudioContext();
+    engine = audio.createOscillator();
+    engineGain = audio.createGain();
+    engine.type = 'sawtooth';
+    engineGain.gain.value = 0;
+    engine.connect(engineGain).connect(audio.destination);
+    engine.start();
+  }
   if (audio.state === 'suspended') audio.resume().catch(() => {});
 }
 
@@ -54,8 +75,12 @@ function note(pitch, time, length, volume, wave) {
 }
 
 function playMusic() {
-  if (!musicEnabled || audio?.state !== 'running') return;
+  if (audio?.state !== 'running') return;
   const now = audio.currentTime;
+  const running = musicEnabled && state === 'running';
+  engine.frequency.setTargetAtTime(38 + speed * .42, now, .045);
+  engineGain.gain.setTargetAtTime(running ? .014 + speed * .000045 : 0, now, .035);
+  if (!running) return;
   if (nextNote < now) nextNote = now + .015;
   while (nextNote < now + .075) {
     note(melody[beat % melody.length], nextNote, .11, .028, 'triangle');
@@ -66,7 +91,9 @@ function playMusic() {
 }
 
 function reset() {
-  elapsed = speed = player = score = distance = impact = nextCar = 0;
+  ({duration, goal} = phases[phaseIndex]);
+  best = readBest();
+  elapsed = speed = player = score = distance = impact = nextCar = crashes = 0;
   cars = [];
   keys.clear();
   state = 'running';
@@ -93,12 +120,15 @@ function pause() {
 }
 
 function finish(won) {
-  state = 'finished';
+  const morePhases = won && phaseIndex < phases.length - 1;
+  state = morePhases ? 'next' : 'finished';
   keys.clear();
   overlay.hidden = false;
   byId('pause').disabled = true;
-  byId('message').textContent = won ? 'Meta batida! Você venceu a serra.' : `Tempo esgotado. Você ultrapassou ${score} de ${goal} carros.`;
-  byId('start').textContent = 'Jogar de novo';
+  const result = morePhases ? 'Fase concluída!' : won ? 'Você venceu a campanha!' : 'Tempo esgotado.';
+  byId('message').textContent = `${result} ${elapsed.toFixed(1).replace('.', ',')} s · ${score}/${goal} ultrapassagens · ${crashes} batidas · Recorde da fase ${best}.`;
+  byId('start').textContent = morePhases ? 'Próxima fase' : won ? 'Reiniciar campanha' : 'Tentar fase de novo';
+  byId('start').dataset.campaignComplete = String(won && !morePhases);
   byId('start').focus();
 }
 
@@ -112,22 +142,32 @@ function advance(dt) {
   impact = Math.max(0, impact - dt);
   if (elapsed >= nextCar) {
     const lane = lanes[Math.floor(Math.random() * lanes.length)];
-    cars.push({lane, z:0, hit:false, color:palette[Math.floor(Math.random()*palette.length)]});
-    nextCar = elapsed + Math.max(.77, 1.25 - elapsed / 140);
+    const roll = Math.random();
+    const type = roll < .22 ? 'truck' : roll < .42 ? 'fast' : roll < .64 && phaseIndex > 0 ? 'switch' : 'normal';
+    const trafficSpeed = {truck:55, fast:135, switch:90, normal:75}[type];
+    const targetLane = lane === 0 ? (Math.random() < .5 ? -.65 : .65) : 0;
+    cars.push({lane, targetLane, trafficSpeed, type, z:0, hit:false, color:palette[Math.floor(Math.random()*palette.length)]});
+    nextCar = elapsed + Math.max(.68, phases[phaseIndex].interval - elapsed / 200);
   }
   for (const car of cars) {
-    car.z += Math.max(0, speed - 75) * dt / 350;
-    if (!car.hit && car.z > .89 && car.z < 1.03 && Math.abs(car.lane - player) < .22) {
+    car.z += Math.max(0, speed - car.trafficSpeed) * dt / 350;
+    if (car.type === 'switch' && car.z > .36 && car.z < .71) {
+      car.lane += clamp(car.targetLane - car.lane, -dt * .75, dt * .75);
+    }
+    const collisionWidth = car.type === 'truck' ? .28 : .22;
+    if (!car.hit && car.z > .89 && car.z < 1.03 && Math.abs(car.lane - player) < collisionWidth) {
       impact = .32;
       speed *= .5;
       car.hit = true;
+      crashes++;
+      if (musicEnabled && audio?.state === 'running') note(27, audio.currentTime, .24, .095, 'sawtooth');
     }
     if (car.z >= 1.03 && !car.hit) score++;
   }
   cars = cars.filter(car => car.z < 1.03 && car.z > -.8);
   if (score > best) {
     best = score;
-    try { localStorage.setItem('serra8bit.best', String(best)); } catch {}
+    try { localStorage.setItem(phaseIndex === 0 ? 'serra8bit.best' : `serra8bit.best.${phaseIndex}`, String(best)); } catch {}
   }
   if (score >= goal || elapsed >= duration) finish(score >= goal);
 }
@@ -137,7 +177,15 @@ function road(z) {
   return {x:320 + bend * (1-z)**2, y:115 + 245*z**2, width:15 + 285*z};
 }
 
-function drawCar(x, y, size, color) {
+function drawCar(x, y, size, color, truck = false) {
+  if (truck) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x-size*.5,y-size*.96,size,size*.82);
+    ctx.fillStyle = '#ffe2a0';
+    ctx.fillRect(x-size*.4,y-size*.23,size*.15,size*.08);
+    ctx.fillRect(x+size*.25,y-size*.23,size*.15,size*.08);
+    return;
+  }
   ctx.fillStyle = '#10131f';
   ctx.fillRect(x-size*.56,y-size*.38,size*1.12,size*.41);
   ctx.fillStyle = color;
@@ -151,8 +199,8 @@ function drawCar(x, y, size, color) {
 }
 
 function draw() {
-  const night = clamp((elapsed-22)/18,0,1);
-  const fog = clamp((elapsed-42)/10,0,1);
+  const night = phaseIndex > 0 ? 1 : clamp((elapsed-22)/18,0,1);
+  const fog = phaseIndex === 2 ? .8 + Math.sin(elapsed / 5) * .19 : clamp((elapsed-42)/10,0,.44);
   const sky = ctx.createLinearGradient(0,0,0,125);
   sky.addColorStop(0, night > .55 ? '#121b3e' : '#284975');
   sky.addColorStop(1, night > .55 ? '#574567' : '#f3a16e');
@@ -195,7 +243,7 @@ function draw() {
   for (const car of cars) {
     if (car.z < 0 || car.hit) continue;
     const r = road(car.z);
-    drawCar(r.x+car.lane*r.width,r.y,8+car.z*57,car.color);
+    drawCar(r.x+car.lane*r.width,r.y,8+car.z*57,car.color,car.type === 'truck');
   }
   if (night > 0) {
     const shadow = ctx.createLinearGradient(0,115,0,360);
@@ -210,7 +258,19 @@ function draw() {
     mist.addColorStop(1,'transparent');
     ctx.fillStyle = mist; ctx.fillRect(0,55,640,265);
   }
-  drawCar(320+player*260,341,64,impact ? '#ff796f' : '#54dcff');
+  const rush = clamp((speed-220)/100,0,1);
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (rush > 0 && !reducedMotion) {
+    ctx.fillStyle = `rgba(255,232,190,${rush*.45})`;
+    for (let index = 0; index < 12; index++) {
+      const depth = (distance / 1200 + index / 12) % 1;
+      const x = index % 2 ? 42 - depth*36 : 598 + depth*36;
+      ctx.fillRect(x,140 + depth*205,2,8 + depth*24);
+    }
+  }
+  const shake = reducedMotion ? 0 : Math.sin(distance / 19) * (impact ? 3 : rush);
+  drawCar(320+player*260+shake,341,64,impact ? '#ff796f' : '#54dcff');
+  byId('phase').textContent = `Fase ${phaseIndex + 1}/3 · ${phases[phaseIndex].name}`;
   byId('count').textContent = `Ultrapassagens ${score}/${goal}`;
   byId('time').textContent = `${Math.ceil(duration-elapsed)} s`;
   byId('speed').textContent = `${Math.round(speed)} km/h`;
@@ -220,11 +280,16 @@ function draw() {
 byId('start').onclick = () => {
   unlockMusic();
   if (state === 'paused') pause();
-  else reset();
+  else {
+    if (state === 'next') phaseIndex++;
+    if (byId('start').dataset.campaignComplete === 'true') phaseIndex = 0;
+    byId('start').dataset.campaignComplete = 'false';
+    reset();
+  }
 };
 byId('sound').onclick = () => {
   musicEnabled = !musicEnabled;
-  byId('sound').textContent = musicEnabled ? 'Música ligada' : 'Música desligada';
+  byId('sound').textContent = musicEnabled ? 'Som ligado' : 'Som desligado';
   byId('sound').setAttribute('aria-pressed', String(musicEnabled));
   if (musicEnabled) unlockMusic();
 };
@@ -252,10 +317,8 @@ let last = performance.now();
 function frame(now) {
   const dt = Math.min(.05, (now-last)/1000);
   last = now;
-  if (state === 'running') {
-    advance(dt);
-    if (state === 'running') playMusic();
-  }
+  if (state === 'running') advance(dt);
+  playMusic();
   draw();
   requestAnimationFrame(frame);
 }
