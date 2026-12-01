@@ -62,7 +62,7 @@ window.JOGOS = [
     descricao: "Oito pilotos, três voltas e você largando no fim do grid. Escolha entre três carros (Raio, Bisão e Vespa), cada um com velocidade, aceleração e controle diferentes, e corra em quatro pistas: Costa Dourada ao pôr do sol, Serra da Neblina com chuva e pista escorregadia, Vale do Sol com retas longas e Metrópole Neon à noite. Curvas fechadas empurram o carro para fora, sair do asfalto faz perder velocidade e bater em árvores e placas quase para o carro. São três cargas de nitro por corrida. No campeonato as quatro pistas valem pontos (10, 8, 6, 5, 4, 3, 2, 1) e os rivais ficam mais rápidos a cada etapa. Melhor volta, melhor tempo e títulos ficam salvos no navegador.",
     controles: "Teclado: ↑/W acelera, ↓/S freia, ←/→ ou A/D viram, Espaço ou Shift usa o nitro, P/Esc pausa, M liga e desliga o som, J liga e desliga só a música, F tela cheia. Controle: analógico ou direcional vira, A acelera, B/X freia, RB usa o nitro e Start pausa. Celular: botões na tela (◀ ▶ viram, ▲ acelera, ▼ freia, N nitro); jogue com o aparelho deitado.",
     url: "jogos/asfalto-turbo/index.html",
-    versao: "1.2.0",
+    versao: "1.3.0",
     capa: "assets/asfalto-turbo/capa.jpg",
     cor: "#ff3e7f",
     icone: "🏎️",
@@ -71,7 +71,7 @@ window.JOGOS = [
     status: "disponivel",
     lancamento: "2026-12-01",
     destaque: false,
-    novidades: [{ versao: "1.2", data: "2026-12-01", itens: ["Música de corrida: uma trilha para cada pista e outra para o menu, que acelera na última volta", "Vinheta na chegada e botão/tecla J para ligar e desligar a música"] }, { versao: "1.1", data: "2026-12-01", itens: ["Carros redesenhados: três modelos diferentes (cupê, muscle e compacto) com mais detalhes"] }, { versao: "1.0", data: "2026-12-01", itens: ["Primeira versão: 4 pistas, 3 carros, 7 rivais, nitro, campeonato e recordes"] }],
+    novidades: [{ versao: "1.3", data: "2026-12-01", itens: ["Mapa da pista durante a corrida, com a posição de todos os carros", "Carros mais estáveis: o teto não mexe mais nas curvas e os rivais não tremem"] }, { versao: "1.2", data: "2026-12-01", itens: ["Música de corrida: uma trilha para cada pista e outra para o menu, que acelera na última volta", "Vinheta na chegada e botão/tecla J para ligar e desligar a música"] }, { versao: "1.1", data: "2026-12-01", itens: ["Carros redesenhados: três modelos diferentes (cupê, muscle e compacto) com mais detalhes"] }, { versao: "1.0", data: "2026-12-01", itens: ["Primeira versão: 4 pistas, 3 carros, 7 rivais, nitro, campeonato e recordes"] }],
   },
   {
     id: "serra-8-bit",

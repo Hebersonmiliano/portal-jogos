@@ -564,7 +564,7 @@ function fazerCarro(cor, giro, freio, modelo = "cupe") {
   const M = MODELOS[modelo] || MODELOS.cupe;
   const c = tela(400, 240), g = c.getContext("2d");
   g.scale(2, 2);
-  const sx = giro * 9, topo = M.cabTopo, base = M.cabBase;
+  const sx = 0, topo = M.cabTopo, base = M.cabBase;   // teto parado: ao virar, só os pneus mudam
   // sombra macia
   const sg = g.createRadialGradient(100, 110, 10, 100, 110, 100);
   sg.addColorStop(0, "rgba(0,0,0,.5)"); sg.addColorStop(1, "rgba(0,0,0,0)");
@@ -795,6 +795,76 @@ function construirPista(p) {
   p.comp = N * SEG;
 }
 
+// ---------------------------------------------------------- mapa da pista (visto de cima)
+// O jogo é pseudo-3D e as curvas não fecham uma volta sozinhas. O mapa soma as curvas
+// reais da pista a um contorno oval (mais 360° distribuídos) e corrige o resto para fechar.
+const CAIXA_MAPA = { x: 16, y: 126, w: 176, h: 150, k: 0.0035 };
+function construirMapa(p) {
+  if (p.mapa) return p.mapa;
+  const segs = p.segs, N = segs.length, K = CAIXA_MAPA.k;
+  const soma = segs.reduce((t, s) => t + s.curva, 0) * K;
+  const extra = ((soma >= 0 ? 1 : -1) * Math.PI * 2 - soma) / N;
+  let ang = 0, x = 0, y = 0;
+  const pts = [];
+  for (let i = 0; i < N; i++) {
+    pts.push([x, y]);
+    ang += segs[i].curva * K + extra;
+    x += Math.sin(ang); y -= Math.cos(ang);
+  }
+  // distribui o erro de fechamento ao longo da volta
+  const ex = x, ey = y;
+  pts.forEach((q, i) => { q[0] -= ex * i / N; q[1] -= ey * i / N; });
+  // gira a pista para a reta de largada ficar na parte de baixo, indo para a direita
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  const rot = pts.map(([a, b]) => [b, -a]);
+  rot.forEach(([a, b]) => { minX = Math.min(minX, a); maxX = Math.max(maxX, a); minY = Math.min(minY, b); maxY = Math.max(maxY, b); });
+  const m = 14, topo = 18;   // espaço no alto para o nome da pista
+  const esc = Math.min((CAIXA_MAPA.w - 2 * m) / (maxX - minX), (CAIXA_MAPA.h - topo - 2 * m) / (maxY - minY));
+  const ox = CAIXA_MAPA.x + (CAIXA_MAPA.w - (maxX - minX) * esc) / 2, oy = CAIXA_MAPA.y + topo + (CAIXA_MAPA.h - topo - (maxY - minY) * esc) / 2;
+  const tela = rot.map(([a, b]) => [ox + (a - minX) * esc, oy + (b - minY) * esc]);
+  // desenho fixo do traçado (só os carros são redesenhados a cada quadro)
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d");
+  g.fillStyle = "rgba(20,10,43,.55)"; g.strokeStyle = "rgba(255,255,255,.18)"; g.lineWidth = 2;
+  g.beginPath(); g.roundRect ? g.roundRect(CAIXA_MAPA.x, CAIXA_MAPA.y, CAIXA_MAPA.w, CAIXA_MAPA.h, 14) : g.rect(CAIXA_MAPA.x, CAIXA_MAPA.y, CAIXA_MAPA.w, CAIXA_MAPA.h); g.fill(); g.stroke();
+  const caminho = () => { g.beginPath(); tela.forEach(([a, b], i) => i ? g.lineTo(a, b) : g.moveTo(a, b)); g.closePath(); };
+  g.lineJoin = "round"; g.lineCap = "round";
+  caminho(); g.strokeStyle = "#140a2b"; g.lineWidth = 8; g.stroke();
+  caminho(); g.strokeStyle = p.cores.claro.zebra; g.lineWidth = 5; g.stroke();
+  caminho(); g.strokeStyle = "#d9d4ee"; g.lineWidth = 3; g.stroke();
+  // linha de largada
+  const [lx, ly] = tela[LINHA], [nx, ny] = tela[(LINHA + 3) % N];
+  const dx = nx - lx, dy = ny - ly, d = Math.hypot(dx, dy) || 1;
+  g.strokeStyle = "#ffffff"; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(lx - dy / d * 7, ly + dx / d * 7); g.lineTo(lx + dy / d * 7, ly - dx / d * 7); g.stroke();
+  g.strokeStyle = "#140a2b"; g.lineWidth = 1.5;
+  g.beginPath(); g.moveTo(lx - dy / d * 7, ly + dx / d * 7); g.lineTo(lx + dy / d * 7, ly - dx / d * 7); g.setLineDash([2, 2]); g.stroke(); g.setLineDash([]);
+  g.fillStyle = "#ffffff"; g.font = "800 11px 'Trebuchet MS', sans-serif"; g.textAlign = "left";
+  g.fillStyle = "#c9c3ff"; g.fillText(p.nome.toUpperCase(), CAIXA_MAPA.x + 10, CAIXA_MAPA.y + 17);
+  p.mapa = { tela, img: c };
+  return p.mapa;
+}
+function desenharMapa() {
+  const m = construirMapa(pista), N = m.tela.length;
+  ctx.drawImage(m.img, 0, 0);
+  const ponto = (r) => {
+    const z = zDe(r) / SEG, i = Math.floor(z) % N, f = z - Math.floor(z);
+    const [a, b] = m.tela[i], [c, d] = m.tela[(i + 1) % N];
+    return [a + (c - a) * f, b + (d - b) * f];
+  };
+  for (const r of corredores) {
+    if (r === jog) continue;
+    const [x, y] = ponto(r);
+    ctx.fillStyle = r.cor; ctx.strokeStyle = "#140a2b"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, 4.5, 0, 7); ctx.fill(); ctx.stroke();
+  }
+  const [x, y] = ponto(jog);
+  const pulso = 6.5 + Math.sin(performance.now() / 150) * 1.2;
+  ctx.fillStyle = "rgba(255,210,63,.35)"; ctx.beginPath(); ctx.arc(x, y, pulso + 4, 0, 7); ctx.fill();
+  ctx.fillStyle = "#ffd23f"; ctx.strokeStyle = "#140a2b"; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fill(); ctx.stroke();
+}
+
 // ---------------------------------------------------------- cenários de fundo (paralaxe)
 function cristas(g, w, base, minH, maxH, passo, r, cor) {
   // relevo suave que emenda nas bordas (a camada se repete na horizontal)
@@ -884,7 +954,7 @@ const zDe = (r) => U.mod(r.dist + LINHA * SEG, pista.comp);
 function aviso(t, tempo = 1.6) { msg = { t, tempo }; }
 
 function montarGrid(demo) {
-  construirPista(pista); gerarFundo(pista);
+  construirPista(pista); gerarFundo(pista); construirMapa(pista);
   corredores = [];
   const carro = CARROS[carroIdx];
   const nivel = modo === "campeonato" && camp ? camp.corrida : 0;
@@ -1033,13 +1103,15 @@ function iaPilotar(r, dt) {
     giro = perto.x > 0.35 ? -1 : perto.x < -0.35 ? 1 : (r.x >= perto.x ? 1 : -1);
     if (melhor < SEG * 1.6) alvo = Math.min(alvo, perto.vel * 0.98);
     r.x += giro * dt * 1.3;
+    r.virando = 0.25;
   } else {
     const d = r.faixa - r.x;
     r.x += U.lim(d, -1, 1) * dt * 0.5;
-    giro = Math.abs(d) > 0.05 ? Math.sign(d) : 0;
+    giro = 0;
   }
   r.x = U.lim(r.x, -0.85, 0.85);
-  r.giro = giro;
+  r.virando = Math.max(0, (r.virando || 0) - dt);
+  r.giro = r.virando > 0 ? giro || r.giro : 0;
   const ac = VMAX / 5 * r.acel;
   r.freio = r.vel > alvo + VMAX * 0.05;
   r.vel = r.vel < alvo ? Math.min(alvo, r.vel + ac * dt) : Math.max(alvo, r.vel - VMAX / 3 * dt);
@@ -1245,7 +1317,7 @@ function desenharCarroJogador(pSeg, pPct) {
   const camY = U.interp(pSeg.p1.cam.y, pSeg.p2.cam.y, pPct);
   const pct = jog.vel / VMAX;
   const fora = Math.abs(jog.x) > 1;
-  const quica = (Math.random() * 2 - 1) * pct * (fora ? 3.5 : 1.2);
+  const quica = fora ? (Math.random() * 2 - 1) * pct * 3.5 : Math.sin(performance.now() / 70) * pct * 0.8;
   const y = H / 2 - (esc * camY * H / 2) - 6 + quica;
   const giro = jog.vel > 1 ? Math.sign(jog.giro) : 0;
   const img = jog.imgs[giro + "_" + (jog.freio ? 1 : 0)];
@@ -1311,7 +1383,7 @@ function render() {
       const sx = U.interp(s.p1.tela.x, s.p2.tela.x, pc) + esc * r.x * ROAD_W * W / 2;
       const sy = U.interp(s.p1.tela.y, s.p2.tela.y, pc);
       const rel = r.x - jog.x + (s.curva * 0.02);
-      const giro = r.giro !== 0 ? r.giro : (rel > 0.4 ? 1 : rel < -0.4 ? -1 : 0);
+      const giro = r.giro;
       desenharSprite(r.imgs[giro + "_" + (r.freio ? 1 : 0)], CARRO_MUNDO, esc, sx, sy, -0.5, -1, s.clip, alfa);
     }
     if (s === pSeg) { desenharCarroJogador(pSeg, pPct); jogDesenhado = true; }
@@ -1364,7 +1436,9 @@ function desenharHUD() {
   texto("VOLTA " + fmtTempo(estado === "contagem" ? 0 : tCorrida - inicioVolta), W - 24, 82, 20, "#c9c3ff", "right");
   texto("MELHOR " + fmtTempo(Math.min(melhorVoltaCorrida, rec || Infinity)), W - 24, 106, 20, "#ffd23f", "right");
 
-  // mapa de progresso
+  desenharMapa();
+
+  // barra de progresso da corrida
   const mx = W / 2 - 170, my = 30, mw = 340;
   ctx.fillStyle = "#140a2bcc"; retArred(ctx, mx - 10, my - 12, mw + 20, 24, 12);
   ctx.fillStyle = "#ffffff44"; ctx.fillRect(mx, my - 1, mw, 2);
