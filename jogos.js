@@ -15,7 +15,7 @@ window.SITE = {
   // (ex.: "portalpixel" para portalpixel.goatcounter.com). Vazio = desligado.
   estatisticas: { goatcounter: "" },
   // Jogos que aparecem no carrossel do topo, nesta ordem.
-  carrossel: ["asfalto-turbo", "arena-dev", "duelo-dos-mundos","faisca-2", "lenda-da-brasa", "brisa", "profundezas", "cafe-com-patas", "imperio-industrial-2", "ultima-transmissao", "setor-404", "faisca", "imperio-industrial", "security-test"],
+  carrossel: ["xadrez", "asfalto-turbo", "arena-dev", "duelo-dos-mundos","faisca-2", "lenda-da-brasa", "brisa", "profundezas", "cafe-com-patas", "imperio-industrial-2", "ultima-transmissao", "setor-404", "faisca", "imperio-industrial", "security-test"],
   // Doações: preencha a chave Pix (de preferência uma chave ALEATÓRIA ou e-mail, nunca CPF)
   // e o botão "❤ Apoiar" aparece no site. Deixe vazio para esconder.
   doacao: {
@@ -33,6 +33,26 @@ window.GENEROS = [
 ];
 
 window.JOGOS = [
+  {
+    id: "xadrez",
+    titulo: "Xadrez da Turma",
+    chamada: "Xadrez completo para a sala de aula: cada aluno no seu computador, conectados por um código de 4 números.",
+    genero: ["Estratégia", "Educativo"],
+    tags: ["xadrez", "dois jogadores", "em rede", "sala de aula", "multijogador", "lógica", "raciocínio", "contra o computador"],
+    descricao: "Um aluno cria a partida e recebe um código de 4 números; o colega digita o código no outro computador e os dois jogam em tempo real. Todas as regras do xadrez: roque, en passant, promoção com escolha da peça, xeque, xeque-mate, afogamento, empate por repetição, por 50 lances e por material insuficiente. Relógio opcional (5 a 30 minutos), proposta de empate, desistência, revanche com troca de cores e frases rápidas prontas para conversar sem digitar. Se a página fechar ou a internet cair, a partida volta de onde parou. Também dá para jogar contra o computador (fácil, médio e difícil) ou com dois alunos no mesmo PC. A lista de lances usa a notação em português (R, D, T, B, C) e pode ser copiada em PGN.",
+    controles: "Mouse ou toque: clique na peça e depois na casa de destino, ou arraste a peça. Os pontinhos mostram as casas permitidas. Teclado: Tab entra no tabuleiro, setas andam pelas casas, Enter escolhe.",
+    url: "jogos/xadrez/index.html",
+    versao: "1.0.0",
+    capa: "assets/xadrez/capa.jpg",
+    cor: "#b5835a",
+    icone: "♞",
+    engine: "HTML5 · WebRTC",
+    mobile: true,
+    status: "disponivel",
+    lancamento: "2026-12-01",
+    destaque: false,
+    novidades: [{ versao: "1.0", data: "2026-12-01", itens: ["Primeira versão: partidas em rede com código, contra o computador e dois no mesmo PC, com todas as regras e relógio"] }],
+  },
   {
     id: "asfalto-turbo",
     titulo: "Asfalto Turbo",

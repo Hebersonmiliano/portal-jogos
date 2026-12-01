@@ -1,0 +1,1197 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xadrez da Turma</title>
+<link rel="icon" type="image/svg+xml" href="../../assets/marca/icone.svg">
+<!-- Conexão direta entre os computadores (WebRTC). Quem cria a partida é a "sala". -->
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{
+  --fundo:#16122b; --fundo2:#211b40; --cartao:#2a2350; --linha:#433a78; --texto:#f5f2ff; --fraco:#b3acd9;
+  --amarelo:#ffd23f; --verde:#3ddc97; --vermelho:#ff5d6c; --azul:#5ab8ff;
+  --clara:#efdcb6; --escura:#b5835a; --ultimo:rgba(255,214,64,.55); --sel:rgba(90,184,255,.65);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--fundo);color:var(--texto);font-family:"Segoe UI",system-ui,sans-serif}
+body{min-height:100vh}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:.6em 1.1em;font-weight:700;background:#3a3170;color:var(--texto)}
+button:hover:not(:disabled),button:focus-visible{outline:none;background:#4d42936b;box-shadow:0 0 0 2px var(--amarelo) inset}
+button.principal{background:linear-gradient(180deg,#ffd23f,#f0a92a);color:#2a1c00}
+button.principal:hover:not(:disabled),button.principal:focus-visible{background:linear-gradient(180deg,#ffe07a,#ffbb3d)}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select{background:#120e24;color:var(--texto);border:2px solid var(--linha);border-radius:10px;padding:.55em .8em}
+input:focus,select:focus{outline:none;border-color:var(--amarelo)}
+.tela{display:none;min-height:100vh;padding:20px}
+.tela.ativa{display:flex}
+.centro{flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+h1{font-size:clamp(34px,6vw,64px);margin:0;letter-spacing:.02em}
+h1 span{color:var(--amarelo)}
+h2{margin:0 0 6px;font-size:26px}
+p{margin:0;line-height:1.45}
+.fraco{color:var(--fraco)}
+.cartao{background:var(--cartao);border:2px solid var(--linha);border-radius:16px;padding:20px;width:min(520px,94vw);text-align:left}
+.menu-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(640px,94vw)}
+.opcao{background:var(--cartao);border:2px solid var(--linha);border-radius:16px;padding:18px;text-align:left;display:flex;flex-direction:column;gap:6px;font-weight:400}
+.opcao b{font-size:19px}
+.opcao .ic{font-size:30px;line-height:1}
+.campo{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.campo label{font-weight:700;font-size:14px;color:var(--fraco)}
+.linha{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.escolhas{display:flex;gap:8px;flex-wrap:wrap}
+.escolhas button{background:#1c1738;border:2px solid var(--linha);padding:.5em .9em}
+.escolhas button[aria-pressed="true"]{border-color:var(--amarelo);background:#3a3170}
+.codigo{font-size:clamp(56px,12vw,110px);font-weight:900;letter-spacing:.18em;color:var(--amarelo);font-variant-numeric:tabular-nums;line-height:1}
+#inCodigo{font-size:40px;letter-spacing:.3em;text-align:center;width:220px;font-weight:800}
+.aviso{color:var(--vermelho);font-weight:700}
+.ok{color:var(--verde);font-weight:700}
+.girando{display:inline-block;width:18px;height:18px;border:3px solid var(--fraco);border-top-color:transparent;border-radius:50%;animation:gira 1s linear infinite;vertical-align:middle;margin-right:8px}
+@keyframes gira{to{transform:rotate(360deg)}}
+
+/* ---------- partida ---------- */
+#t-jogo{gap:22px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+.lado-tab{display:flex;flex-direction:column;gap:8px}
+.jogador{display:flex;align-items:center;gap:10px;background:var(--fundo2);border:2px solid transparent;border-radius:12px;padding:8px 12px}
+.jogador.vez{border-color:var(--amarelo)}
+.jogador .cor{width:22px;height:22px;border-radius:50%;border:2px solid #000a;flex:none}
+.jogador .nome{font-weight:800;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jogador .capt{font-size:13px;color:var(--fraco);display:flex;align-items:center;gap:1px}
+.jogador .capt svg{width:18px;height:18px}
+.relogio{font-variant-numeric:tabular-nums;font-weight:900;font-size:22px;background:#0e0b1d;border-radius:8px;padding:2px 10px;min-width:88px;text-align:center}
+.relogio.pouco{color:var(--vermelho)}
+.relogio[hidden]{display:none}
+.tabuleiro{--t:min(86vh - 120px,92vw,640px);width:var(--t);height:var(--t);display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border-radius:8px;overflow:hidden;box-shadow:0 10px 40px #0008,0 0 0 6px #3b2a1c;user-select:none;touch-action:none}
+.casa{position:relative;display:flex;align-items:center;justify-content:center;padding:0;border-radius:0;background:var(--clara)}
+.casa:hover,.casa:focus-visible{box-shadow:none;outline:none}
+.casa.escura{background:var(--escura)}
+.casa.ultimo::before{content:"";position:absolute;inset:0;background:var(--ultimo)}
+.casa.sel::before{content:"";position:absolute;inset:0;background:var(--sel)}
+.casa.xeque::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#ff2d2dcc 0%,#ff2d2d66 45%,transparent 75%)}
+.casa:focus-visible::after{content:"";position:absolute;inset:2px;border:3px solid var(--azul);border-radius:4px}
+.casa .dest{position:absolute;width:30%;height:30%;border-radius:50%;background:#0006;z-index:2;pointer-events:none}
+.casa .dest.cap{width:92%;height:92%;background:transparent;border:6px solid #0005}
+.casa svg{position:relative;z-index:1;width:88%;height:88%;pointer-events:none;filter:drop-shadow(0 2px 1px #0005)}
+.casa.arrastando svg{opacity:.25}
+.coord{position:absolute;font-size:12px;font-weight:800;z-index:1;pointer-events:none;opacity:.8}
+.coord.l{top:2px;left:4px}.coord.c{bottom:1px;right:4px}
+.casa.escura .coord{color:var(--clara)}.casa:not(.escura) .coord{color:var(--escura)}
+#fantasma{position:fixed;pointer-events:none;z-index:50;transform:translate(-50%,-50%)}
+#fantasma svg{width:100%;height:100%;filter:drop-shadow(0 8px 6px #0007)}
+.painel{width:min(360px,92vw);display:flex;flex-direction:column;gap:12px}
+.status{background:var(--fundo2);border-radius:12px;padding:12px 14px;font-weight:700;min-height:48px}
+.lances{background:var(--fundo2);border-radius:12px;padding:8px;height:min(38vh,320px);overflow:auto;font-variant-numeric:tabular-nums}
+.lances table{width:100%;border-collapse:collapse;font-size:15px}
+.lances td{padding:3px 6px}
+.lances td.n{color:var(--fraco);width:36px;text-align:right}
+.lances td.atual{background:#ffd23f33;border-radius:6px;font-weight:800}
+.acoes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.frases{display:flex;flex-wrap:wrap;gap:6px}
+.frases[hidden]{display:none}
+.frases button{font-size:13px;padding:.4em .7em;background:#1c1738;border:1px solid var(--linha)}
+.conexao{font-size:13px}
+#toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:#000c;border:2px solid var(--amarelo);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;z-index:80;max-width:90vw;text-align:center;transition:opacity .3s}
+#toast[hidden]{display:none}
+.modal{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}
+.modal[hidden]{display:none}
+.modal .cartao{text-align:center}
+.promo{display:flex;gap:10px;justify-content:center;margin-top:12px}
+.promo button{width:76px;height:76px;padding:6px;background:var(--clara)}
+.promo button svg{width:100%;height:100%}
+.regras{max-width:760px;text-align:left}
+.regras li{margin:6px 0;line-height:1.45}
+@media (max-width:760px){
+  .menu-grade{grid-template-columns:1fr}
+  .tabuleiro{--t:min(94vw,70vh)}
+  #t-jogo{padding:10px}
+}
+</style>
+</head>
+<body>
+
+<!-- ======================= MENU ======================= -->
+<section class="tela centro ativa" id="t-menu">
+  <h1>♞ Xadrez da <span>Turma</span></h1>
+  <p class="fraco">Cada aluno no seu computador: um cria a partida, o outro digita o código.</p>
+  <div class="campo" style="width:min(320px,90vw)">
+    <label for="inNome">Seu nome</label>
+    <input id="inNome" maxlength="16" placeholder="Digite seu nome" autocomplete="off">
+  </div>
+  <div class="menu-grade">
+    <button class="opcao" data-ir="criar"><span class="ic">🏁</span><b>Criar partida</b><span class="fraco">Você recebe um código para o colega entrar.</span></button>
+    <button class="opcao" data-ir="entrar"><span class="ic">🔑</span><b>Entrar com código</b><span class="fraco">Digite o código que o colega mostrou.</span></button>
+    <button class="opcao" data-ir="ia"><span class="ic">🤖</span><b>Contra o computador</b><span class="fraco">Três níveis para treinar sozinho.</span></button>
+    <button class="opcao" data-ir="local"><span class="ic">👥</span><b>Dois no mesmo PC</b><span class="fraco">Revezem o mouse no mesmo tabuleiro.</span></button>
+  </div>
+  <div class="linha" style="justify-content:center">
+    <button id="btRetomar" class="principal" hidden>▶ Continuar partida salva</button>
+    <button data-ir="regras">📘 Regras e dicas</button>
+  </div>
+</section>
+
+<!-- ======================= CRIAR ======================= -->
+<section class="tela centro" id="t-criar">
+  <div class="cartao" id="criarOpcoes">
+    <h2>🏁 Criar partida</h2>
+    <div class="campo"><label>Você joga com</label>
+      <div class="escolhas" data-grupo="cor"><button data-v="w" aria-pressed="true">♔ Brancas</button><button data-v="b" aria-pressed="false">♚ Pretas</button><button data-v="?" aria-pressed="false">🎲 Sorteio</button></div></div>
+    <div class="campo"><label>Relógio para cada jogador</label>
+      <div class="escolhas" data-grupo="tempo"><button data-v="0" aria-pressed="false">Sem relógio</button><button data-v="5" aria-pressed="false">5 min</button><button data-v="10" aria-pressed="true">10 min</button><button data-v="15" aria-pressed="false">15 min</button><button data-v="30" aria-pressed="false">30 min</button></div></div>
+    <div class="linha" style="margin-top:14px"><button data-ir="menu">Voltar</button><button class="principal" id="btCriar">Criar e mostrar código</button></div>
+  </div>
+  <div class="cartao" id="criarEspera" hidden style="text-align:center">
+    <p class="fraco">Código da partida</p>
+    <div class="codigo" id="mostraCodigo">····</div>
+    <p style="margin-top:10px">Peça para o colega abrir o <b>Xadrez da Turma</b>, clicar em <b>Entrar com código</b> e digitar esse número.</p>
+    <p id="criarStatus" class="fraco" style="margin-top:12px"><span class="girando"></span>Aguardando o adversário…</p>
+    <div class="linha" style="justify-content:center;margin-top:14px"><button id="btCancelarSala">Cancelar</button></div>
+  </div>
+</section>
+
+<!-- ======================= ENTRAR ======================= -->
+<section class="tela centro" id="t-entrar">
+  <div class="cartao" style="text-align:center">
+    <h2>🔑 Entrar com código</h2>
+    <p class="fraco">Digite os 4 números que aparecem na tela do colega.</p>
+    <div class="campo" style="align-items:center"><input id="inCodigo" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Código da partida"></div>
+    <p id="entrarStatus" class="fraco" style="min-height:24px"></p>
+    <div class="linha" style="justify-content:center;margin-top:10px"><button data-ir="menu">Voltar</button><button class="principal" id="btEntrar">Entrar</button></div>
+  </div>
+</section>
+
+<!-- ======================= IA ======================= -->
+<section class="tela centro" id="t-ia">
+  <div class="cartao">
+    <h2>🤖 Contra o computador</h2>
+    <div class="campo"><label>Nível</label>
+      <div class="escolhas" data-grupo="nivel"><button data-v="1" aria-pressed="true">🙂 Fácil</button><button data-v="2" aria-pressed="false">😐 Médio</button><button data-v="3" aria-pressed="false">😈 Difícil</button></div></div>
+    <div class="campo"><label>Você joga com</label>
+      <div class="escolhas" data-grupo="corIa"><button data-v="w" aria-pressed="true">♔ Brancas</button><button data-v="b" aria-pressed="false">♚ Pretas</button><button data-v="?" aria-pressed="false">🎲 Sorteio</button></div></div>
+    <div class="linha" style="margin-top:14px"><button data-ir="menu">Voltar</button><button class="principal" id="btIa">Começar</button></div>
+  </div>
+</section>
+
+<!-- ======================= LOCAL ======================= -->
+<section class="tela centro" id="t-local">
+  <div class="cartao">
+    <h2>👥 Dois no mesmo PC</h2>
+    <div class="campo"><label for="inBrancas">Nome de quem joga com as brancas</label><input id="inBrancas" maxlength="16" placeholder="Brancas"></div>
+    <div class="campo"><label for="inPretas">Nome de quem joga com as pretas</label><input id="inPretas" maxlength="16" placeholder="Pretas"></div>
+    <div class="campo"><label>Relógio</label>
+      <div class="escolhas" data-grupo="tempoLocal"><button data-v="0" aria-pressed="true">Sem relógio</button><button data-v="5" aria-pressed="false">5 min</button><button data-v="10" aria-pressed="false">10 min</button><button data-v="15" aria-pressed="false">15 min</button></div></div>
+    <label class="linha" style="margin-top:6px"><input type="checkbox" id="inGirar" checked> Girar o tabuleiro a cada lance</label>
+    <div class="linha" style="margin-top:14px"><button data-ir="menu">Voltar</button><button class="principal" id="btLocal">Começar</button></div>
+  </div>
+</section>
+
+<!-- ======================= REGRAS ======================= -->
+<section class="tela centro" id="t-regras">
+  <div class="cartao regras" style="width:min(760px,94vw)">
+    <h2>📘 Regras e dicas</h2>
+    <ul>
+      <li><b>Objetivo:</b> dar <b>xeque-mate</b>: atacar o rei adversário de um jeito que ele não tenha como escapar.</li>
+      <li><b>Como mover:</b> clique na sua peça e depois na casa de destino (ou arraste). Os pontinhos mostram as casas permitidas; o círculo mostra onde dá para capturar.</li>
+      <li><b>Rei</b> anda 1 casa em qualquer direção. <b>Dama</b> anda quantas casas quiser em linha reta ou na diagonal. <b>Torre</b> em linha reta. <b>Bispo</b> na diagonal. <b>Cavalo</b> anda em “L” e pode pular peças. <b>Peão</b> anda para frente (2 casas no primeiro lance) e captura na diagonal.</li>
+      <li><b>Roque:</b> rei e torre que ainda não se moveram trocam de lugar de uma vez (mova o rei 2 casas para o lado da torre). Não vale se o rei estiver em xeque ou passar por casa atacada.</li>
+      <li><b>En passant:</b> se um peão adversário avança 2 casas e para ao lado do seu peão, você pode capturá-lo como se ele tivesse andado só 1, mas apenas no lance seguinte.</li>
+      <li><b>Promoção:</b> o peão que chega à última fileira vira dama, torre, bispo ou cavalo (você escolhe).</li>
+      <li><b>Empate:</b> afogamento (sem lances e sem xeque), mesma posição 3 vezes, 50 lances sem captura nem movimento de peão, material insuficiente para dar mate, ou acordo entre os jogadores.</li>
+      <li><b>Relógio:</b> se o seu tempo acabar, você perde.</li>
+      <li><b>Notação:</b> a lista de lances usa letras em português: R = rei, D = dama, T = torre, B = bispo, C = cavalo. “x” é captura, “+” é xeque e “#” é xeque-mate.</li>
+      <li><b>Dicas:</b> controle o centro, desenvolva cavalos e bispos cedo, faça o roque para proteger o rei e não mexa a dama cedo demais.</li>
+    </ul>
+    <button data-ir="menu">Voltar</button>
+  </div>
+</section>
+
+<!-- ======================= PARTIDA ======================= -->
+<section class="tela" id="t-jogo">
+  <div class="lado-tab">
+    <div class="jogador" id="jogCima"><span class="cor"></span><span class="nome"></span><span class="capt"></span><span class="relogio"></span></div>
+    <div class="tabuleiro" id="tab" role="grid" aria-label="Tabuleiro de xadrez"></div>
+    <div class="jogador" id="jogBaixo"><span class="cor"></span><span class="nome"></span><span class="capt"></span><span class="relogio"></span></div>
+  </div>
+  <div class="painel">
+    <div class="status" id="status" aria-live="polite"></div>
+    <div class="conexao" id="conexao"></div>
+    <div class="lances" id="lances"></div>
+    <div class="acoes">
+      <button id="btEmpate">🤝 Propor empate</button>
+      <button id="btDesistir">🏳️ Desistir</button>
+      <button id="btGirar">🔄 Girar tabuleiro</button>
+      <button id="btSom">🔊 Som ligado</button>
+      <button id="btPgn">📋 Copiar lances</button>
+      <button id="btMenu">🏠 Menu</button>
+    </div>
+    <div class="frases" id="frases"></div>
+  </div>
+</section>
+
+<div class="modal" id="mPromo" hidden><div class="cartao"><h2>Promover o peão para…</h2><div class="promo" id="promoOpcoes"></div></div></div>
+<div class="modal" id="mFim" hidden><div class="cartao"><h2 id="fimTitulo"></h2><p id="fimTexto" class="fraco"></p><div class="linha" style="justify-content:center;margin-top:16px" id="fimBotoes"></div></div></div>
+<div class="modal" id="mPergunta" hidden><div class="cartao"><h2 id="pergTitulo"></h2><p id="pergTexto" class="fraco"></p><div class="linha" style="justify-content:center;margin-top:16px"><button id="pergNao">Não</button><button class="principal" id="pergSim">Sim</button></div></div></div>
+<div id="toast" hidden></div>
+<div id="fantasma" hidden></div>
+
+<script>
+"use strict";
+// =====================================================================
+//  MOTOR DE XADREZ (regras completas + computador). Fica numa função para
+//  poder rodar também dentro de um Web Worker sem travar a tela.
+// =====================================================================
+function motorXadrez() {
+  const DN = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+  const DK = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+  const DB = [[-1,-1],[-1,1],[1,-1],[1,1]], DR = [[-1,0],[1,0],[0,-1],[0,1]];
+  const at = (r, f) => (r >= 0 && r < 8 && f >= 0 && f < 8) ? r * 8 + f : -1;
+  const branca = p => !!p && p === p.toUpperCase();
+  const corDe = p => p ? (branca(p) ? "w" : "b") : null;
+  const nomeSq = s => "abcdefgh"[s & 7] + (8 - (s >> 3));
+  const outra = c => c === "w" ? "b" : "w";
+
+  // casa 0 = a8 ... casa 63 = h1 (linha 0 é a 8ª fileira)
+  function novaPosicao() {
+    const b = Array(64).fill(""), fundo = "rnbqkbnr";
+    for (let f = 0; f < 8; f++) { b[f] = fundo[f]; b[8 + f] = "p"; b[48 + f] = "P"; b[56 + f] = fundo[f].toUpperCase(); }
+    return { b, vez: "w", roque: { K: true, Q: true, k: true, q: true }, ep: -1, meio: 0, num: 1 };
+  }
+  function atacado(b, s, por) {
+    const r = s >> 3, f = s & 7, W = por === "w";
+    const pr = W ? r + 1 : r - 1, pp = W ? "P" : "p";
+    for (const df of [-1, 1]) { const q = at(pr, f + df); if (q >= 0 && b[q] === pp) return true; }
+    const N = W ? "N" : "n", K = W ? "K" : "k", B = W ? "B" : "b", R = W ? "R" : "r", Q = W ? "Q" : "q";
+    for (const [dr, df] of DN) { const q = at(r + dr, f + df); if (q >= 0 && b[q] === N) return true; }
+    for (const [dr, df] of DK) { const q = at(r + dr, f + df); if (q >= 0 && b[q] === K) return true; }
+    for (const [dr, df] of DB) { let rr = r + dr, ff = f + df; while (rr >= 0 && rr < 8 && ff >= 0 && ff < 8) { const p = b[rr * 8 + ff]; if (p) { if (p === B || p === Q) return true; break; } rr += dr; ff += df; } }
+    for (const [dr, df] of DR) { let rr = r + dr, ff = f + df; while (rr >= 0 && rr < 8 && ff >= 0 && ff < 8) { const p = b[rr * 8 + ff]; if (p) { if (p === R || p === Q) return true; break; } rr += dr; ff += df; } }
+    return false;
+  }
+  const reiSq = (b, c) => b.indexOf(c === "w" ? "K" : "k");
+  const emXeque = (pos, c) => atacado(pos.b, reiSq(pos.b, c), outra(c));
+
+  function pseudo(pos) {
+    const { b, vez } = pos, ms = [];
+    const meu = p => !!p && corDe(p) === vez, inimigo = p => !!p && corDe(p) !== vez;
+    const ult = vez === "w" ? 0 : 7;
+    const peao = (de, para, extra) => {
+      if ((para >> 3) === ult) for (const pr of "qrbn") ms.push(Object.assign({ de, para, promo: pr }, extra));
+      else ms.push(Object.assign({ de, para }, extra));
+    };
+    for (let s = 0; s < 64; s++) {
+      const p = b[s]; if (!meu(p)) continue;
+      const t = p.toLowerCase(), r = s >> 3, f = s & 7;
+      if (t === "p") {
+        const dir = vez === "w" ? -1 : 1, ini = vez === "w" ? 6 : 1;
+        const um = at(r + dir, f);
+        if (um >= 0 && !b[um]) {
+          peao(s, um);
+          if (r === ini) { const dois = at(r + 2 * dir, f); if (!b[dois]) ms.push({ de: s, para: dois, duplo: true }); }
+        }
+        for (const df of [-1, 1]) {
+          const q = at(r + dir, f + df); if (q < 0) continue;
+          if (inimigo(b[q])) peao(s, q);
+          else if (q === pos.ep) ms.push({ de: s, para: q, ep: true });
+        }
+      } else if (t === "n" || t === "k") {
+        for (const [dr, df] of (t === "n" ? DN : DK)) { const q = at(r + dr, f + df); if (q >= 0 && !meu(b[q])) ms.push({ de: s, para: q }); }
+        if (t === "k") {
+          const adv = outra(vez);
+          if (vez === "w" && s === 60) {
+            if (pos.roque.K && !b[61] && !b[62] && b[63] === "R" && !atacado(b, 60, adv) && !atacado(b, 61, adv) && !atacado(b, 62, adv)) ms.push({ de: 60, para: 62, roque: true });
+            if (pos.roque.Q && !b[59] && !b[58] && !b[57] && b[56] === "R" && !atacado(b, 60, adv) && !atacado(b, 59, adv) && !atacado(b, 58, adv)) ms.push({ de: 60, para: 58, roque: true });
+          }
+          if (vez === "b" && s === 4) {
+            if (pos.roque.k && !b[5] && !b[6] && b[7] === "r" && !atacado(b, 4, adv) && !atacado(b, 5, adv) && !atacado(b, 6, adv)) ms.push({ de: 4, para: 6, roque: true });
+            if (pos.roque.q && !b[3] && !b[2] && !b[1] && b[0] === "r" && !atacado(b, 4, adv) && !atacado(b, 3, adv) && !atacado(b, 2, adv)) ms.push({ de: 4, para: 2, roque: true });
+          }
+        }
+      } else {
+        const dirs = t === "b" ? DB : t === "r" ? DR : DB.concat(DR);
+        for (const [dr, df] of dirs) {
+          let rr = r + dr, ff = f + df;
+          while (rr >= 0 && rr < 8 && ff >= 0 && ff < 8) {
+            const q = rr * 8 + ff;
+            if (meu(b[q])) break;
+            ms.push({ de: s, para: q });
+            if (b[q]) break;
+            rr += dr; ff += df;
+          }
+        }
+      }
+    }
+    return ms;
+  }
+  function fazer(pos, m) {
+    const b = pos.b.slice(), p = b[m.de], t = p.toLowerCase(), cap = b[m.para];
+    const n = { b, vez: outra(pos.vez), roque: Object.assign({}, pos.roque), ep: -1, meio: pos.meio + 1, num: pos.num + (pos.vez === "b" ? 1 : 0) };
+    b[m.para] = m.promo ? (pos.vez === "w" ? m.promo.toUpperCase() : m.promo) : p;
+    b[m.de] = "";
+    if (m.ep) b[m.para + (pos.vez === "w" ? 8 : -8)] = "";
+    if (m.roque) {
+      if (m.para === 62) { b[61] = b[63]; b[63] = ""; } else if (m.para === 58) { b[59] = b[56]; b[56] = ""; }
+      else if (m.para === 6) { b[5] = b[7]; b[7] = ""; } else if (m.para === 2) { b[3] = b[0]; b[0] = ""; }
+    }
+    if (m.duplo) n.ep = (m.de + m.para) / 2;
+    if (t === "p" || cap) n.meio = 0;
+    if (p === "K") n.roque.K = n.roque.Q = false;
+    if (p === "k") n.roque.k = n.roque.q = false;
+    for (const s of [m.de, m.para]) { if (s === 63) n.roque.K = false; if (s === 56) n.roque.Q = false; if (s === 7) n.roque.k = false; if (s === 0) n.roque.q = false; }
+    return n;
+  }
+  const legais = pos => pseudo(pos).filter(m => !emXeque(fazer(pos, m), pos.vez));
+  const uci = m => nomeSq(m.de) + nomeSq(m.para) + (m.promo || "");
+  function chave(pos) {
+    // en passant só conta se a captura for realmente possível
+    let ep = "-";
+    if (pos.ep >= 0 && legais(pos).some(m => m.ep)) ep = pos.ep;
+    const r = pos.roque;
+    return pos.b.map(p => p || ".").join("") + pos.vez + (r.K ? "K" : "") + (r.Q ? "Q" : "") + (r.k ? "k" : "") + (r.q ? "q" : "") + ep;
+  }
+  function san(pos, m, lista, letras) {
+    let s;
+    if (m.roque) s = (m.para & 7) === 6 ? "O-O" : "O-O-O";
+    else {
+      const p = pos.b[m.de], t = p.toLowerCase(), cap = !!pos.b[m.para] || !!m.ep;
+      s = letras[t];
+      if (t === "p") { if (cap) s += "abcdefgh"[m.de & 7]; }
+      else {
+        const outros = lista.filter(o => o.para === m.para && o.de !== m.de && pos.b[o.de] === p);
+        if (outros.length) {
+          const col = outros.some(o => (o.de & 7) === (m.de & 7)), lin = outros.some(o => (o.de >> 3) === (m.de >> 3));
+          if (!col) s += "abcdefgh"[m.de & 7]; else if (!lin) s += 8 - (m.de >> 3); else s += nomeSq(m.de);
+        }
+      }
+      if (cap) s += "x";
+      s += nomeSq(m.para);
+      if (m.promo) s += "=" + letras[m.promo];
+    }
+    const n = fazer(pos, m);
+    if (emXeque(n, n.vez)) s += legais(n).length ? "+" : "#";
+    return s;
+  }
+  function materialInsuficiente(b) {
+    const resto = [];
+    for (let s = 0; s < 64; s++) { const p = b[s]; if (p && p.toLowerCase() !== "k") resto.push([p.toLowerCase(), s]); }
+    if (!resto.length) return true;
+    if (resto.length === 1 && (resto[0][0] === "n" || resto[0][0] === "b")) return true;
+    if (resto.every(([t]) => t === "b")) { const c = resto.map(([, s]) => ((s >> 3) + (s & 7)) % 2); return c.every(x => x === c[0]); }
+    return false;
+  }
+
+  // ---------------- computador ----------------
+  const VAL = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
+  const PST = {
+    p: [0,0,0,0,0,0,0,0, 50,50,50,50,50,50,50,50, 10,10,20,30,30,20,10,10, 5,5,10,25,25,10,5,5, 0,0,0,20,20,0,0,0, 5,-5,-10,0,0,-10,-5,5, 5,10,10,-20,-20,10,10,5, 0,0,0,0,0,0,0,0],
+    n: [-50,-40,-30,-30,-30,-30,-40,-50, -40,-20,0,0,0,0,-20,-40, -30,0,10,15,15,10,0,-30, -30,5,15,20,20,15,5,-30, -30,0,15,20,20,15,0,-30, -30,5,10,15,15,10,5,-30, -40,-20,0,5,5,0,-20,-40, -50,-40,-30,-30,-30,-30,-40,-50],
+    b: [-20,-10,-10,-10,-10,-10,-10,-20, -10,0,0,0,0,0,0,-10, -10,0,5,10,10,5,0,-10, -10,5,5,10,10,5,5,-10, -10,0,10,10,10,10,0,-10, -10,10,10,10,10,10,10,-10, -10,5,0,0,0,0,5,-10, -20,-10,-10,-10,-10,-10,-10,-20],
+    r: [0,0,0,0,0,0,0,0, 5,10,10,10,10,10,10,5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, 0,0,0,5,5,0,0,0],
+    q: [-20,-10,-10,-5,-5,-10,-10,-20, -10,0,0,0,0,0,0,-10, -10,0,5,5,5,5,0,-10, -5,0,5,5,5,5,0,-5, 0,0,5,5,5,5,0,-5, -10,5,5,5,5,5,0,-10, -10,0,5,0,0,0,0,-10, -20,-10,-10,-5,-5,-10,-10,-20],
+    k: [-30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -20,-30,-30,-40,-40,-30,-30,-20, -10,-20,-20,-20,-20,-20,-20,-10, 20,20,0,0,0,0,20,20, 20,30,10,0,0,10,30,20],
+  };
+  function avaliar(pos) {
+    let s = 0;
+    for (let q = 0; q < 64; q++) {
+      const p = pos.b[q]; if (!p) continue;
+      const t = p.toLowerCase();
+      if (branca(p)) s += VAL[t] + PST[t][q];
+      else s -= VAL[t] + PST[t][(7 - (q >> 3)) * 8 + (q & 7)];
+    }
+    return pos.vez === "w" ? s : -s;
+  }
+  function ordenar(pos, ms) {
+    const nota = m => (pos.b[m.para] ? 10 * VAL[pos.b[m.para].toLowerCase()] - VAL[pos.b[m.de].toLowerCase()] : 0) + (m.promo ? 800 : 0);
+    return ms.sort((a, b) => nota(b) - nota(a));
+  }
+  let nos = 0;
+  function quies(pos, alfa, beta, prof) {
+    nos++;
+    const base = avaliar(pos);
+    if (base >= beta) return base;
+    if (base > alfa) alfa = base;
+    if (prof > 5) return alfa;
+    const caps = ordenar(pos, pseudo(pos).filter(m => pos.b[m.para] || m.ep || m.promo));
+    for (const m of caps) {
+      const n = fazer(pos, m);
+      if (emXeque(n, pos.vez)) continue;
+      const v = -quies(n, -beta, -alfa, prof + 1);
+      if (v >= beta) return v;
+      if (v > alfa) alfa = v;
+    }
+    return alfa;
+  }
+  function busca(pos, prof, alfa, beta, ply) {
+    nos++;
+    if (prof <= 0) return quies(pos, alfa, beta, 0);
+    const ms = ordenar(pos, legais(pos));
+    if (!ms.length) return emXeque(pos, pos.vez) ? -100000 + ply : 0;
+    for (const m of ms) {
+      const v = -busca(fazer(pos, m), prof - 1, -beta, -alfa, ply + 1);
+      if (v >= beta) return v;
+      if (v > alfa) alfa = v;
+    }
+    return alfa;
+  }
+  // nível 1 = fácil (erra bastante), 2 = médio, 3 = difícil
+  function melhorLance(pos, nivel) {
+    const ms = ordenar(pos, legais(pos));
+    if (!ms.length) return null;
+    if (nivel === 1 && Math.random() < 0.25) return ms[Math.floor(Math.random() * ms.length)];
+    const prof = nivel === 3 ? 3 : nivel === 2 ? 2 : 1;
+    const ruido = nivel === 1 ? 90 : nivel === 2 ? 20 : 4;
+    nos = 0;
+    let melhor = null, mv = -Infinity;
+    for (const m of ms) {
+      const v = -busca(fazer(pos, m), prof - 1, -Infinity, Infinity, 1) + (Math.random() * 2 - 1) * ruido;
+      if (v > mv) { mv = v; melhor = m; }
+    }
+    return melhor;
+  }
+  return { novaPosicao, legais, fazer, emXeque, san, chave, uci, nomeSq, materialInsuficiente, melhorLance, corDe };
+}
+
+// =====================================================================
+//  ESTADO DA PARTIDA
+// =====================================================================
+const X = motorXadrez();
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const LETRAS_PT = { k: "R", q: "D", r: "T", b: "B", n: "C", p: "" };
+const LETRAS_EN = { k: "K", q: "Q", r: "R", b: "B", n: "N", p: "" };
+const CHAVE_SALVO = "xadrez-turma-v1";
+const PREFIXO = "xadrez-turma-v1-";
+const FRASES = ["Bom jogo! 👋", "Boa jogada! 👏", "Deixa eu pensar… 🤔", "Uau! 😮", "Obrigado! 🙂", "Foi um bom jogo! 🤝"];
+
+let P = null;          // partida atual
+let selecionada = -1, girado = false, somLigado = true;
+let iaPensando = false, iaPedido = 0;
+
+function novaPartida(cfg) {
+  const pos = X.novaPosicao();
+  P = {
+    modo: cfg.modo,                         // rede | ia | local
+    minhaCor: cfg.minhaCor || "w",          // em "local" muda conforme a vez
+    nivel: cfg.nivel || 1,
+    nomes: cfg.nomes || { w: "Brancas", b: "Pretas" },
+    tempo: cfg.tempo || 0,                  // minutos (0 = sem relógio)
+    rel: cfg.tempo ? { w: cfg.tempo * 60000, b: cfg.tempo * 60000 } : null,
+    girarLocal: !!cfg.girarLocal,
+    pos, hist: [], lances: [], repet: {}, resultado: null,
+    criadaEm: Date.now(),
+  };
+  P.repet[X.chave(pos)] = 1;
+  girado = P.modo === "local" ? false : P.minhaCor === "b";
+  selecionada = -1;
+}
+
+// aplica um lance já validado; devolve o registro
+function aplicar(m) {
+  const lista = X.legais(P.pos);
+  const reg = {
+    uci: X.uci(m),
+    san: X.san(P.pos, m, lista, LETRAS_PT),
+    sanEn: X.san(P.pos, m, lista, LETRAS_EN),
+    de: m.de, para: m.para,
+    capt: P.pos.b[m.para] || (m.ep ? (P.pos.vez === "w" ? "p" : "P") : ""),
+  };
+  P.hist.push({ pos: P.pos, ...reg });
+  P.lances.push(reg.uci);
+  P.pos = X.fazer(P.pos, m);
+  const k = X.chave(P.pos);
+  P.repet[k] = (P.repet[k] || 0) + 1;
+  verificarFim();
+  return reg;
+}
+function lancePorUci(u) { return X.legais(P.pos).find(m => X.uci(m) === u) || null; }
+
+function verificarFim() {
+  if (P.resultado) return;
+  const pos = P.pos, ms = X.legais(pos);
+  if (!ms.length) {
+    if (X.emXeque(pos, pos.vez)) fim(pos.vez === "w" ? "b" : "w", "xeque-mate");
+    else fim(null, "afogamento (o rei não está em xeque, mas não há lance possível)");
+  } else if (pos.meio >= 100) fim(null, "regra dos 50 lances sem captura nem movimento de peão");
+  else if (P.repet[X.chave(pos)] >= 3) fim(null, "a mesma posição se repetiu 3 vezes");
+  else if (X.materialInsuficiente(pos.b)) fim(null, "material insuficiente para dar xeque-mate");
+}
+function fim(vencedor, motivo, silencioso) {
+  if (P.resultado) return;
+  P.resultado = { vencedor, motivo };
+  salvar();
+  if (!silencioso) setTimeout(mostrarFim, 350);
+}
+
+// =====================================================================
+//  PEÇAS EM SVG (desenho próprio)
+// =====================================================================
+function svgPeca(p) {
+  const w = p === p.toUpperCase(), t = p.toLowerCase();
+  const fill = w ? "#fbf7ee" : "#2b2a35", st = w ? "#262230" : "#0c0b10", det = w ? "#262230" : "#e9e3d3";
+  const a = `fill="${fill}" stroke="${st}" stroke-width="1.6" stroke-linejoin="round"`;
+  const base = `<rect x="10.5" y="36" width="24" height="5" rx="2" ${a}/>`;
+  let c = "";
+  if (t === "p") c = `<circle cx="22.5" cy="13" r="5.6" ${a}/><path d="M17 22 Q22.5 17 28 22 L26.5 30 Q30.5 33 31.5 36.5 H13.5 Q14.5 33 18.5 30 Z" ${a}/>` + base;
+  if (t === "r") c = `<path d="M12 8 h4.2 v3.4 h4 V8 h4.6 v3.4 h4 V8 H33 v8.5 l-3 3 V31 l3 5 H12 l3-5 V19.5 l-3-3 Z" ${a}/><path d="M15 19.5 H30 M15 31 H30" stroke="${det}" stroke-width="1.3" fill="none"/>` + base;
+  if (t === "b") c = `<circle cx="22.5" cy="7.8" r="2.7" ${a}/><path d="M22.5 10.5 C14.5 15.5 13.8 24 18 29.5 H27 C31.2 24 30.5 15.5 22.5 10.5 Z" ${a}/><path d="M18 29.5 L16 35.5 H29 L27 29.5 Z" ${a}/><path d="M25 16 L20.5 22.5" stroke="${det}" stroke-width="2" stroke-linecap="round"/>` + base;
+  if (t === "n") c = `<path d="M14 36.5 L15 29 C15.5 24 19.5 21.5 21.5 17.5 L14.5 21 C12.5 21.7 10.7 20 11.6 18 L18.5 9.5 L19.2 6 L22.6 8.6 C30.5 9.5 34.5 16 33.5 25 L32.5 36.5 Z" ${a}/><circle cx="19.6" cy="13.4" r="1.4" fill="${det}"/><path d="M24 11.5 C28 13 30.5 18 30 24" stroke="${det}" stroke-width="1.2" fill="none" opacity=".6"/>` + base;
+  if (t === "q") c = `<path d="M9 15 L13 31 H32 L36 15 L29.5 24 L28.5 11 L25 23 L22.5 9 L20 23 L16.5 11 L15.5 24 Z" ${a}/>` +
+    [[9, 15], [16.5, 11], [22.5, 9], [28.5, 11], [36, 15]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.4" ${a}/>`).join("") +
+    `<path d="M13 31 L12 36 H33 L32 31 Z" ${a}/>` + base;
+  if (t === "k") c = `<path d="M21 3.5 h3 v3 h3 v3 h-3 v3.5 h-3 V9.5 h-3 v-3 h3 Z" ${a}/><path d="M22.5 13 C14 13 9.5 18.5 12 24.5 L15 31 H30 L33 24.5 C35.5 18.5 31 13 22.5 13 Z" ${a}/><path d="M15 31 L13.5 36 H31.5 L30 31 Z" ${a}/><path d="M22.5 15 V29 M16 22 H29" stroke="${det}" stroke-width="1.2" opacity=".55"/>` + base;
+  return `<svg viewBox="0 0 45 45" aria-hidden="true">${c}</svg>`;
+}
+const NOME_PECA = { k: "rei", q: "dama", r: "torre", b: "bispo", n: "cavalo", p: "peão" };
+
+// =====================================================================
+//  TABULEIRO
+// =====================================================================
+const tab = $("#tab");
+const casas = [];
+for (let i = 0; i < 64; i++) {
+  const b = document.createElement("button");
+  b.className = "casa"; b.type = "button";
+  b.addEventListener("pointerdown", e => inicioArraste(e, b));
+  b.addEventListener("click", () => clicarCasa(Number(b.dataset.sq)));
+  b.addEventListener("keydown", e => teclaCasa(e, b));
+  casas.push(b); tab.append(b);
+}
+function sqDaPosicao(i) { return girado ? 63 - i : i; }
+
+function podeMover() {
+  if (!P || P.resultado || iaPensando) return false;
+  if (P.modo === "local") return true;
+  if (P.modo === "ia") return P.pos.vez === P.minhaCor;
+  return P.pos.vez === P.minhaCor && Rede.conectado();
+}
+function desenhar() {
+  if (!P) return;
+  const pos = P.pos, ult = P.hist[P.hist.length - 1];
+  const destinos = selecionada >= 0 ? X.legais(pos).filter(m => m.de === selecionada) : [];
+  const reiX = X.emXeque(pos, pos.vez) ? pos.b.indexOf(pos.vez === "w" ? "K" : "k") : -1;
+  for (let i = 0; i < 64; i++) {
+    const sq = sqDaPosicao(i), el = casas[i], p = pos.b[sq];
+    const r = sq >> 3, f = sq & 7;
+    el.dataset.sq = sq;
+    el.className = "casa" + ((r + f) % 2 ? " escura" : "") + (ult && (sq === ult.de || sq === ult.para) ? " ultimo" : "") + (sq === selecionada ? " sel" : "") + (sq === reiX ? " xeque" : "");
+    let h = p ? svgPeca(p) : "";
+    const d = destinos.find(m => m.para === sq);
+    if (d) h += `<span class="dest${pos.b[sq] || d.ep ? " cap" : ""}"></span>`;
+    const linhaEsq = (i & 7) === 0, linhaBaixo = (i >> 3) === 7;
+    if (linhaEsq) h += `<span class="coord l">${8 - r}</span>`;
+    if (linhaBaixo) h += `<span class="coord c">${"abcdefgh"[f]}</span>`;
+    el.innerHTML = h;
+    el.setAttribute("aria-label", X.nomeSq(sq) + (p ? ", " + NOME_PECA[p.toLowerCase()] + (p === p.toUpperCase() ? " branco" : " preto") : ", vazia") + (d ? ", destino possível" : ""));
+  }
+  desenharJogadores();
+  desenharLances();
+  desenharStatus();
+}
+function corEmbaixo() { return girado ? "b" : "w"; }
+function desenharJogadores() {
+  const baixo = corEmbaixo(), cima = baixo === "w" ? "b" : "w";
+  for (const [el, c] of [[$("#jogBaixo"), baixo], [$("#jogCima"), cima]]) {
+    el.querySelector(".cor").style.background = c === "w" ? "#fbf7ee" : "#2b2a35";
+    let nome = P.nomes[c];
+    if (P.modo === "rede" && c === P.minhaCor) nome += " (você)";
+    el.querySelector(".nome").textContent = nome;
+    el.classList.toggle("vez", !P.resultado && P.pos.vez === c);
+    // peças capturadas por esta cor + vantagem de material
+    const capt = P.hist.filter(h => h.capt && X.corDe(h.capt) !== c).map(h => h.capt);
+    const val = { p: 1, n: 3, b: 3, r: 5, q: 9 };
+    const ordem = "qrbnp";
+    capt.sort((a, b) => ordem.indexOf(a.toLowerCase()) - ordem.indexOf(b.toLowerCase()));
+    const meu = capt.reduce((s, p) => s + val[p.toLowerCase()], 0);
+    const dele = P.hist.filter(h => h.capt && X.corDe(h.capt) === c).reduce((s, h) => s + val[h.capt.toLowerCase()], 0);
+    el.querySelector(".capt").innerHTML = capt.map(svgPeca).join("") + (meu > dele ? `<b style="margin-left:4px">+${meu - dele}</b>` : "");
+    const rel = el.querySelector(".relogio");
+    rel.hidden = !P.rel;
+    if (P.rel) { rel.textContent = fmtRel(P.rel[c]); rel.classList.toggle("pouco", P.rel[c] < 30000); }
+  }
+}
+function fmtRel(ms) {
+  ms = Math.max(0, ms);
+  const s = Math.ceil(ms / 1000), m = Math.floor(s / 60), r = s % 60;
+  if (ms < 10000) return (ms / 1000).toFixed(1);
+  return m + ":" + String(r).padStart(2, "0");
+}
+function desenharLances() {
+  let h = "<table>";
+  for (let i = 0; i < P.hist.length; i += 2) {
+    const a = P.hist[i], b = P.hist[i + 1];
+    const ult = P.hist.length - 1;
+    h += `<tr><td class="n">${i / 2 + 1}.</td><td class="${i === ult ? "atual" : ""}">${esc(a.san)}</td><td class="${i + 1 === ult ? "atual" : ""}">${b ? esc(b.san) : ""}</td></tr>`;
+  }
+  if (!P.hist.length) h += `<tr><td class="fraco">Os lances aparecem aqui.</td></tr>`;
+  $("#lances").innerHTML = h + "</table>";
+  $("#lances").scrollTop = 1e6;
+}
+function desenharStatus() {
+  const st = $("#status"), vez = P.pos.vez;
+  let t;
+  if (P.resultado) t = textoResultado();
+  else if (iaPensando) t = "🤖 O computador está pensando…";
+  else if (P.modo === "rede" && !Rede.conectado()) t = "⚠️ Sem conexão com o adversário. Tentando reconectar…";
+  else {
+    const quem = P.modo === "local" ? P.nomes[vez] + " (" + (vez === "w" ? "brancas" : "pretas") + ")" : vez === P.minhaCor ? "Sua vez" : "Vez de " + P.nomes[vez];
+    t = (P.modo === "local" || vez !== P.minhaCor) ? "⏳ " + quem : "👉 " + quem + " (" + (vez === "w" ? "brancas" : "pretas") + ")";
+    if (X.emXeque(P.pos, vez)) t += " — XEQUE!";
+  }
+  st.textContent = t;
+  $("#btEmpate").disabled = !!P.resultado || P.modo !== "rede";
+  $("#btDesistir").disabled = !!P.resultado;
+  $("#conexao").innerHTML = P.modo === "rede" ? (Rede.conectado() ? `<span class="ok">● Conectado</span> <span class="fraco">· partida ${esc(Rede.codigo)}</span>` : `<span class="aviso">● Desconectado</span> <span class="fraco">· partida ${esc(Rede.codigo)}</span>`) : "";
+  $("#frases").hidden = P.modo !== "rede";
+}
+function textoResultado() {
+  const r = P.resultado;
+  if (!r.vencedor) return "🤝 Empate: " + r.motivo + ".";
+  return "🏆 Vitória de " + P.nomes[r.vencedor] + " (" + (r.vencedor === "w" ? "brancas" : "pretas") + ") por " + r.motivo + ".";
+}
+
+// ---------------------------------------------------------------- jogadas do usuário
+function clicarCasa(sq) {
+  if (ignorarClique) { ignorarClique = false; return; }
+  if (!P || !podeMover()) return;
+  const pos = P.pos, p = pos.b[sq];
+  if (selecionada >= 0) {
+    const opc = X.legais(pos).filter(m => m.de === selecionada && m.para === sq);
+    if (opc.length) { jogarDoUsuario(opc); return; }
+  }
+  if (p && X.corDe(p) === pos.vez) selecionada = selecionada === sq ? -1 : sq;
+  else selecionada = -1;
+  desenhar();
+}
+function jogarDoUsuario(opc) {
+  if (opc.length > 1) {   // promoção: escolher a peça
+    const cor = P.pos.vez;
+    const box = $("#promoOpcoes"); box.innerHTML = "";
+    for (const pr of "qrbn") {
+      const b = document.createElement("button");
+      b.innerHTML = svgPeca(cor === "w" ? pr.toUpperCase() : pr);
+      b.setAttribute("aria-label", NOME_PECA[pr]);
+      b.onclick = () => { $("#mPromo").hidden = true; executar(opc.find(m => m.promo === pr), true); };
+      box.append(b);
+    }
+    $("#mPromo").hidden = false; box.firstChild.focus();
+    return;
+  }
+  executar(opc[0], true);
+}
+function executar(m, local) {
+  const reg = aplicar(m);
+  selecionada = -1;
+  somLance(reg);
+  if (local && P.modo === "rede") Rede.enviar({ t: "lance", i: P.hist.length - 1, uci: reg.uci, rel: P.rel });
+  if (P.modo === "local" && P.girarLocal && !P.resultado) girado = P.pos.vez === "b";
+  ultimoTique = performance.now();
+  salvar();
+  desenhar();
+  if (P.modo === "ia" && !P.resultado && P.pos.vez !== P.minhaCor) jogarIa();
+}
+
+// ---------------------------------------------------------------- arrastar
+let arraste = null, ignorarClique = false;
+function inicioArraste(e, el) {
+  if (e.button !== 0 || !P || !podeMover()) return;
+  const sq = Number(el.dataset.sq), p = P.pos.b[sq];
+  if (!p || X.corDe(p) !== P.pos.vez) return;
+  arraste = { sq, x: e.clientX, y: e.clientY, el, ativo: false, id: e.pointerId };
+}
+addEventListener("pointermove", e => {
+  if (!arraste || e.pointerId !== arraste.id) return;
+  if (!arraste.ativo && Math.hypot(e.clientX - arraste.x, e.clientY - arraste.y) > 6) {
+    arraste.ativo = true;
+    selecionada = arraste.sq; desenhar();
+    const f = $("#fantasma"), tam = casas[0].getBoundingClientRect().width;
+    f.innerHTML = svgPeca(P.pos.b[arraste.sq]); f.style.width = f.style.height = tam + "px"; f.hidden = false;
+    casas.find(c => Number(c.dataset.sq) === arraste.sq).classList.add("arrastando");
+  }
+  if (arraste.ativo) { const f = $("#fantasma"); f.style.left = e.clientX + "px"; f.style.top = e.clientY + "px"; }
+});
+addEventListener("pointerup", e => {
+  if (!arraste || e.pointerId !== arraste.id) return;
+  const a = arraste; arraste = null;
+  if (!a.ativo) return;
+  $("#fantasma").hidden = true;
+  ignorarClique = true; setTimeout(() => { ignorarClique = false; }, 0);
+  const alvo = document.elementFromPoint(e.clientX, e.clientY)?.closest(".casa");
+  if (alvo) {
+    const sq = Number(alvo.dataset.sq);
+    const opc = X.legais(P.pos).filter(m => m.de === a.sq && m.para === sq);
+    if (opc.length) { jogarDoUsuario(opc); return; }
+  }
+  desenhar();
+});
+addEventListener("pointercancel", () => { if (arraste) { arraste = null; $("#fantasma").hidden = true; desenhar(); } });
+
+// teclado: setas andam pelo tabuleiro, Enter/Espaço escolhe
+function teclaCasa(e, el) {
+  const i = casas.indexOf(el);
+  const mapa = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -8, ArrowDown: 8 };
+  if (mapa[e.key] !== undefined) {
+    e.preventDefault();
+    const j = i + mapa[e.key];
+    if (j >= 0 && j < 64 && !(mapa[e.key] === -1 && (i & 7) === 0) && !(mapa[e.key] === 1 && (i & 7) === 7)) casas[j].focus();
+  }
+}
+
+// =====================================================================
+//  COMPUTADOR (em Web Worker quando possível)
+// =====================================================================
+let trabalhador = null;
+try {
+  const codigo = "const M=(" + motorXadrez.toString() + ")();onmessage=e=>{const m=M.melhorLance(e.data.pos,e.data.nivel);postMessage({id:e.data.id,uci:m?M.uci(m):null});};";
+  trabalhador = new Worker(URL.createObjectURL(new Blob([codigo], { type: "text/javascript" })));
+} catch (e) { trabalhador = null; }
+function jogarIa() {
+  iaPensando = true; desenharStatus();
+  const id = ++iaPedido, inicio = performance.now();
+  const responder = (u) => {
+    if (id !== iaPedido || !P || P.resultado) { iaPensando = false; return; }
+    const espera = Math.max(0, 450 - (performance.now() - inicio));   // um respiro para o lance não ser instantâneo
+    setTimeout(() => {
+      if (id !== iaPedido || !P || P.resultado) { iaPensando = false; return; }
+      iaPensando = false;
+      const m = u && lancePorUci(u);
+      if (m) executar(m, false); else desenhar();
+    }, espera);
+  };
+  if (trabalhador) {
+    trabalhador.onmessage = e => responder(e.data.uci);
+    trabalhador.postMessage({ id, pos: P.pos, nivel: P.nivel });
+  } else {
+    setTimeout(() => { const m = X.melhorLance(P.pos, P.nivel); responder(m ? X.uci(m) : null); }, 30);
+  }
+}
+
+// =====================================================================
+//  RELÓGIO
+// =====================================================================
+let ultimoTique = performance.now();
+function tique() {
+  const agora = performance.now(), dt = agora - ultimoTique; ultimoTique = agora;
+  if (P && P.rel && !P.resultado && P.hist.length >= 2 && telaAtual === "jogo") {
+    const parado = P.modo === "rede" && !Rede.conectado();
+    if (!parado) {
+      const c = P.pos.vez;
+      P.rel[c] -= dt;
+      if (P.rel[c] <= 0) {
+        P.rel[c] = 0;
+        // na rede, quem estava com a vez é quem anuncia
+        if (P.modo !== "rede" || c === P.minhaCor) {
+          fim(c === "w" ? "b" : "w", "tempo esgotado");
+          if (P.modo === "rede") Rede.enviar({ t: "tempo", cor: c });
+          desenhar();
+        }
+      }
+      desenharJogadores();
+    }
+  }
+}
+// setInterval (e não requestAnimationFrame) para o relógio seguir contando mesmo com a janela minimizada
+setInterval(tique, 100);
+
+// =====================================================================
+//  SOM
+// =====================================================================
+let audio = null;
+function bip(f, d, tipo = "triangle", vol = 0.15) {
+  if (!somLigado) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === "suspended") audio.resume();
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+    o.type = tipo; o.frequency.value = f;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+    o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + d + 0.02);
+  } catch (e) { }
+}
+function somLance(reg) {
+  if (P.resultado) { bip(523, 0.2); setTimeout(() => bip(659, 0.2), 160); setTimeout(() => bip(784, 0.35), 320); return; }
+  if (reg.san.includes("+")) { bip(880, 0.12, "square", 0.1); setTimeout(() => bip(660, 0.15, "square", 0.08), 110); return; }
+  if (reg.capt) bip(220, 0.16, "square", 0.12); else bip(330, 0.09);
+}
+
+// =====================================================================
+//  REDE (PeerJS): quem cria é o "anfitrião" e guarda a partida oficial
+// =====================================================================
+const meuToken = (() => {
+  try { let t = localStorage.getItem("xadrez-turma-token"); if (!t) { t = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("xadrez-turma-token", t); } return t; }
+  catch (e) { return Math.random().toString(36).slice(2); }
+})();
+const Rede = {
+  peer: null, conn: null, papel: null, codigo: "", tokenAdv: null, nomeAdv: "", cfg: null, tentativas: 0, encerrada: false,
+  conectado() { return !!(this.conn && this.conn.open); },
+  enviar(msg) { try { if (this.conectado()) this.conn.send(msg); } catch (e) { } },
+  encerrar() {
+    this.encerrada = true;
+    try { if (this.conn) this.conn.close(); } catch (e) { }
+    try { if (this.peer) this.peer.destroy(); } catch (e) { }
+    this.peer = this.conn = null;
+  },
+
+  // ---------- anfitrião ----------
+  criar(cfg, codigoFixo, tent = 0) {
+    if (typeof Peer === "undefined") { $("#criarStatus").innerHTML = `<span class="aviso">Não consegui carregar a conexão. Verifique a internet e recarregue a página.</span>`; return; }
+    this.encerrada = false; this.papel = "host"; this.cfg = cfg;
+    const codigo = codigoFixo || String(Math.floor(1000 + Math.random() * 9000));
+    const peer = new Peer(PREFIXO + codigo, { debug: 0 });
+    this.peer = peer;
+    peer.on("open", () => {
+      if (this.peer !== peer) return;
+      this.codigo = codigo;
+      $("#mostraCodigo").textContent = codigo;
+      if (P && P.modo === "rede") desenharStatus();
+      salvar();
+    });
+    peer.on("error", e => {
+      if (this.peer !== peer || this.encerrada) return;
+      if (e.type === "unavailable-id") {
+        peer.destroy();
+        // ao retomar, o código antigo pode demorar alguns segundos para ser liberado
+        if (codigoFixo && tent < 15) setTimeout(() => this.criar(cfg, codigoFixo, tent + 1), 2000);
+        else if (!codigoFixo && tent < 8) this.criar(cfg, null, tent + 1);
+        else mostrarToast("Não consegui abrir a partida. Tente de novo.");
+        return;
+      }
+      if (e.type === "peer-unavailable") return;
+      if (e.type === "network" || e.type === "server-error" || e.type === "socket-error") { setTimeout(() => { if (this.peer === peer && !peer.destroyed) try { peer.reconnect(); } catch (x) { } }, 2500); return; }
+      mostrarToast("Problema na conexão: " + (e.type || e.message));
+    });
+    peer.on("disconnected", () => { if (this.peer === peer && !peer.destroyed && !this.encerrada) setTimeout(() => { try { peer.reconnect(); } catch (x) { } }, 1500); });
+    peer.on("connection", conn => {
+      conn.on("data", d => this.hostDados(conn, d));
+      conn.on("close", () => { if (this.conn === conn) { this.conn = null; if (P) { desenhar(); mostrarToast(this.nomeAdv + " desconectou. A partida espera ele voltar."); } } });
+    });
+  },
+  hostDados(conn, d) {
+    if (!d || typeof d !== "object") return;
+    if (d.t === "ola") {
+      const ocupado = this.conn && this.conn.open && this.conn !== conn;
+      const outraPessoa = P && P.modo === "rede" && this.tokenAdv && d.token !== this.tokenAdv && !P.resultado;
+      if (ocupado || outraPessoa) { conn.send({ t: "cheia" }); setTimeout(() => conn.close(), 400); return; }
+      this.conn = conn; this.tokenAdv = d.token;
+      this.nomeAdv = limparNome(d.nome) || "Adversário";
+      if (!P || P.modo !== "rede" || !telaJogoAtiva()) {
+        const cfg = this.cfg;
+        let minha = cfg.cor === "?" ? (Math.random() < 0.5 ? "w" : "b") : cfg.cor;
+        const nomes = minha === "w" ? { w: cfg.nome, b: this.nomeAdv } : { w: this.nomeAdv, b: cfg.nome };
+        novaPartida({ modo: "rede", minhaCor: minha, nomes, tempo: cfg.tempo });
+        abrirJogo();
+        bip(660, 0.15); setTimeout(() => bip(880, 0.2), 130);
+      } else {
+        P.nomes[P.minhaCor === "w" ? "b" : "w"] = this.nomeAdv;
+        mostrarToast(this.nomeAdv + " está conectado(a)!");
+      }
+      this.mandarEstado();
+      salvar(); desenhar();
+      return;
+    }
+    if (conn !== this.conn) return;
+    tratarMensagem(d);
+  },
+  mandarEstado() {
+    if (!P) return;
+    this.enviar({ t: "estado", corConvidado: P.minhaCor === "w" ? "b" : "w", nomes: P.nomes, tempo: P.tempo, lances: P.lances, rel: P.rel, resultado: P.resultado });
+  },
+
+  // ---------- convidado ----------
+  entrar(codigo, nome, retomando) {
+    if (typeof Peer === "undefined") { $("#entrarStatus").innerHTML = `<span class="aviso">Não consegui carregar a conexão. Verifique a internet e recarregue a página.</span>`; return; }
+    this.encerrada = false; this.papel = "guest"; this.codigo = codigo; this.meuNome = nome; this.tentativas = 0; this.jaEntrou = !!retomando;
+    const peer = new Peer({ debug: 0 });
+    this.peer = peer;
+    peer.on("open", () => this.conectar());
+    peer.on("error", e => {
+      if (this.peer !== peer || this.encerrada) return;
+      if (e.type === "peer-unavailable") {
+        if (!this.jaEntrou) { $("#entrarStatus").innerHTML = `<span class="aviso">Não achei a partida ${esc(codigo)}. Confira o número com o colega.</span>`; $("#btEntrar").disabled = false; return; }
+        setTimeout(() => this.conectar(), 3000);   // anfitrião ainda está voltando
+        return;
+      }
+      if (e.type === "network" || e.type === "server-error" || e.type === "socket-error") { setTimeout(() => { if (this.peer === peer && !peer.destroyed) try { peer.reconnect(); } catch (x) { } }, 2500); return; }
+      $("#entrarStatus").innerHTML = `<span class="aviso">Erro de conexão (${esc(e.type || "desconhecido")}). Tente de novo.</span>`;
+      $("#btEntrar").disabled = false;
+    });
+    peer.on("disconnected", () => { if (this.peer === peer && !peer.destroyed && !this.encerrada) setTimeout(() => { try { peer.reconnect(); } catch (x) { } }, 1500); });
+  },
+  conectar() {
+    if (this.encerrada || !this.peer || this.peer.destroyed) return;
+    const c = this.peer.connect(PREFIXO + this.codigo, { reliable: true });
+    c.on("open", () => {
+      this.conn = c; this.jaEntrou = true;
+      c.send({ t: "ola", nome: this.meuNome, token: meuToken, n: P ? P.lances.length : 0 });
+      if (P) desenhar();
+    });
+    c.on("data", d => { if (d && typeof d === "object") tratarMensagem(d); });
+    c.on("close", () => {
+      if (this.conn === c) { this.conn = null; if (P) desenhar(); }
+      if (!this.encerrada && this.jaEntrou) setTimeout(() => { if (!this.conectado()) this.conectar(); }, 2500);
+    });
+  },
+};
+
+function telaJogoAtiva() { return telaAtual === "jogo"; }
+function limparNome(s) { return String(s || "").replace(/\s+/g, " ").trim().slice(0, 16); }
+
+function tratarMensagem(d) {
+  switch (d.t) {
+    case "cheia":
+      $("#entrarStatus").innerHTML = `<span class="aviso">Essa partida já tem dois jogadores.</span>`; $("#btEntrar").disabled = false;
+      Rede.encerrar();
+      break;
+    case "estado": {   // convidado recebe a partida oficial do anfitrião
+      const minha = d.corConvidado;
+      novaPartida({ modo: "rede", minhaCor: minha, nomes: { w: limparNome(d.nomes.w) || "Brancas", b: limparNome(d.nomes.b) || "Pretas" }, tempo: d.tempo });
+      for (const u of d.lances || []) { const m = lancePorUci(u); if (!m) break; aplicar(m); }
+      if (d.rel) P.rel = { w: d.rel.w, b: d.rel.b };
+      if (d.resultado) P.resultado = d.resultado;
+      Rede.nomeAdv = P.nomes[minha === "w" ? "b" : "w"];
+      if (!telaJogoAtiva()) { abrirJogo(); bip(660, 0.15); setTimeout(() => bip(880, 0.2), 130); }
+      if (!P.resultado) { $("#mFim").hidden = true; $("#mPergunta").hidden = true; }
+      ultimoTique = performance.now();
+      salvar(); desenhar();
+      if (P.resultado) mostrarFim();
+      break;
+    }
+    case "lance": {
+      if (!P || P.modo !== "rede") return;
+      if (d.i < P.hist.length) return;                     // repetido
+      const m = d.i === P.hist.length ? lancePorUci(d.uci) : null;
+      if (!m) { if (Rede.papel === "guest") Rede.enviar({ t: "sync" }); else Rede.mandarEstado(); return; }
+      executar(m, false);
+      if (d.rel) P.rel = { w: d.rel.w, b: d.rel.b };
+      ultimoTique = performance.now();
+      desenharJogadores();
+      break;
+    }
+    case "sync": if (Rede.papel === "host") Rede.mandarEstado(); break;
+    case "desistir": if (P && !P.resultado) { fim(P.minhaCor, Rede.nomeAdv + " desistiu"); desenhar(); } break;
+    case "tempo": if (P && !P.resultado) { fim(d.cor === "w" ? "b" : "w", "tempo esgotado"); desenhar(); } break;
+    case "empate?":
+      if (!P || P.resultado) return;
+      perguntar("🤝 Proposta de empate", Rede.nomeAdv + " propôs empate. Você aceita?", sim => {
+        Rede.enviar({ t: sim ? "empate-sim" : "empate-nao" });
+        if (sim) { fim(null, "acordo entre os jogadores"); desenhar(); }
+      });
+      break;
+    case "empate-sim": if (P && !P.resultado) { fim(null, "acordo entre os jogadores"); desenhar(); } break;
+    case "empate-nao": mostrarToast(Rede.nomeAdv + " recusou o empate. O jogo continua!"); break;
+    case "revanche?":
+      perguntar("🔁 Revanche", Rede.nomeAdv + " quer jogar de novo. Vamos?", sim => {
+        Rede.enviar({ t: sim ? "revanche-sim" : "revanche-nao" });
+        if (sim && Rede.papel === "host") comecarRevanche();
+      });
+      break;
+    case "revanche-sim": if (Rede.papel === "host") comecarRevanche(); else mostrarToast("Revanche aceita! Preparando o tabuleiro…"); break;
+    case "revanche-nao": mostrarToast(Rede.nomeAdv + " não quer revanche agora."); break;
+    case "frase": if (typeof d.i === "number" && FRASES[d.i]) { mostrarToast("💬 " + Rede.nomeAdv + ": " + FRASES[d.i]); bip(990, 0.08); } break;
+  }
+}
+function comecarRevanche() {
+  // anfitrião troca as cores e manda o novo estado
+  const nova = P.minhaCor === "w" ? "b" : "w";
+  const nomeEu = P.nomes[P.minhaCor], nomeAdv = P.nomes[P.minhaCor === "w" ? "b" : "w"];
+  novaPartida({ modo: "rede", minhaCor: nova, nomes: nova === "w" ? { w: nomeEu, b: nomeAdv } : { w: nomeAdv, b: nomeEu }, tempo: P.tempo });
+  $("#mFim").hidden = true;
+  Rede.mandarEstado();
+  salvar(); desenhar();
+  mostrarToast("Nova partida! Agora você joga de " + (nova === "w" ? "brancas" : "pretas") + ".");
+}
+
+// =====================================================================
+//  SALVAR / RETOMAR (se o navegador for recarregado)
+// =====================================================================
+function salvar() {
+  if (!P) return;
+  try {
+    localStorage.setItem(CHAVE_SALVO, JSON.stringify({
+      modo: P.modo, minhaCor: P.minhaCor, nivel: P.nivel, nomes: P.nomes, tempo: P.tempo, rel: P.rel, girarLocal: P.girarLocal,
+      lances: P.lances, resultado: P.resultado, salvoEm: Date.now(),
+      rede: P.modo === "rede" ? { papel: Rede.papel, codigo: Rede.codigo, tokenAdv: Rede.tokenAdv, cfg: Rede.cfg, nomeAdv: Rede.nomeAdv, meuNome: Rede.meuNome } : null,
+    }));
+  } catch (e) { }
+}
+function lerSalvo() {
+  try {
+    const s = JSON.parse(localStorage.getItem(CHAVE_SALVO));
+    if (!s || s.resultado || Date.now() - s.salvoEm > 6 * 3600e3 || !s.lances) return null;
+    return s;
+  } catch (e) { return null; }
+}
+function apagarSalvo() { try { localStorage.removeItem(CHAVE_SALVO); } catch (e) { } }
+function retomar() {
+  const s = lerSalvo(); if (!s) return;
+  novaPartida({ modo: s.modo, minhaCor: s.minhaCor, nivel: s.nivel, nomes: s.nomes, tempo: s.tempo, girarLocal: s.girarLocal });
+  for (const u of s.lances) { const m = lancePorUci(u); if (!m) break; aplicar(m); }
+  if (s.rel) P.rel = s.rel;
+  if (P.modo === "local" && P.girarLocal) girado = P.pos.vez === "b";
+  abrirJogo();
+  if (s.modo === "rede" && s.rede) {
+    const r = s.rede;
+    if (r.papel === "host") {
+      Rede.tokenAdv = r.tokenAdv; Rede.nomeAdv = r.nomeAdv || "Adversário"; Rede.codigo = r.codigo;
+      Rede.criar(r.cfg, r.codigo);
+      mostrarToast("Partida " + r.codigo + " reaberta. Esperando o adversário reconectar…");
+    } else {
+      Rede.nomeAdv = r.nomeAdv || "Adversário";
+      Rede.entrar(r.codigo, r.meuNome || "Jogador", true);
+      mostrarToast("Reconectando à partida " + r.codigo + "…");
+    }
+  }
+  if (P.modo === "ia" && P.pos.vez !== P.minhaCor && !P.resultado) jogarIa();
+  desenhar();
+}
+
+// =====================================================================
+//  TELAS E BOTÕES
+// =====================================================================
+let telaAtual = "menu";
+function mostrarTela(id) {
+  document.querySelectorAll(".tela").forEach(t => t.classList.toggle("ativa", t.id === "t-" + id));
+  telaAtual = id;
+  const foco = document.querySelector("#t-" + id + " input, #t-" + id + " button.principal");
+  if (foco && id !== "jogo") setTimeout(() => foco.focus(), 30);
+  if (id === "menu") $("#btRetomar").hidden = !lerSalvo();
+}
+function abrirJogo() { $("#mFim").hidden = true; mostrarTela("jogo"); ultimoTique = performance.now(); desenhar(); }
+function meuNome() { return limparNome($("#inNome").value) || "Jogador"; }
+function valorGrupo(g) { return document.querySelector(`[data-grupo="${g}"] [aria-pressed="true"]`)?.dataset.v; }
+
+document.querySelectorAll(".escolhas").forEach(gr => gr.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  gr.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+}));
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-ir]"); if (!b) return;
+  const ir = b.dataset.ir;
+  if (ir === "criar" || ir === "entrar") { if (!limparNome($("#inNome").value)) { $("#inNome").focus(); mostrarToast("Digite seu nome primeiro 🙂"); return; } }
+  if (ir === "menu") { Rede.encerrar(); $("#criarOpcoes").hidden = false; $("#criarEspera").hidden = true; $("#entrarStatus").textContent = ""; $("#btEntrar").disabled = false; }
+  if (ir === "local") { $("#inBrancas").value = $("#inBrancas").value || limparNome($("#inNome").value); }
+  mostrarTela(ir);
+});
+$("#btCriar").onclick = () => {
+  const cfg = { nome: meuNome(), cor: valorGrupo("cor"), tempo: Number(valorGrupo("tempo")) };
+  $("#criarOpcoes").hidden = true; $("#criarEspera").hidden = false;
+  $("#mostraCodigo").textContent = "····";
+  $("#criarStatus").innerHTML = `<span class="girando"></span>Aguardando o adversário…`;
+  Rede.tokenAdv = null; P = null;
+  Rede.criar(cfg);
+};
+$("#btCancelarSala").onclick = () => { Rede.encerrar(); $("#criarOpcoes").hidden = false; $("#criarEspera").hidden = true; mostrarTela("menu"); };
+$("#inCodigo").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4); });
+$("#inCodigo").addEventListener("keydown", e => { if (e.key === "Enter") $("#btEntrar").click(); });
+$("#btEntrar").onclick = () => {
+  const cod = $("#inCodigo").value;
+  if (cod.length !== 4) { $("#entrarStatus").innerHTML = `<span class="aviso">O código tem 4 números.</span>`; return; }
+  $("#btEntrar").disabled = true;
+  $("#entrarStatus").innerHTML = `<span class="girando"></span>Procurando a partida ${esc(cod)}…`;
+  P = null;
+  Rede.entrar(cod, meuNome());
+};
+$("#btIa").onclick = () => {
+  let cor = valorGrupo("corIa"); if (cor === "?") cor = Math.random() < 0.5 ? "w" : "b";
+  const nivel = Number(valorGrupo("nivel"));
+  const nomeIa = "Computador (" + ["", "fácil", "médio", "difícil"][nivel] + ")";
+  novaPartida({ modo: "ia", minhaCor: cor, nivel, nomes: cor === "w" ? { w: meuNome(), b: nomeIa } : { w: nomeIa, b: meuNome() } });
+  abrirJogo(); salvar();
+  if (cor === "b") jogarIa();
+};
+$("#btLocal").onclick = () => {
+  novaPartida({ modo: "local", nomes: { w: limparNome($("#inBrancas").value) || "Brancas", b: limparNome($("#inPretas").value) || "Pretas" }, tempo: Number(valorGrupo("tempoLocal")), girarLocal: $("#inGirar").checked });
+  abrirJogo(); salvar();
+};
+$("#btRetomar").onclick = retomar;
+
+$("#btGirar").onclick = () => { girado = !girado; desenhar(); };
+$("#btSom").onclick = () => { somLigado = !somLigado; $("#btSom").textContent = somLigado ? "🔊 Som ligado" : "🔇 Som desligado"; };
+$("#btDesistir").onclick = () => {
+  if (!P || P.resultado) return;
+  perguntar("🏳️ Desistir?", "Tem certeza de que quer desistir desta partida?", sim => {
+    if (!sim) return;
+    const quem = P.modo === "local" ? P.pos.vez : P.minhaCor;
+    if (P.modo === "rede") Rede.enviar({ t: "desistir" });
+    fim(quem === "w" ? "b" : "w", P.nomes[quem] + " desistiu");
+    desenhar();
+  });
+};
+$("#btEmpate").onclick = () => { if (P && !P.resultado && P.modo === "rede") { Rede.enviar({ t: "empate?" }); mostrarToast("Proposta de empate enviada."); } };
+$("#btPgn").onclick = async () => {
+  if (!P) return;
+  const res = !P.resultado ? "*" : !P.resultado.vencedor ? "1/2-1/2" : P.resultado.vencedor === "w" ? "1-0" : "0-1";
+  const hoje = new Date(), data = hoje.getFullYear() + "." + String(hoje.getMonth() + 1).padStart(2, "0") + "." + String(hoje.getDate()).padStart(2, "0");
+  let corpo = "";
+  P.hist.forEach((h, i) => { if (i % 2 === 0) corpo += (i / 2 + 1) + ". "; corpo += h.sanEn + " "; });
+  const pgn = `[Event "Xadrez da Turma"]\n[Date "${data}"]\n[White "${P.nomes.w}"]\n[Black "${P.nomes.b}"]\n[Result "${res}"]\n\n${corpo}${res}\n`;
+  try { await navigator.clipboard.writeText(pgn); mostrarToast("Lances copiados (formato PGN)."); }
+  catch (e) { mostrarToast("Não consegui copiar automaticamente."); }
+};
+$("#btMenu").onclick = () => {
+  const sair = () => { iaPedido++; iaPensando = false; Rede.encerrar(); if (P && P.resultado) apagarSalvo(); P = null; mostrarTela("menu"); };
+  if (P && !P.resultado && P.hist.length) perguntar("🏠 Voltar ao menu?", "A partida fica salva neste computador e você pode continuar depois.", sim => { if (sim) { salvar(); sair(); } });
+  else sair();
+};
+FRASES.forEach((f, i) => {
+  const b = document.createElement("button"); b.textContent = f;
+  b.onclick = () => { Rede.enviar({ t: "frase", i }); mostrarToast("Você: " + f); };
+  $("#frases").append(b);
+});
+
+// ---------------------------------------------------------------- avisos
+let toastT = 0;
+function mostrarToast(t) { const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 3200); }
+function perguntar(titulo, texto, cb) {
+  $("#pergTitulo").textContent = titulo; $("#pergTexto").textContent = texto;
+  const m = $("#mPergunta"); m.hidden = false;
+  const fechar = v => { m.hidden = true; $("#pergSim").onclick = $("#pergNao").onclick = null; cb(v); };
+  $("#pergSim").onclick = () => fechar(true); $("#pergNao").onclick = () => fechar(false);
+  $("#pergSim").focus();
+}
+function mostrarFim() {
+  if (!P || !P.resultado) return;
+  const r = P.resultado;
+  let titulo;
+  if (!r.vencedor) titulo = "🤝 Empate!";
+  else if (P.modo === "local") titulo = "🏆 " + P.nomes[r.vencedor] + " venceu!";
+  else titulo = r.vencedor === P.minhaCor ? "🏆 Você venceu!" : "Você perdeu desta vez";
+  $("#fimTitulo").textContent = titulo;
+  $("#fimTexto").textContent = textoResultado();
+  const box = $("#fimBotoes"); box.innerHTML = "";
+  const bt = (t, fn, pr) => { const b = document.createElement("button"); b.textContent = t; if (pr) b.className = "principal"; b.onclick = fn; box.append(b); };
+  if (P.modo === "rede") bt("🔁 Pedir revanche", () => { Rede.enviar({ t: "revanche?" }); mostrarToast("Pedido de revanche enviado."); }, true);
+  else bt("🔁 Jogar de novo", () => {
+    const antigo = P;
+    if (antigo.modo === "ia") {
+      const cor = antigo.minhaCor === "w" ? "b" : "w";
+      const eu = antigo.nomes[antigo.minhaCor], ia = antigo.nomes[antigo.minhaCor === "w" ? "b" : "w"];
+      novaPartida({ modo: "ia", minhaCor: cor, nivel: antigo.nivel, nomes: cor === "w" ? { w: eu, b: ia } : { w: ia, b: eu } });
+      abrirJogo(); salvar(); if (cor === "b") jogarIa();
+    } else {
+      novaPartida({ modo: "local", nomes: { w: antigo.nomes.b, b: antigo.nomes.w }, tempo: antigo.tempo, girarLocal: antigo.girarLocal });
+      abrirJogo(); salvar();
+    }
+  }, true);
+  bt("Ver o tabuleiro", () => { $("#mFim").hidden = true; });
+  bt("🏠 Menu", () => { $("#mFim").hidden = true; $("#btMenu").click(); });
+  $("#mFim").hidden = false;
+  box.firstChild.focus();
+}
+
+// ---------------------------------------------------------------- início
+try { $("#inNome").value = localStorage.getItem("xadrez-turma-nome") || ""; } catch (e) { }
+$("#inNome").addEventListener("change", () => { try { localStorage.setItem("xadrez-turma-nome", limparNome($("#inNome").value)); } catch (e) { } });
+// link direto com código: index.html?codigo=1234
+const codUrl = new URLSearchParams(location.search).get("codigo");
+if (codUrl && /^\d{4}$/.test(codUrl)) $("#inCodigo").value = codUrl;
+mostrarTela("menu");
+// ?capa: cena usada para gerar a imagem de divulgação do portal
+if (new URLSearchParams(location.search).has("capa")) {
+  somLigado = false;
+  novaPartida({ modo: "local", nomes: { w: "Ana", b: "Bruno" }, tempo: 10 });
+  for (const u of ["e2e4", "e7e5", "g1f3", "b8c6", "f1c4", "g8f6", "d2d3", "f8c5", "c2c3", "d7d6", "e1g1", "e8g8"]) aplicar(lancePorUci(u));
+  P.rel = { w: 512000, b: 487000 };
+  abrirJogo(); selecionada = 45; desenhar();
+}
+</script>
+</body>
+</html>
