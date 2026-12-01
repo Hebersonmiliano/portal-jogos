@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Asfalto Turbo</title>
+<!-- Conexão direta entre dois computadores (WebRTC) para o modo de dois jogadores -->
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 :root{--amarelo:#ffd23f;--rosa:#ff3e7f;--ciano:#29e0ff;--texto:#f4f1ff}
 *{box-sizing:border-box}
@@ -32,6 +34,13 @@ button.principal:hover,button.principal:focus-visible{background:linear-gradient
 .cartao.mini{width:17cqw;padding:.7cqw}.cartao.mini b{font-size:1.6cqw;margin-top:.4cqw}.cartao.mini small{font-size:1.1cqw;min-height:0}
 .cartao.copa{width:30cqw}.copa .grade4{display:grid;grid-template-columns:1fr 1fr;gap:.5cqw}.copa .grade4 canvas{border-radius:.5cqw}
 button.peq{font-size:1.5cqw;padding:.6cqw 1.4cqw}
+input{font:inherit;font-size:2cqw;padding:.6cqw 1cqw;border-radius:.8cqw;border:.25cqw solid #ffffff40;background:#0d0a2a;color:#fff;text-align:center;outline:none}
+input:focus{border-color:var(--amarelo)}
+#inCodRede{letter-spacing:.3em;font-weight:800;width:14cqw}
+.campo-rede{display:flex;flex-direction:column;gap:.4cqw;align-items:center}.campo-rede label{font-size:1.4cqw;opacity:.8}
+.rede-op{display:flex;flex-direction:column;gap:.8cqw;width:28cqw;align-items:center}.rede-op b{font-size:2cqw}
+.codigo-rede{font-size:9cqw;font-weight:900;letter-spacing:.2em;color:var(--amarelo);line-height:1}
+.aviso{color:#ff6b7a;font-weight:700;min-height:2cqw}
 button:disabled{opacity:.45;cursor:not-allowed;border-color:#ffffff30}
 .moedas{color:var(--amarelo);font-weight:800;margin:0}
 h2 .moedas{margin-left:1.5cqw;font-size:2.6cqw}
@@ -90,6 +99,7 @@ kbd{background:#ffffff22;border-radius:.4cqw;padding:.05cqw .6cqw;font-family:in
     <div class="botoes">
       <button class="principal" data-acao="campeonato">🏆 Campeonato</button>
       <button data-acao="rapida">🏁 Corrida rápida</button>
+      <button data-acao="doisJog">👥 Dois jogadores</button>
       <button data-acao="garagem">🔧 Garagem</button>
     </div>
     <div class="linha">
@@ -133,6 +143,27 @@ kbd{background:#ffffff22;border-radius:.4cqw;padding:.05cqw .6cqw;font-family:in
     </div>
     <p class="dica">Moedas: 1º lugar +500 · recorde +100 · troféu da copa +1000. Os rivais também treinam: quanto mais upgrades, mais rápidos eles ficam.</p>
     <div class="linha"><button data-acao="voltar">Voltar</button></div>
+  </section>
+
+  <section id="rede" class="camada" hidden>
+    <h2>👥 Dois jogadores em rede</h2>
+    <p>Cada um no seu computador. Um cria a corrida e recebe um código de 4 números; o colega digita o código no outro computador.</p>
+    <div class="campo-rede"><label for="inNomeRede">Seu nome</label><input id="inNomeRede" maxlength="14" autocomplete="off" placeholder="Digite seu nome"></div>
+    <div class="linha">
+      <div class="cartao rede-op"><b>🏁 Criar corrida</b><small>Você escolhe o carro e a pista e recebe o código.</small><button class="principal" data-acao="redeCriar">Criar</button></div>
+      <div class="cartao rede-op"><b>🔑 Entrar com código</b><input id="inCodRede" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off" aria-label="Código da corrida"><button class="principal" data-acao="redeEntrar">Entrar</button></div>
+    </div>
+    <p id="redeAviso" class="aviso"></p>
+    <div class="linha"><button data-acao="voltar">Voltar</button></div>
+  </section>
+
+  <section id="sala" class="camada" hidden>
+    <h2>👥 Corrida em rede</h2>
+    <p>Código da corrida</p>
+    <div class="codigo-rede" id="salaCodigo">····</div>
+    <p id="salaInfo"></p>
+    <p id="salaStatus"></p>
+    <div class="linha"><button data-acao="sairSala">Cancelar</button><button class="principal" id="btComecar" data-acao="comecar" disabled>Começar corrida</button></div>
   </section>
 
   <section id="pausa" class="camada" hidden>
@@ -1081,8 +1112,8 @@ function desenharMapa() {
   for (const r of corredores) {
     if (r === jog) continue;
     const [x, y] = ponto(r);
-    ctx.fillStyle = r.cor; ctx.strokeStyle = "#140a2b"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(x, y, 4.5, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = r.cor; ctx.strokeStyle = r.remoto ? "#ffffff" : "#140a2b"; ctx.lineWidth = r.remoto ? 2.5 : 2;
+    ctx.beginPath(); ctx.arc(x, y, r.remoto ? 6 : 4.5, 0, 7); ctx.fill(); ctx.stroke();
   }
   const [x, y] = ponto(jog);
   const pulso = 6.5 + Math.sin(performance.now() / 150) * 1.2;
@@ -1223,7 +1254,223 @@ const zDe = (r) => U.mod(r.dist + LINHA * SEG, pista.comp);
 
 function aviso(t, tempo = 1.6) { msg = { t, tempo }; }
 
-function montarGrid(demo) {
+// ---------------------------------------------------------- dois jogadores em rede (PeerJS)
+// Quem cria a corrida é o "anfitrião": ele controla os 6 rivais do computador e manda a
+// posição deles ~15 vezes por segundo. Cada jogador controla o próprio carro e manda a posição.
+const PREFIXO_REDE = "asfalto-turbo-v1-";
+const limparNome = (s) => String(s || "").replace(/\s+/g, " ").trim().slice(0, 14);
+const escH = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const Rede = {
+  peer: null, conn: null, papel: null, codigo: "", codigoAlvo: "", nome: "", nomeAdv: "", carroAdv: null,
+  sozinho: false, encerrada: true, timer: null, resultadoEnviado: false,
+  ativa() { return modo.startsWith("rede") && !this.encerrada; },
+  online() { return this.ativa() && !this.sozinho && !!(this.conn && this.conn.open); },
+  enviar(m) { try { if (this.conn && this.conn.open) this.conn.send(m); } catch (e) { } },
+  encerrar() {
+    this.encerrada = true; clearInterval(this.timer); this.timer = null;
+    try { if (this.conn) this.conn.close(); } catch (e) { }
+    try { if (this.peer) this.peer.destroy(); } catch (e) { }
+    this.peer = this.conn = null; this.carroAdv = null; this.sozinho = false;
+  },
+  status(t, erro) { const el = document.getElementById("salaStatus"); el.className = erro ? "aviso" : ""; el.innerHTML = t; },
+  meuCarro() { const c = carroEfetivo(carroIdx); return { nome: this.nome, cor: c.cor, modelo: c.modelo, carro: c.nome }; },
+  criar(tent = 0) {
+    if (typeof Peer === "undefined") { this.status("Não consegui carregar a conexão. Verifique a internet e recarregue a página.", true); return; }
+    this.encerrar(); this.encerrada = false; this.papel = "host";
+    const codigo = String(1000 + Math.floor(Math.random() * 9000));
+    const peer = new Peer(PREFIXO_REDE + codigo, { debug: 0 });
+    this.peer = peer;
+    peer.on("open", () => { if (this.peer !== peer) return; this.codigo = codigo; document.getElementById("salaCodigo").textContent = codigo; this.status("Aguardando o colega entrar… Ele clica em <b>Dois jogadores</b> → <b>Entrar com código</b>."); });
+    peer.on("error", e => {
+      if (this.peer !== peer || this.encerrada) return;
+      if (e.type === "unavailable-id" && tent < 6) { this.criar(tent + 1); return; }
+      if (e.type === "peer-unavailable") return;
+      if (e.type === "network" || e.type === "server-error" || e.type === "socket-error") { setTimeout(() => { if (this.peer === peer && !peer.destroyed) try { peer.reconnect(); } catch (x) { } }, 2500); return; }
+      this.status("Problema na conexão (" + escH(e.type || "erro") + "). Tente de novo.", true);
+    });
+    peer.on("disconnected", () => { if (this.peer === peer && !this.encerrada) setTimeout(() => { try { peer.reconnect(); } catch (x) { } }, 1500); });
+    peer.on("connection", conn => {
+      conn.on("data", d => {
+        if (!d || typeof d !== "object") return;
+        if (d.t === "ola") {
+          if (this.conn && this.conn.open && this.conn !== conn) { conn.send({ t: "cheia" }); setTimeout(() => conn.close(), 400); return; }
+          this.conn = conn; this.sozinho = false;
+          this.nomeAdv = limparNome(d.nome) || "Colega";
+          this.carroAdv = { nome: this.nomeAdv, cor: /^#[0-9a-f]{6}$/i.test(d.cor) ? d.cor : "#f4f4f4", modelo: MODELOS[d.modelo] ? d.modelo : "cupe" };
+          conn.send({ t: "bemvindo", nome: this.nome, pista: PISTAS[pistaIdx].nome });
+          if (telaAtual === "sala") {
+            this.status("✅ <b>" + escH(this.nomeAdv) + "</b> entrou com o " + escH(String(d.carro || "carro")) + ". Pode começar!");
+            document.getElementById("btComecar").disabled = false;
+          }
+          Som.bip(880, 0.15);
+          return;
+        }
+        if (conn === this.conn) receberRede(d);
+      });
+      conn.on("close", () => { if (this.conn === conn) { this.conn = null; perdeuColega(); } });
+    });
+  },
+  entrar(codigo) {
+    if (typeof Peer === "undefined") { this.status("Não consegui carregar a conexão. Verifique a internet e recarregue a página.", true); return; }
+    this.encerrar(); this.encerrada = false; this.papel = "guest"; this.codigo = codigo;
+    const peer = new Peer({ debug: 0 });
+    this.peer = peer;
+    peer.on("open", () => {
+      if (this.peer !== peer) return;
+      const c = peer.connect(PREFIXO_REDE + codigo, { reliable: true });
+      c.on("open", () => { this.conn = c; c.send(Object.assign({ t: "ola" }, this.meuCarro())); });
+      c.on("data", d => { if (d && typeof d === "object") receberRede(d); });
+      c.on("close", () => { if (this.conn === c) { this.conn = null; perdeuColega(); } });
+    });
+    peer.on("error", e => {
+      if (this.peer !== peer || this.encerrada) return;
+      if (e.type === "peer-unavailable") { this.status("Não achei a corrida " + escH(codigo) + ". Confira o número com o colega.", true); return; }
+      this.status("Erro de conexão (" + escH(e.type || "erro") + "). Tente de novo.", true);
+    });
+  },
+};
+function iniciarSync() {
+  clearInterval(Rede.timer);
+  Rede.timer = setInterval(() => {
+    if (!Rede.online() || estado === "menu") return;
+    const em = (r) => [Math.round(r.dist), Math.round(r.x * 1000) / 1000, Math.round(r.vel), Math.abs(r.giro) > 0.35 ? Math.sign(r.giro) : 0, r.freio ? 1 : 0];
+    if (Rede.papel === "host") Rede.enviar({ t: "s", c: corredores.map(em) });
+    else Rede.enviar({ t: "s", c: em(jog) });
+  }, 66);
+}
+function aplicarNet(r, v) {
+  if (!r || !Array.isArray(v)) return;
+  r.netD = +v[0] || 0; r.netT = performance.now(); r.vel = +v[1 + 1] || 0; r.alvoX = +v[1] || 0; r.giro = v[3] | 0; r.freio = !!v[4];
+}
+// segue a posição que chegou pela rede, adiantando pelo tempo que passou e corrigindo suave
+function seguirRede(r, dt) {
+  const alvo = r.netD + r.vel * ((performance.now() - r.netT) / 1000);
+  r.dist += r.vel * dt;
+  r.dist += (alvo - r.dist) * Math.min(1, dt * 6);
+  if (Math.abs(alvo - r.dist) > SEG * 30) r.dist = alvo;
+  r.x += (r.alvoX - r.x) * Math.min(1, dt * 10);
+}
+function receberRede(d) {
+  switch (d.t) {
+    case "cheia": Rede.status("Essa corrida já tem dois jogadores.", true); Rede.encerrar(); break;
+    case "bemvindo":
+      Rede.nomeAdv = limparNome(d.nome) || "Colega";
+      Rede.status("✅ Conectado! Aguardando <b>" + escH(Rede.nomeAdv) + "</b> começar a corrida…");
+      document.getElementById("salaInfo").textContent = "Pista: " + String(d.pista || "");
+      Som.bip(880, 0.15);
+      break;
+    case "largada":
+      if (Rede.papel !== "guest") return;
+      pistaIdx = U.lim(d.pista | 0, 0, PISTAS.length - 1);
+      iniciarCorrida({ grid: d.grid });
+      break;
+    case "s":
+      if (Rede.papel === "host") aplicarNet(corredores.find(r => r.remoto), d.c);
+      else if (Array.isArray(d.c)) d.c.forEach((v, i) => { const r = corredores[i]; if (r && r !== jog) aplicarNet(r, v); });
+      break;
+    case "chegou": {
+      const r = corredores.find(x => x.remoto);
+      if (r && !r.terminou) { r.terminou = true; r.tempo = +d.tempo || tCorrida; }
+      break;
+    }
+    case "resultado": if (Rede.papel === "guest") mostrarResultadoRede(d.lista || []); break;
+    case "proxima": if (Rede.papel === "guest" && resultadoMostrado) { document.getElementById("resSub").textContent = escH(Rede.nomeAdv) + " está escolhendo a próxima pista…"; } break;
+  }
+}
+function montarGridRede(grid) {
+  montarGrid(false);                      // zera tudo e cria o carro deste jogador
+  const carro = carroJog;
+  corredores = grid.map((g, i) => {
+    const eu = g.quem === "guest";
+    const r = {
+      nome: eu ? "Você" : limparNome(g.nome), cor: eu ? carro.cor : g.cor, modelo: eu ? carro.modelo : (MODELOS[g.modelo] ? g.modelo : "cupe"),
+      jogador: eu, remoto: g.quem === "host", ai: g.quem === "ai", idx: i,
+      dist: +g.dist || 0, x: +g.x || 0, vel: 0, base: 0.88, acel: 1, faixa: +g.x || 0, trocaT: 5,
+      terminou: false, tempo: Infinity, volta: 0, seg: null, freio: false, giro: 0,
+      netD: +g.dist || 0, netT: performance.now(), alvoX: +g.x || 0,
+    };
+    r.imgs = imagensCarro(r.cor, r.modelo);
+    if (eu) jog = r;
+    return r;
+  });
+  jog.auto = false;
+  pista.segs.forEach(s => s.carros.length = 0);
+}
+function pistaRede() {
+  if (Rede.online()) { comecarRede(); return; }
+  if (Rede.ativa() && Rede.peer && !Rede.peer.destroyed && Rede.papel === "host") { mostrar("sala"); return; }
+  document.getElementById("salaCodigo").textContent = "····";
+  document.getElementById("salaInfo").textContent = "Pista: " + PISTAS[pistaIdx].nome + " · seu carro: " + CARROS[carroIdx].nome;
+  document.getElementById("btComecar").hidden = false; document.getElementById("btComecar").disabled = true;
+  Rede.status("Abrindo a corrida…");
+  mostrar("sala");
+  Rede.criar();
+}
+function abrirSalaConvidado() {
+  document.getElementById("salaCodigo").textContent = Rede.codigoAlvo;
+  document.getElementById("salaInfo").textContent = "Seu carro: " + CARROS[carroIdx].nome;
+  document.getElementById("btComecar").hidden = true;
+  Rede.status("Conectando…");
+  mostrar("sala");
+  Rede.entrar(Rede.codigoAlvo);
+}
+function comecarRede() {
+  if (!Rede.online() || !Rede.carroAdv) return;
+  iniciarCorrida({ remoto: Rede.carroAdv });
+  Rede.enviar({
+    t: "largada", pista: pistaIdx,
+    grid: corredores.map(r => ({ nome: r === jog ? Rede.nome : r.nome, cor: r.cor, modelo: r.modelo, dist: r.dist, x: r.x, quem: r === jog ? "host" : r.remoto ? "guest" : "ai" })),
+  });
+}
+function sairDaSala() { Rede.encerrar(); modo = "rapida"; mostrar("menu"); atualizarMoedas(); }
+function perdeuColega() {
+  if (Rede.encerrada) return;
+  if (estado === "contagem" || estado === "corrida" || estado === "fim") {
+    if (!resultadoMostrado) {
+      Rede.sozinho = true;
+      corredores.forEach(r => { if (r.remoto || r.ai) { r.faixa = r.x; r.trocaT = 3; } });
+      aviso((Rede.nomeAdv || "COLEGA").toUpperCase() + " SAIU DA CORRIDA", 2.2);
+    } else document.getElementById("resSub").textContent = (Rede.nomeAdv || "O colega") + " saiu da corrida.";
+    return;
+  }
+  if (Rede.papel === "host") { document.getElementById("btComecar").disabled = true; Rede.status("O colega saiu. Aguardando alguém entrar com o código…"); }
+  else Rede.status("A conexão caiu. Volte e entre de novo com o código.", true);
+}
+function enviarResultadoRede() {
+  if (Rede.resultadoEnviado) return;
+  Rede.resultadoEnviado = true;
+  for (const r of corredores) if (!r.terminou) { r.terminou = true; r.tempo = tCorrida + (VOLTAS * pista.comp - r.dist) / Math.max(r.vel, VMAX * 0.5); }
+  const lista = classificacao().map(r => ({ nome: r === jog ? Rede.nome : r.nome, cor: r.cor, tempo: r.tempo, quem: r === jog ? "host" : r.remoto ? "guest" : "ai" }));
+  Rede.enviar({ t: "resultado", lista });
+  mostrarResultadoRede(lista);
+}
+function mostrarResultadoRede(lista) {
+  if (resultadoMostrado) return;
+  resultadoMostrado = true;
+  Som.motor(0, false, false, false);
+  const eu = Rede.papel, outro = eu === "host" ? "guest" : "host";
+  const pos = lista.findIndex(e => e.quem === eu) + 1 || 8;
+  const posAdv = lista.findIndex(e => e.quem === outro) + 1 || 8;
+  registrarCorrida(jog.tempo, pos);
+  const ganho = PREMIOS[pos - 1] + (recordeNaCorrida ? 100 : 0);
+  darMoedas(ganho);
+  document.getElementById("resTitulo").textContent = pos === 1 ? "Vitória! 🏆" : pos <= 3 ? pos + "º lugar — pódio!" : pos + "º lugar";
+  document.getElementById("resSub").textContent = (pos < posAdv ? "Você chegou na frente de " + Rede.nomeAdv + "! 😎" : Rede.nomeAdv + " chegou na sua frente desta vez.") + " · " + pista.nome + " · 💰 +" + ganho + " moedas";
+  let h = "<table><tr><th>#</th><th>Piloto</th><th class='n'>Tempo</th></tr>";
+  lista.forEach((e, k) => {
+    const nome = e.quem === eu ? "Você (" + Rede.nome + ")" : e.quem === outro ? "👤 " + e.nome : e.nome;
+    h += "<tr class='" + (e.quem === eu ? "voce" : "") + "'><td>" + (k + 1) + "º</td><td><span class='bola' style='background:" + escH(e.cor) + "'></span>" + escH(nome) + "</td><td class='n'>" + fmtTempo(e.tempo) + "</td></tr>";
+  });
+  document.getElementById("resTabela").innerHTML = h + "</table>";
+  const botoes = document.getElementById("resBotoes"); botoes.innerHTML = "";
+  const bt = (t, fn, pr) => { const b = document.createElement("button"); b.textContent = t; if (pr) b.className = "principal"; b.onclick = fn; botoes.append(b); };
+  if (eu === "host") bt("Próxima corrida ▶", () => { Rede.enviar({ t: "proxima" }); montarCartoesPista(); mostrar("pistas"); }, true);
+  else { const p2 = document.createElement("p"); p2.textContent = "Quem criou a corrida escolhe a próxima pista."; botoes.append(p2); }
+  bt("Sair", sairParaMenu);
+  mostrar("resultado");
+}
+
+function montarGrid(demo, remoto) {
   construirPista(pista); gerarFundo(pista); construirMapa(pista);
   corredores = [];
   const carro = carroJog = carroEfetivo(carroIdx);
@@ -1234,8 +1481,8 @@ function montarGrid(demo) {
   for (let k = ordem.length - 1; k > 0; k--) { const j = Math.floor(rr() * (k + 1)); [ordem[k], ordem[j]] = [ordem[j], ordem[k]]; }
   for (let pos = 0; pos < 8; pos++) {
     const fila = Math.floor(pos / 2), col = pos % 2;
-    const ehJog = pos === 7;
-    const base = ehJog ? null : RIVAIS[ordem[pos]];
+    const ehJog = pos === 7, ehRemoto = pos === 6 && !!remoto;
+    const base = ehJog ? null : ehRemoto ? remoto : RIVAIS[ordem[pos]];
     const r = {
       nome: ehJog ? "Você" : base.nome,
       cor: ehJog ? carro.cor : base.cor,
@@ -1249,7 +1496,9 @@ function montarGrid(demo) {
       trocaT: 3 + rr() * 6,
       terminou: false, tempo: Infinity, volta: 0, seg: null, freio: false, giro: 0,
     };
-    r.modelo = ehJog ? carro.modelo : ["cupe", "muscle", "compacto"][ordem[pos] % 3];
+    r.modelo = ehJog ? carro.modelo : ehRemoto ? remoto.modelo : ["cupe", "muscle", "compacto"][ordem[pos] % 3];
+    r.idx = pos;
+    if (ehRemoto) { r.remoto = true; r.base = 0.9; r.netD = r.dist; r.netT = performance.now(); r.alvoX = r.x; }
     r.imgs = imagensCarro(r.cor, r.modelo);
     corredores.push(r);
     if (ehJog) jog = r;
@@ -1263,10 +1512,13 @@ function montarGrid(demo) {
   if (pista.clima) for (let k = 0; k < (pista.clima === "neve" ? 130 : 160); k++) gotas.push([Math.random() * W, Math.random() * H, 0.6 + Math.random() * 0.8]);
 }
 
-function iniciarCorrida() {
+function iniciarCorrida(rede) {
   modoCapa = false;
   pista = PISTAS[pistaIdx];
-  montarGrid(false);
+  if (rede && rede.grid) montarGridRede(rede.grid);
+  else montarGrid(false, rede && rede.remoto);
+  Rede.resultadoEnviado = false;
+  if (Rede.ativa()) iniciarSync();
   estado = "contagem"; contT = 3.6; pausado = false;
   esconderCamadas();
   document.getElementById("toque").hidden = !modoToque;
@@ -1295,6 +1547,7 @@ const MAPA = {
   Space: "nitro", ShiftLeft: "nitro", ShiftRight: "nitro", KeyN: "nitro",
 };
 addEventListener("keydown", (e) => {
+  if (e.target && e.target.tagName === "INPUT") { if (e.key === "Enter") { const b = e.target.closest(".rede-op")?.querySelector("button"); if (b) b.click(); } return; }
   const corrida = estado !== "menu" && !pausado && !resultadoMostrado;
   if (MAPA[e.code] && corrida) { e.preventDefault(); teclas.add(MAPA[e.code]); }
   if (e.repeat) return;
@@ -1307,7 +1560,7 @@ addEventListener("keydown", (e) => {
   }
 });
 addEventListener("keyup", (e) => { if (MAPA[e.code]) teclas.delete(MAPA[e.code]); });
-addEventListener("blur", () => { teclas.clear(); if ((estado === "corrida" || estado === "contagem") && !pausado) alternarPausa(); });
+addEventListener("blur", () => { teclas.clear(); if ((estado === "corrida" || estado === "contagem") && !pausado && !Rede.ativa()) alternarPausa(); });
 document.addEventListener("visibilitychange", () => { if (document.hidden && (estado === "corrida" || estado === "contagem") && !pausado) alternarPausa(); });
 addEventListener("touchstart", () => { modoToque = true; }, { passive: true });
 
@@ -1476,7 +1729,11 @@ function atualizar(dt) {
   if (tremerT > 0) tremerT -= dt;
   if (msg.tempo > 0) msg.tempo -= dt;
 
-  for (const r of corredores) if (!r.jogador) iaPilotar(r, dt);
+  for (const r of corredores) {
+    if (r.jogador) continue;
+    if (Rede.online() && (r.remoto || (Rede.papel === "guest" && r.ai))) seguirRede(r, dt);
+    else iaPilotar(r, dt);
+  }
   if (jog.auto || jog.terminou) { iaPilotar(jog, dt); if (estado !== "menu" && !resultadoMostrado) Som.motor(Math.min(1, jog.vel / VMAX), true, false, false); }
   else atualizarJogador(dt);
 
@@ -1488,6 +1745,7 @@ function atualizar(dt) {
   if (estado !== "menu") {
     for (const r of corredores) {
       if (r.terminou) continue;
+      if (r.remoto && Rede.online()) continue;      // quem diz a chegada do colega é o computador dele
       const volta = Math.floor(r.dist / pista.comp);
       if (r.jogador && volta > r.volta && volta >= 1) {
         const tv = tCorrida - inicioVolta; inicioVolta = tCorrida;
@@ -1504,6 +1762,7 @@ function atualizar(dt) {
           const p = posicaoDe(jog);
           aviso(p === 1 ? "VITÓRIA!" : "CHEGADA! " + p + "º", 3);
           Musica.vinheta(p <= 3);
+          if (Rede.online()) Rede.enviar({ t: "chegou", tempo: tCorrida });
           Som.bip(p === 1 ? 1046 : 660, 0.6, "triangle", 0.25);
           document.getElementById("toque").hidden = true;
         }
@@ -1511,7 +1770,17 @@ function atualizar(dt) {
     }
     if (estado === "fim") {
       fimT -= dt;
-      if (fimT <= 0 && !resultadoMostrado) mostrarResultado();
+      if (fimT <= 0 && !resultadoMostrado) {
+        if (!Rede.online()) mostrarResultado();
+        else if (Rede.papel === "host") {
+          const rem = corredores.find(r => r.remoto);
+          if ((rem && rem.terminou) || fimT < -30) enviarResultadoRede();
+          else if (msg.tempo <= 0) aviso("ESPERANDO " + Rede.nomeAdv.toUpperCase() + " CHEGAR…", 1);
+        } else {
+          if (msg.tempo <= 0) aviso("ESPERANDO O RESULTADO…", 1);
+          if (fimT < -40) { Rede.sozinho = true; mostrarResultado(); }
+        }
+      }
     }
   }
   posCam = U.mod(jog.dist + LINHA * SEG - PLAYER_Z, pista.comp);
@@ -1669,6 +1938,10 @@ function render() {
       const rel = r.x - jog.x + (s.curva * 0.02);
       const giro = r.giro;
       desenharSprite(r.imgs[giro + "_" + (r.freio ? 1 : 0)], CARRO_MUNDO, esc, sx, sy, -0.5, -1, s.clip, alfa);
+      if (r.remoto) {
+        const dw = CARRO_MUNDO * esc * W / 2, ty = sy - dw * 0.62 - 4;
+        if (dw > 24 && ty < s.clip && ty > 10) texto(r.nome, sx, ty, U.lim(dw / 6, 12, 24), "#ffd23f", "center");
+      }
     }
     if (s === pSeg) { desenharCarroJogador(pSeg, pPct); jogDesenhado = true; }
   }
@@ -1807,7 +2080,7 @@ function registrarCorrida(t, pos) {
 }
 
 // ---------------------------------------------------------- telas (DOM)
-const camadas = ["menu", "garagem", "carros", "copas", "pistas", "pausa", "resultado", "recordes", "ajuda"];
+const camadas = ["menu", "rede", "sala", "garagem", "carros", "copas", "pistas", "pausa", "resultado", "recordes", "ajuda"];
 let telaAtual = "menu", telaAnterior = "menu";
 function esconderCamadas() { camadas.forEach(id => document.getElementById(id).hidden = true); }
 function mostrar(id) {
@@ -1821,9 +2094,11 @@ function mostrar(id) {
 }
 function voltarTela() {
   if (telaAtual === "pistas" || telaAtual === "copas") mostrar("carros");
-  else if (telaAtual === "carros" || telaAtual === "recordes" || telaAtual === "ajuda" || telaAtual === "garagem") { mostrar("menu"); atualizarMoedas(); }
+  else if (telaAtual === "carros" || telaAtual === "recordes" || telaAtual === "ajuda" || telaAtual === "garagem" || telaAtual === "rede") { if (modo.startsWith("rede")) { Rede.encerrar(); modo = "rapida"; } mostrar("menu"); atualizarMoedas(); }
+  else if (telaAtual === "sala") sairDaSala();
 }
 function alternarPausa() {
+  if (!pausado && Rede.ativa()) { aviso("SEM PAUSA NA CORRIDA EM REDE", 1.4); return; }
   pausado = !pausado;
   if (pausado) { teclas.clear(); Som.motor(0, false, false, false); mostrar("pausa"); document.getElementById("toque").hidden = true; }
   else { esconderCamadas(); telaAtual = "corrida"; document.getElementById("toque").hidden = !modoToque || estado === "fim"; cv.focus(); }
@@ -1835,6 +2110,8 @@ function alternarTelaCheia() {
   } catch (e) { }
 }
 function sairParaMenu() {
+  Rede.encerrar();
+  if (modo.startsWith("rede")) modo = "rapida";
   Som.motor(0, false, false, false);
   camp = null;
   iniciarDemo();
@@ -1944,6 +2221,7 @@ function montarCartoesPista() {
   });
 }
 function avancarDeCarros() {
+  if (modo === "rede-guest") { abrirSalaConvidado(); return; }
   if (modo === "campeonato") { montarCopas(); mostrar("copas"); }
   else { montarCartoesPista(); mostrar("pistas"); }
 }
@@ -1979,6 +2257,7 @@ function montarRecordes() {
 }
 
 function mostrarResultado() {
+  if (modo.startsWith("rede")) { Rede.encerrar(); modo = "rapida"; }   // colega saiu: vira corrida normal
   resultadoMostrado = true;
   Som.motor(0, false, false, false);
   // estima o tempo de quem ainda não cruzou a linha
@@ -2068,7 +2347,23 @@ document.addEventListener("click", (e) => {
   else if (a === "voltar") voltarTela();
   else if (a === "voltarCarros") mostrar("carros");
   else if (a === "carroOk") avancarDeCarros();
-  else if (a === "pistaOk") iniciarCorrida();
+  else if (a === "pistaOk") { if (modo === "rede-host") pistaRede(); else iniciarCorrida(); }
+  else if (a === "doisJog") { try { document.getElementById("inNomeRede").value = localStorage.getItem("asfalto-turbo-nome") || ""; } catch (x) { } document.getElementById("redeAviso").textContent = ""; mostrar("rede"); }
+  else if (a === "redeCriar" || a === "redeEntrar") {
+    const nome = limparNome(document.getElementById("inNomeRede").value);
+    const aviso2 = document.getElementById("redeAviso");
+    if (!nome) { aviso2.textContent = "Digite seu nome primeiro 🙂"; document.getElementById("inNomeRede").focus(); return; }
+    try { localStorage.setItem("asfalto-turbo-nome", nome); } catch (x) { }
+    Rede.nome = nome;
+    if (a === "redeEntrar") {
+      const cod = document.getElementById("inCodRede").value.replace(/\D/g, "");
+      if (cod.length !== 4) { aviso2.textContent = "O código tem 4 números."; document.getElementById("inCodRede").focus(); return; }
+      Rede.codigoAlvo = cod; modo = "rede-guest";
+    } else modo = "rede-host";
+    montarCartoesCarro(); mostrar("carros");
+  }
+  else if (a === "comecar") comecarRede();
+  else if (a === "sairSala") sairDaSala();
   else if (a === "continuar") alternarPausa();
   else if (a === "reiniciar") { pausado = false; iniciarCorrida(); }
   else if (a === "sair") { pausado = false; sairParaMenu(); }
