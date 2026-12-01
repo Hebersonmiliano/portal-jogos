@@ -362,48 +362,150 @@ function gerarSprites() {
   IMG.portico = c;
 }
 
-// carro visto de trás: giro -1/0/1, freio true/false
-function fazerCarro(cor, giro, freio) {
-  const c = tela(200, 120), g = c.getContext("2d");
-  const sx = giro * 9;
-  g.fillStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.ellipse(100, 112, 98, 9, 0, 0, 7); g.fill();
-  g.fillStyle = "#111";
-  retArred(g, 6 + (giro < 0 ? 4 : 0), 76, 36, 38, 7); retArred(g, 158 - (giro > 0 ? 4 : 0), 76, 36, 38, 7);
-  const gr = g.createLinearGradient(0, 44, 0, 104); gr.addColorStop(0, clarear(cor, 0.3)); gr.addColorStop(1, escurecer(cor, 0.4));
-  g.fillStyle = gr; g.beginPath();
-  g.moveTo(12, 102); g.lineTo(188, 102); g.lineTo(192, 72); g.lineTo(178, 50); g.lineTo(22, 50); g.lineTo(8, 72); g.closePath(); g.fill();
-  g.fillStyle = escurecer(cor, 0.15); g.beginPath();
-  g.moveTo(40 + sx, 54); g.lineTo(160 + sx, 54); g.lineTo(146 + sx * 1.5, 20); g.lineTo(54 + sx * 1.5, 20); g.closePath(); g.fill();
-  const vg = g.createLinearGradient(0, 24, 0, 52); vg.addColorStop(0, "#a8dcff"); vg.addColorStop(1, "#18284a");
-  g.fillStyle = vg; g.beginPath();
-  g.moveTo(51 + sx, 51); g.lineTo(149 + sx, 51); g.lineTo(140 + sx * 1.5, 25); g.lineTo(60 + sx * 1.5, 25); g.closePath(); g.fill();
-  g.fillStyle = "#181818"; g.fillRect(14, 42, 172, 7); g.fillRect(30, 49, 6, 7); g.fillRect(164, 49, 6, 7);
-  g.fillStyle = "#151515"; g.fillRect(22, 72, 156, 20);
-  g.fillStyle = freio ? "#ff3030" : "#9e1520"; g.fillRect(24, 75, 42, 10); g.fillRect(134, 75, 42, 10);
-  if (freio) {
-    g.fillStyle = "rgba(255,70,70,.35)";
-    g.beginPath(); g.arc(45, 80, 22, 0, 7); g.fill(); g.beginPath(); g.arc(155, 80, 22, 0, 7); g.fill();
+// carro visto de trás: giro -1/0/1, freio true/false, modelo cupe | muscle | compacto
+// Desenhado em 2x (400x240) para ficar nítido de perto; as medidas abaixo são em 200x120.
+const MODELOS = {
+  cupe: {
+    pneu: [34, 38], escap: [[86, 100], [114, 100]],
+    corpo: [[10, 104], [190, 104], [195, 76], [188, 58], [176, 50], [24, 50], [12, 58], [5, 76]],
+    cabBase: [42, 158, 54], cabTopo: [58, 142, 25],
+  },
+  muscle: {
+    pneu: [42, 40], escap: [[34, 101], [46, 101], [154, 101], [166, 101]],
+    corpo: [[6, 105], [194, 105], [197, 64], [188, 47], [12, 47], [3, 64]],
+    cabBase: [40, 160, 50], cabTopo: [54, 146, 18],
+  },
+  compacto: {
+    pneu: [30, 34], escap: [[152, 101]],
+    corpo: [[16, 104], [184, 104], [189, 72], [184, 56], [168, 46], [32, 46], [16, 56], [11, 72]],
+    cabBase: [34, 166, 48], cabTopo: [50, 150, 9],
+  },
+};
+function pneu(g, x, y, w, h, ladoInterno) {
+  g.fillStyle = "#121212"; retArred(g, x, y, w, h, 7);
+  g.fillStyle = "#262626";
+  for (let k = y + 4; k < y + h - 3; k += 5) g.fillRect(x + 3, k, w - 6, 2);
+  g.fillStyle = "#3b3b3b";
+  if (ladoInterno !== 0) g.fillRect(ladoInterno < 0 ? x + 2 : x + w - 7, y + 4, 5, h - 8);
+  g.fillStyle = "rgba(255,255,255,.08)"; g.fillRect(x + 2, y + 2, w - 4, 3);
+}
+function poligono(g, pts) {
+  g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath();
+}
+function fazerCarro(cor, giro, freio, modelo = "cupe") {
+  const M = MODELOS[modelo] || MODELOS.cupe;
+  const c = tela(400, 240), g = c.getContext("2d");
+  g.scale(2, 2);
+  const sx = giro * 9, topo = M.cabTopo, base = M.cabBase;
+  // sombra macia
+  const sg = g.createRadialGradient(100, 110, 10, 100, 110, 100);
+  sg.addColorStop(0, "rgba(0,0,0,.5)"); sg.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = sg; g.beginPath(); g.ellipse(100, 110, 100, 11, 0, 0, 7); g.fill();
+  // pneus (ao virar, aparece o lado de dentro)
+  const [pw, ph] = M.pneu;
+  pneu(g, 6 + (giro < 0 ? 4 : 0), 114 - ph, pw, ph, giro < 0 ? 1 : 0);
+  pneu(g, 194 - pw - (giro > 0 ? 4 : 0), 114 - ph, pw, ph, giro > 0 ? -1 : 0);
+  // carroceria com degradê e contorno
+  const gr = g.createLinearGradient(0, 44, 0, 106);
+  gr.addColorStop(0, clarear(cor, 0.45)); gr.addColorStop(0.25, cor); gr.addColorStop(0.7, escurecer(cor, 0.2)); gr.addColorStop(1, escurecer(cor, 0.55));
+  g.fillStyle = gr; poligono(g, M.corpo); g.fill();
+  g.strokeStyle = escurecer(cor, 0.6); g.lineWidth = 1.2; g.stroke();
+  // reflexo no alto da tampa traseira
+  g.fillStyle = "rgba(255,255,255,.35)";
+  poligono(g, [[base[0] - 12, base[2] - 1], [base[1] + 12, base[2] - 1], [base[1] + 18, base[2] + 2], [base[0] - 18, base[2] + 2]]); g.fill();
+  // retrovisores
+  const mx = sx * 0.6;
+  g.fillStyle = escurecer(cor, 0.25);
+  retArred(g, base[0] - 13 + mx, base[2] - 13, 11, 7, 3); retArred(g, base[1] + 2 + mx, base[2] - 13, 11, 7, 3);
+  g.fillStyle = "#1c2a44"; g.fillRect(base[0] - 11 + mx, base[2] - 11, 7, 3); g.fillRect(base[1] + 4 + mx, base[2] - 11, 7, 3);
+  // cabine
+  g.fillStyle = escurecer(cor, 0.12);
+  poligono(g, [[base[0] + sx, base[2]], [base[1] + sx, base[2]], [topo[1] + sx * 1.5, topo[2]], [topo[0] + sx * 1.5, topo[2]]]); g.fill();
+  // vidro traseiro com reflexos diagonais
+  const vid = [[base[0] + 9 + sx, base[2] - 3], [base[1] - 9 + sx, base[2] - 3], [topo[1] - 7 + sx * 1.5, topo[2] + 5], [topo[0] + 7 + sx * 1.5, topo[2] + 5]];
+  const vg = g.createLinearGradient(0, topo[2], 0, base[2]);
+  vg.addColorStop(0, "#7fb7e8"); vg.addColorStop(0.5, "#2b4672"); vg.addColorStop(1, "#101a30");
+  g.fillStyle = vg; poligono(g, vid); g.fill();
+  g.save(); poligono(g, vid); g.clip();
+  g.fillStyle = "rgba(255,255,255,.28)";
+  poligono(g, [[topo[0] + 30 + sx, topo[2]], [topo[0] + 52 + sx, topo[2]], [topo[0] + 24 + sx, base[2]], [topo[0] + 2 + sx, base[2]]]); g.fill();
+  g.fillStyle = "rgba(255,255,255,.14)";
+  poligono(g, [[topo[0] + 60 + sx, topo[2]], [topo[0] + 68 + sx, topo[2]], [topo[0] + 40 + sx, base[2]], [topo[0] + 32 + sx, base[2]]]); g.fill();
+  g.restore();
+  // detalhes de cada modelo
+  if (modelo === "muscle") {
+    // faixas duplas de corrida (passam por cima da cabine e da tampa)
+    g.fillStyle = "rgba(255,255,255,.85)";
+    for (const fx of [84, 108]) {
+      poligono(g, [[fx + sx * 1.5, topo[2]], [fx + 8 + sx * 1.5, topo[2]], [fx + 8, 66], [fx, 66]]); g.fill();
+    }
+    g.fillStyle = escurecer(cor, 0.5); g.fillRect(8, 45, 184, 5);                 // aerofólio "rabo de pato"
+    g.fillStyle = "#151515"; g.fillRect(14, 66, 172, 18);                      // painel traseiro
+    g.fillStyle = freio ? "#ff2b2b" : "#7d0f18"; g.fillRect(18, 69, 164, 12);  // lanterna de ponta a ponta
+    g.fillStyle = "#151515"; for (let x = 38; x < 180; x += 20) g.fillRect(x, 69, 2, 12);
+    g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(18, 69, 164, 2);
+  } else if (modelo === "compacto") {
+    g.fillStyle = "#151515"; retArred(g, topo[0] - 2 + sx * 1.5, topo[2] - 5, topo[1] - topo[0] + 4, 7, 3); // aerofólio de teto
+    g.fillRect(30, 70, 140, 16);
+    g.fillStyle = freio ? "#ff2b2b" : "#7d0f18";
+    retArred(g, 14, 56, 16, 30, 4); retArred(g, 170, 56, 16, 30, 4);         // lanternas verticais
+    g.fillStyle = "#ffb000"; g.fillRect(16, 78, 12, 5); g.fillRect(172, 78, 12, 5);
+    g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(16, 58, 4, 24); g.fillRect(172, 58, 4, 24);
+    // número de corrida
+    g.fillStyle = "#ffffff"; g.beginPath(); g.arc(150, 62, 8, 0, 7); g.fill();
+    g.fillStyle = "#151515"; g.font = "900 11px Trebuchet MS, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("7", 150, 63);
+  } else {
+    // asa alta sobre suportes
+    g.fillStyle = "#151515"; g.fillRect(48, 44, 5, 10); g.fillRect(147, 44, 5, 10);
+    g.fillStyle = "#1d1d1d"; retArred(g, 12, 40, 176, 6, 3);
+    g.fillStyle = escurecer(cor, 0.3); g.fillRect(10, 36, 6, 13); g.fillRect(184, 36, 6, 13);
+    g.fillStyle = "rgba(255,255,255,.2)"; g.fillRect(14, 40, 172, 2);
+    g.fillStyle = "#151515"; g.fillRect(22, 70, 156, 18);
+    // dois pares de lanternas redondas
+    for (const lx of [36, 58, 142, 164]) {
+      g.fillStyle = "#2a0508"; g.beginPath(); g.arc(lx, 79, 9, 0, 7); g.fill();
+      g.fillStyle = freio ? "#ff3030" : "#8c1420"; g.beginPath(); g.arc(lx, 79, 7, 0, 7); g.fill();
+      g.fillStyle = "rgba(255,255,255,.4)"; g.beginPath(); g.arc(lx - 2, 77, 2, 0, 7); g.fill();
+    }
+    g.fillStyle = "rgba(255,255,255,.7)"; g.fillRect(70, 56, 60, 2);           // filete
   }
-  g.fillStyle = "#f2f2f2"; g.fillRect(84, 78, 32, 12); g.fillStyle = "#333"; g.fillRect(88, 82, 24, 4);
-  g.fillStyle = "#555"; g.beginPath(); g.ellipse(70, 99, 7, 3.5, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(130, 99, 7, 3.5, 0, 0, 7); g.fill();
-  g.fillStyle = "rgba(255,255,255,.28)"; g.fillRect(20, 54, 160, 3);
+  if (freio) {
+    for (const lx of modelo === "compacto" ? [22, 178] : modelo === "muscle" ? [40, 100, 160] : [47, 153]) {
+      const lg = g.createRadialGradient(lx, 78, 2, lx, 78, 30);
+      lg.addColorStop(0, "rgba(255,80,80,.55)"); lg.addColorStop(1, "rgba(255,40,40,0)");
+      g.fillStyle = lg; g.fillRect(lx - 30, 48, 60, 60);
+    }
+  }
+  // difusor com aletas
+  g.fillStyle = "#0e0e0e"; g.fillRect(30, 94, 140, 10);
+  g.fillStyle = "#2a2a2a"; for (let x = 40; x < 165; x += 14) g.fillRect(x, 94, 3, 10);
+  // placa
+  g.fillStyle = "#f2f2f2"; g.fillRect(84, 82, 32, 11);
+  g.fillStyle = "#2b3a8a"; g.fillRect(84, 82, 32, 3);
+  g.fillStyle = "#333"; g.fillRect(88, 87, 24, 3);
+  // escapamentos
+  for (const [ex, ey] of M.escap) {
+    g.fillStyle = "#8a8a8a"; g.beginPath(); g.ellipse(ex, ey, 6, 3.6, 0, 0, 7); g.fill();
+    g.fillStyle = "#1a1a1a"; g.beginPath(); g.ellipse(ex, ey, 3.8, 2.2, 0, 0, 7); g.fill();
+  }
   return c;
 }
 const cacheCarros = {};
-function imagensCarro(cor) {
-  if (!cacheCarros[cor]) {
+function imagensCarro(cor, modelo = "cupe") {
+  const chave = cor + "|" + modelo;
+  if (!cacheCarros[chave]) {
     const v = {};
-    for (const giro of [-1, 0, 1]) for (const f of [0, 1]) v[giro + "_" + f] = fazerCarro(cor, giro, !!f);
-    cacheCarros[cor] = v;
+    for (const giro of [-1, 0, 1]) for (const f of [0, 1]) v[giro + "_" + f] = fazerCarro(cor, giro, !!f, modelo);
+    cacheCarros[chave] = v;
   }
-  return cacheCarros[cor];
+  return cacheCarros[chave];
 }
 
 // ---------------------------------------------------------- carros e pilotos
 const CARROS = [
-  { id: "raio", nome: "Raio", cor: "#e63946", top: 1.0, acel: 1.0, grip: 1.0, desc: "Equilibrado em tudo. Ótimo para começar." },
-  { id: "bisao", nome: "Bisão", cor: "#2f5bea", top: 1.07, acel: 0.86, grip: 0.88, desc: "O mais veloz na reta, mas pesado nas curvas." },
-  { id: "vespa", nome: "Vespa", cor: "#ffc71f", top: 0.95, acel: 1.22, grip: 1.15, desc: "Arranca forte e gruda no asfalto." },
+  { id: "raio", modelo: "cupe", nome: "Raio", cor: "#e63946", top: 1.0, acel: 1.0, grip: 1.0, desc: "Equilibrado em tudo. Ótimo para começar." },
+  { id: "bisao", modelo: "muscle", nome: "Bisão", cor: "#2f5bea", top: 1.07, acel: 0.86, grip: 0.88, desc: "O mais veloz na reta, mas pesado nas curvas." },
+  { id: "vespa", modelo: "compacto", nome: "Vespa", cor: "#ffc71f", top: 0.95, acel: 1.22, grip: 1.15, desc: "Arranca forte e gruda no asfalto." },
 ];
 const RIVAIS = [
   { nome: "Bia Ventania", cor: "#2ec4b6" }, { nome: "Caio Pistão", cor: "#ff8c1a" },
@@ -638,7 +740,8 @@ function montarGrid(demo) {
       trocaT: 3 + rr() * 6,
       terminou: false, tempo: Infinity, volta: 0, seg: null, freio: false, giro: 0,
     };
-    r.imgs = imagensCarro(r.cor);
+    r.modelo = ehJog ? carro.modelo : ["cupe", "muscle", "compacto"][ordem[pos] % 3];
+    r.imgs = imagensCarro(r.cor, r.modelo);
     corredores.push(r);
     if (ehJog) jog = r;
   }
@@ -976,8 +1079,8 @@ function desenharCarroJogador(pSeg, pPct) {
   const img = jog.imgs[giro + "_" + (jog.freio ? 1 : 0)];
   const dw = CARRO_MUNDO * esc * W / 2, dh = dw * img.height / img.width;
   if (nitroT > 0) {
-    for (const ex of [70, 130]) {
-      const fx = W / 2 - dw / 2 + dw * ex / 200, fy = y - dh + dh * 100 / 120;
+    for (const [ex, ey] of MODELOS[jog.modelo].escap) {
+      const fx = W / 2 - dw / 2 + dw * ex / 200, fy = y - dh + dh * ey / 120;
       const L = 18 + Math.random() * 22;
       const gr = ctx.createRadialGradient(fx, fy, 1, fx, fy, L);
       gr.addColorStop(0, "#ffffff"); gr.addColorStop(0.3, "#7fe7ff"); gr.addColorStop(0.6, "#ff9f1caa"); gr.addColorStop(1, "#ff3e7f00");
@@ -1202,7 +1305,7 @@ function previaCarro(c) {
   const gr = g.createLinearGradient(0, 0, 0, 200); gr.addColorStop(0, "#3b1c5a"); gr.addColorStop(1, "#c0396b");
   g.fillStyle = gr; g.fillRect(0, 0, 320, 200);
   g.fillStyle = "#5b5866"; g.beginPath(); g.moveTo(40, 200); g.lineTo(140, 110); g.lineTo(180, 110); g.lineTo(280, 200); g.fill();
-  g.drawImage(imagensCarro(c.cor)["0_0"], 60, 70, 200, 120);
+  g.drawImage(imagensCarro(c.cor, c.modelo)["0_0"], 50, 64, 220, 132);
   return t;
 }
 function previaPista(p) {
