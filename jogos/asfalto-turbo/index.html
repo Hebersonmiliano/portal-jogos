@@ -31,6 +31,26 @@ button.principal:hover,button.principal:focus-visible{background:linear-gradient
 .stat{display:grid;grid-template-columns:9cqw 1fr;align-items:center;gap:.6cqw;font-size:1.2cqw;text-align:left;margin-top:.4cqw}
 .cartao.mini{width:17cqw;padding:.7cqw}.cartao.mini b{font-size:1.6cqw;margin-top:.4cqw}.cartao.mini small{font-size:1.1cqw;min-height:0}
 .cartao.copa{width:30cqw}.copa .grade4{display:grid;grid-template-columns:1fr 1fr;gap:.5cqw}.copa .grade4 canvas{border-radius:.5cqw}
+button.peq{font-size:1.5cqw;padding:.6cqw 1.4cqw}
+button:disabled{opacity:.45;cursor:not-allowed;border-color:#ffffff30}
+.moedas{color:var(--amarelo);font-weight:800;margin:0}
+h2 .moedas{margin-left:1.5cqw;font-size:2.6cqw}
+.garagem{display:flex;gap:2cqw;align-items:stretch}
+#garagem{gap:1cqw}#garagem h2{font-size:3cqw}
+.gar-carro{width:26cqw;background:#1a1245dd;border:.3cqw solid #ffffff22;border-radius:1.2cqw;padding:.8cqw;display:flex;flex-direction:column;gap:.4cqw}
+.gar-carro canvas{width:100%;height:auto;border-radius:.6cqw}
+.gar-carro small{font-size:1.2cqw;opacity:.8;text-align:left}
+.gar-topo{display:flex;align-items:center;justify-content:space-between}.gar-topo b{font-size:2.2cqw;font-style:italic}
+.gar-upg{display:flex;flex-direction:column;gap:.6cqw;width:44cqw}
+.upg{display:grid;grid-template-columns:3.4cqw minmax(0,1fr) auto;align-items:center;gap:.8cqw;background:#1a1245dd;border:.3cqw solid #ffffff22;border-radius:1cqw;padding:.55cqw .9cqw;text-align:left}
+.upg .ic{font-size:2.3cqw;text-align:center}.upg b{font-size:1.5cqw}.upg small{display:block;font-size:1.05cqw;opacity:.85}
+.pips{display:flex;gap:.4cqw;margin-top:.35cqw}.pips i{width:2.6cqw;height:.8cqw;border-radius:.4cqw;background:#ffffff26}.pips i.on{background:linear-gradient(90deg,var(--ciano),var(--amarelo))}
+.upg button{font-size:1.25cqw;padding:.5cqw .9cqw;white-space:nowrap}
+.upg.brilho{border-color:var(--amarelo);box-shadow:0 0 1.5cqw #ffd23f88}
+.cores{display:flex;gap:.6cqw;flex-wrap:wrap;justify-content:center}
+.cores button{width:2.2cqw;height:2.2cqw;padding:0;border-radius:50%;border:.3cqw solid #ffffff44}
+.cores button.sel{border-color:var(--amarelo);box-shadow:0 0 1cqw var(--amarelo)}
+.niveis{font-size:1.2cqw;margin-top:.3cqw;opacity:.9}
 .barra{height:.8cqw;background:#ffffff22;border-radius:1cqw;overflow:hidden}.barra i{display:block;height:100%;background:linear-gradient(90deg,var(--ciano),var(--amarelo))}
 table{border-collapse:collapse;font-size:1.7cqw;min-width:52cqw;background:#0d0a2acc;border-radius:1cqw;overflow:hidden}
 td,th{padding:.35cqw 1.2cqw;text-align:left}
@@ -65,13 +85,17 @@ kbd{background:#ffffff22;border-radius:.4cqw;padding:.05cqw .6cqw;font-family:in
 
   <section id="menu" class="camada leve">
     <h1>ASFALTO TURBO</h1>
-    <p>Oito pilotos, quatro pistas e três cargas de nitro. Você larga em último: ultrapasse todo mundo.</p>
+    <p>Oito pilotos, oito pistas e nitro na mão. Você larga em último: ultrapasse todo mundo.</p>
+    <p class="moedas" id="menuMoedas"></p>
     <div class="botoes">
       <button class="principal" data-acao="campeonato">🏆 Campeonato</button>
       <button data-acao="rapida">🏁 Corrida rápida</button>
-      <button data-acao="recordes">⏱ Recordes</button>
-      <button data-acao="ajuda">❔ Como jogar</button>
-      <button data-acao="musica">🎵 Música: ligada</button>
+      <button data-acao="garagem">🔧 Garagem</button>
+    </div>
+    <div class="linha">
+      <button class="peq" data-acao="recordes">⏱ Recordes</button>
+      <button class="peq" data-acao="ajuda">❔ Como jogar</button>
+      <button class="peq" data-acao="musica">🎵 Música: ligada</button>
     </div>
     <p class="dica">Som: <kbd>M</kbd> · Música: <kbd>J</kbd> · Tela cheia: <kbd>F</kbd></p>
   </section>
@@ -93,6 +117,22 @@ kbd{background:#ffffff22;border-radius:.4cqw;padding:.05cqw .6cqw;font-family:in
     <p>Cada copa tem 4 corridas. Os pontos se somam e quem tiver mais no fim leva o troféu.</p>
     <div class="linha" id="listaCopas"></div>
     <div class="linha"><button data-acao="voltarCarros">Voltar</button></div>
+  </section>
+
+  <section id="garagem" class="camada" hidden>
+    <h2>🔧 Garagem <span class="moedas" id="garMoedas"></span></h2>
+    <div class="garagem">
+      <div class="gar-carro">
+        <div class="gar-topo"><button class="peq" data-acao="garAnt" aria-label="Carro anterior">◀</button><b id="garNome"></b><button class="peq" data-acao="garProx" aria-label="Próximo carro">▶</button></div>
+        <canvas id="garPrevia" width="320" height="200"></canvas>
+        <div id="garStats"></div>
+        <small>Pintura</small>
+        <div class="cores" id="garCores"></div>
+      </div>
+      <div class="gar-upg" id="garUpg"></div>
+    </div>
+    <p class="dica">Moedas: 1º lugar +500 · recorde +100 · troféu da copa +1000. Os rivais também treinam: quanto mais upgrades, mais rápidos eles ficam.</p>
+    <div class="linha"><button data-acao="voltar">Voltar</button></div>
   </section>
 
   <section id="pausa" class="camada" hidden>
@@ -130,7 +170,7 @@ kbd{background:#ffffff22;border-radius:.4cqw;padding:.05cqw .6cqw;font-family:in
       <span>Controle</span><span>Analógico vira · A acelera · B/X freia · RB nitro · Start pausa</span>
       <span>Celular</span><span>Botões na tela: ◀ ▶ viram, ▲ acelera, ▼ freia, N nitro</span>
     </div>
-    <p>Curvas fechadas empurram o carro para fora: solte o acelerador ou freie um pouco. Fora do asfalto o carro perde velocidade, e bater em árvores e placas quase para o carro. Três voltas por corrida. No campeonato, a pontuação é 10, 8, 6, 5, 4, 3, 2 e 1.</p>
+    <p>Curvas fechadas empurram o carro para fora: solte o acelerador ou freie um pouco. Fora do asfalto o carro perde velocidade, e bater em árvores e placas quase para o carro. Três voltas por corrida. No campeonato, a pontuação é 10, 8, 6, 5, 4, 3, 2 e 1. Cada corrida dá moedas para gastar na Garagem com motor, pneus, turbo, nitro e pintura.</p>
     <button data-acao="voltar">Voltar</button>
   </section>
 </div>
@@ -759,6 +799,40 @@ const CARROS = [
   { id: "bisao", modelo: "muscle", nome: "Bisão", cor: "#2f5bea", top: 1.07, acel: 0.86, grip: 0.88, desc: "O mais veloz na reta, mas pesado nas curvas." },
   { id: "vespa", modelo: "compacto", nome: "Vespa", cor: "#ffc71f", top: 0.95, acel: 1.22, grip: 1.15, desc: "Arranca forte e gruda no asfalto." },
 ];
+// ---------------------------------------------------------- garagem: moedas, upgrades e pintura
+const UPGRADES = [
+  { id: "motor", nome: "Motor", ic: "⚙️", desc: "Velocidade máxima +3% por nível" },
+  { id: "pneus", nome: "Pneus", ic: "🛞", desc: "Mais aderência nas curvas: +5% por nível" },
+  { id: "turbo", nome: "Turbo", ic: "🌀", desc: "Aceleração +7% por nível" },
+  { id: "nitro", nome: "Nitro", ic: "🔥", desc: "Nitro dura +0,4 s por nível; no nível 3 ganha a 4ª carga" },
+];
+const CUSTOS = [400, 900, 1600];
+const PREMIOS = [500, 350, 250, 180, 130, 100, 80, 60];
+const PREMIO_COPA = [1000, 500, 250];
+const CORES_PINTURA = ["#e63946", "#2f5bea", "#ffc71f", "#06d67a", "#ff8c1a", "#8f4dff", "#ff4fb8", "#f4f4f4", "#2b2d42", "#29e0ff"];
+function lerGaragem() {
+  const g = Salvo.ler().garagem || { moedas: 0, carros: {} };
+  g.carros = g.carros || {};
+  for (const c of CARROS) g.carros[c.id] = Object.assign({ motor: 0, pneus: 0, turbo: 0, nitro: 0, cor: c.cor }, g.carros[c.id] || {});
+  return g;
+}
+function gravarGaragem(g) { const d = Salvo.ler(); d.garagem = g; Salvo.gravar(d); atualizarMoedas(); }
+function darMoedas(n) { const g = lerGaragem(); g.moedas += n; gravarGaragem(g); }
+const nivelTotal = (u) => u.motor + u.pneus + u.turbo + u.nitro;
+function carroEfetivo(idx) {
+  const c = CARROS[idx], u = lerGaragem().carros[c.id];
+  return Object.assign({}, c, {
+    cor: u.cor, top: c.top * (1 + 0.03 * u.motor), grip: c.grip * (1 + 0.05 * u.pneus), acel: c.acel * (1 + 0.07 * u.turbo),
+    nitroDur: 2.6 + 0.4 * u.nitro, cargas: 3 + (u.nitro >= 3 ? 1 : 0), niveis: u,
+  });
+}
+function atualizarMoedas() {
+  const m = lerGaragem().moedas.toLocaleString("pt-BR");
+  const a = document.getElementById("menuMoedas"), b = document.getElementById("garMoedas");
+  if (a) a.textContent = "💰 " + m + " moedas";
+  if (b) b.textContent = "💰 " + m;
+}
+
 const RIVAIS = [
   { nome: "Bia Ventania", cor: "#2ec4b6" }, { nome: "Caio Pistão", cor: "#ff8c1a" },
   { nome: "Duda Rocha", cor: "#8f4dff" }, { nome: "Teo Relâmpago", cor: "#06d67a" },
@@ -1133,7 +1207,7 @@ let corredores = [], jog = null;
 let estado = "menu";            // menu | contagem | corrida | fim
 let pausado = false;
 let contT = 0, tCorrida = 0, inicioVolta = 0, melhorVoltaCorrida = Infinity;
-let nitroT = 0, cargasNitro = 3, tremerT = 0, impactoT = 0;
+let nitroT = 0, cargasNitro = 3, tremerT = 0, impactoT = 0, carroJog = null, recordeNaCorrida = false;
 let msg = { t: "", tempo: 0 };
 let fimT = 0, resultadoMostrado = false, recVolta = Infinity;
 let carroIdx = 0, pistaIdx = 0;
@@ -1152,7 +1226,8 @@ function aviso(t, tempo = 1.6) { msg = { t, tempo }; }
 function montarGrid(demo) {
   construirPista(pista); gerarFundo(pista); construirMapa(pista);
   corredores = [];
-  const carro = CARROS[carroIdx];
+  const carro = carroJog = carroEfetivo(carroIdx);
+  const treino = nivelTotal(carro.niveis) * 0.004;   // rivais acompanham os upgrades do jogador
   const nivel = modo === "campeonato" && camp ? camp.corrida : 0;
   const ordem = RIVAIS.map((r, k) => k);
   const rr = rng(Date.now() & 0xffff);
@@ -1168,7 +1243,7 @@ function montarGrid(demo) {
       dist: -(fila * 3 + 2) * SEG,
       x: col ? 0.45 : -0.45,
       vel: 0,
-      base: ehJog ? 0.9 : 0.885 - pos * 0.012 + nivel * 0.018 + rr() * 0.03,
+      base: ehJog ? 0.9 : 0.885 - pos * 0.012 + nivel * 0.018 + treino + rr() * 0.03,
       acel: 0.8 + rr() * 0.4,
       faixa: [-0.55, 0, 0.55][Math.floor(rr() * 3)],
       trocaT: 3 + rr() * 6,
@@ -1181,7 +1256,7 @@ function montarGrid(demo) {
   }
   jog.auto = !!demo;
   pista.segs.forEach(s => s.carros.length = 0);
-  nitroT = 0; cargasNitro = 3; tremerT = 0; tCorrida = 0; inicioVolta = 0; melhorVoltaCorrida = Infinity;
+  nitroT = 0; cargasNitro = carro.cargas; recordeNaCorrida = false; tremerT = 0; tCorrida = 0; inicioVolta = 0; melhorVoltaCorrida = Infinity;
   fimT = 0; resultadoMostrado = false; msg = { t: "", tempo: 0 };
   recVolta = (Salvo.ler().pistas || {})[pista.id]?.volta || Infinity;
   gotas = [];
@@ -1273,7 +1348,7 @@ function entrada() {
 
 function usarNitro() {
   if (estado !== "corrida" || pausado || nitroT > 0 || cargasNitro <= 0 || jog.terminou) return;
-  cargasNitro--; nitroT = 2.6; tremerT = 0.3; Som.jato(); aviso("NITRO!", 0.9);
+  cargasNitro--; nitroT = carroJog.nitroDur; tremerT = 0.3; Som.jato(); aviso("NITRO!", 0.9);
 }
 
 // ---------------------------------------------------------- atualização
@@ -1315,7 +1390,7 @@ function iaPilotar(r, dt) {
 }
 
 function atualizarJogador(dt) {
-  const c = CARROS[carroIdx];
+  const c = carroJog;
   const grip = c.grip * (pista.aderencia || 1);
   const ent = entrada();
   if (ent.nitro && !nitroAntes) usarNitro();
@@ -1677,13 +1752,13 @@ function desenharHUD() {
   }
   // nitro
   texto("NITRO", 24, H - 30, 22, "#ffffff");
-  for (let k = 0; k < 3; k++) {
+  for (let k = 0; k < carroJog.cargas; k++) {
     const ativo = k < cargasNitro;
     ctx.fillStyle = ativo ? "#29e0ff" : "#ffffff26";
     retArred(ctx, 112 + k * 34, H - 52, 26, 26, 6);
     if (ativo) { ctx.fillStyle = "#140a2b"; ctx.font = "italic 900 18px 'Trebuchet MS', sans-serif"; ctx.textAlign = "center"; ctx.fillText("N", 125 + k * 34, H - 33); }
   }
-  if (nitroT > 0) { ctx.fillStyle = "#29e0ff"; ctx.fillRect(112, H - 20, 94 * (nitroT / 2.6), 5); }
+  if (nitroT > 0) { ctx.fillStyle = "#29e0ff"; ctx.fillRect(112, H - 20, (carroJog.cargas * 34 - 8) * (nitroT / carroJog.nitroDur), 5); }
   if (Math.abs(jog.x) > 1 && estado === "corrida") texto("VOLTE PARA A PISTA", W / 2, H - 120, 24, "#ff3e7f", "center");
 
   // semáforo da largada
@@ -1710,7 +1785,7 @@ function desenharHUD() {
 function registrarVolta(tv) {
   const d = Salvo.ler(); d.pistas = d.pistas || {};
   const r = d.pistas[pista.id] = d.pistas[pista.id] || {};
-  if (!r.volta || tv < r.volta) { if (r.volta) aviso("RECORDE DE VOLTA!", 1.6); r.volta = tv; }
+  if (!r.volta || tv < r.volta) { if (r.volta) aviso("RECORDE DE VOLTA!", 1.6); r.volta = tv; recordeNaCorrida = true; }
   recVolta = r.volta;
   Salvo.gravar(d);
 }
@@ -1725,7 +1800,7 @@ function registrarCorrida(t, pos) {
 }
 
 // ---------------------------------------------------------- telas (DOM)
-const camadas = ["menu", "carros", "copas", "pistas", "pausa", "resultado", "recordes", "ajuda"];
+const camadas = ["menu", "garagem", "carros", "copas", "pistas", "pausa", "resultado", "recordes", "ajuda"];
 let telaAtual = "menu", telaAnterior = "menu";
 function esconderCamadas() { camadas.forEach(id => document.getElementById(id).hidden = true); }
 function mostrar(id) {
@@ -1739,7 +1814,7 @@ function mostrar(id) {
 }
 function voltarTela() {
   if (telaAtual === "pistas" || telaAtual === "copas") mostrar("carros");
-  else if (telaAtual === "carros" || telaAtual === "recordes" || telaAtual === "ajuda") mostrar("menu");
+  else if (telaAtual === "carros" || telaAtual === "recordes" || telaAtual === "ajuda" || telaAtual === "garagem") { mostrar("menu"); atualizarMoedas(); }
 }
 function alternarPausa() {
   pausado = !pausado;
@@ -1757,6 +1832,7 @@ function sairParaMenu() {
   camp = null;
   iniciarDemo();
   mostrar("menu");
+  atualizarMoedas();
 }
 
 function previaCarro(c) {
@@ -1780,19 +1856,66 @@ function previaPista(p) {
   if (p.clima === "chuva") { g.strokeStyle = "rgba(220,230,255,.5)"; g.beginPath(); for (let k = 0; k < 60; k++) { const x = Math.random() * 320, y = Math.random() * 200; g.moveTo(x, y); g.lineTo(x - 3, y + 10); } g.stroke(); }
   return t;
 }
+function barrasCarro(c) {
+  const box = document.createElement("div");
+  [["Velocidade", c.top, 0.88, 1.2], ["Aceleração", c.acel, 0.7, 1.5], ["Controle", c.grip, 0.75, 1.35]].forEach(([rot, v, a, z]) => {
+    const st = document.createElement("div"); st.className = "stat";
+    st.innerHTML = "<span>" + rot + "</span><div class='barra'><i style='width:" + Math.round(U.lim((v - a) / (z - a), 0.08, 1) * 100) + "%'></i></div>";
+    box.append(st);
+  });
+  return box;
+}
+let garIdx = 0;
+function montarGaragem(destaque) {
+  const g = lerGaragem(), c = CARROS[garIdx], u = g.carros[c.id], ef = carroEfetivo(garIdx);
+  atualizarMoedas();
+  document.getElementById("garNome").textContent = c.nome;
+  const cv2 = document.getElementById("garPrevia"), g2 = cv2.getContext("2d");
+  g2.clearRect(0, 0, 320, 200); g2.drawImage(previaCarro(ef), 0, 0);
+  const st = document.getElementById("garStats"); st.innerHTML = ""; st.append(barrasCarro(ef));
+  const cores = document.getElementById("garCores"); cores.innerHTML = "";
+  for (const cor of CORES_PINTURA) {
+    const b = document.createElement("button");
+    b.style.background = cor; b.className = u.cor === cor ? "sel" : ""; b.setAttribute("aria-label", "Pintar de " + cor);
+    b.onclick = () => { const g3 = lerGaragem(); g3.carros[c.id].cor = cor; gravarGaragem(g3); Som.bip(660, 0.08); montarGaragem(); };
+    cores.append(b);
+  }
+  const box = document.getElementById("garUpg"); box.innerHTML = "";
+  for (const up of UPGRADES) {
+    const lvl = u[up.id], custo = lvl < 3 ? CUSTOS[lvl] : null;
+    const row = document.createElement("div"); row.className = "upg" + (destaque === up.id ? " brilho" : "");
+    row.innerHTML = "<span class='ic'>" + up.ic + "</span><div><b>" + up.nome + " · nível " + lvl + "/3</b><small>" + up.desc + "</small><div class='pips'>" +
+      [0, 1, 2].map(i => "<i class='" + (i < lvl ? "on" : "") + "'></i>").join("") + "</div></div>";
+    const bt = document.createElement("button");
+    if (custo === null) { bt.textContent = "Máximo ✔"; bt.disabled = true; }
+    else {
+      bt.textContent = "Melhorar · 💰 " + custo.toLocaleString("pt-BR");
+      bt.className = g.moedas >= custo ? "principal" : "";
+      bt.disabled = g.moedas < custo;
+      if (g.moedas < custo) bt.title = "Faltam " + (custo - g.moedas) + " moedas";
+      bt.onclick = () => {
+        const g3 = lerGaragem(); if (g3.moedas < custo) return;
+        g3.moedas -= custo; g3.carros[c.id][up.id]++; gravarGaragem(g3);
+        Som.bip(523, 0.1); setTimeout(() => Som.bip(784, 0.15), 90);
+        montarGaragem(up.id);
+      };
+    }
+    row.append(bt); box.append(row);
+  }
+}
 function montarCartoesCarro() {
   const box = document.getElementById("listaCarros"); box.innerHTML = "";
-  CARROS.forEach((c, k) => {
+  CARROS.forEach((c0, k) => {
+    const c = carroEfetivo(k), u = c.niveis;
     const b = document.createElement("button");
     b.className = "cartao" + (k === carroIdx ? " sel" : "");
     b.append(previaCarro(c));
     const nome = document.createElement("b"); nome.textContent = c.nome; b.append(nome);
     const d = document.createElement("small"); d.textContent = c.desc; b.append(d);
-    [["Velocidade", c.top, 0.88, 1.1], ["Aceleração", c.acel, 0.7, 1.3], ["Controle", c.grip, 0.75, 1.25]].forEach(([rot, v, a, z]) => {
-      const st = document.createElement("div"); st.className = "stat";
-      st.innerHTML = "<span>" + rot + "</span><div class='barra'><i style='width:" + Math.round(U.lim((v - a) / (z - a), 0.08, 1) * 100) + "%'></i></div>";
-      b.append(st);
-    });
+    b.append(barrasCarro(c));
+    const nv = document.createElement("div"); nv.className = "niveis";
+    nv.textContent = UPGRADES.map(x => x.ic + " " + u[x.id]).join("   ");
+    b.append(nv);
     b.onclick = () => { carroIdx = k; montarCartoesCarro(); document.querySelectorAll("#listaCarros .cartao")[k].focus(); };
     b.ondblclick = () => avancarDeCarros();
     box.append(b);
@@ -1869,6 +1992,9 @@ function mostrarResultado() {
   titulo.textContent = pos === 1 ? "Vitória! 🏆" : pos <= 3 ? pos + "º lugar — pódio!" : pos + "º lugar";
   let extra = pista.nome + " · tempo " + fmtTempo(jog.tempo) + " · melhor volta " + fmtTempo(melhorVoltaCorrida);
   if (novoRec) extra += " · novo recorde!";
+  const ganho = PREMIOS[pos - 1] + (recordeNaCorrida ? 100 : 0) + (novoRec ? 150 : 0);
+  darMoedas(ganho);
+  extra += " · 💰 +" + ganho + " moedas";
   sub.textContent = extra;
   const botao = (t, fn, principal) => { const b = document.createElement("button"); b.textContent = t; if (principal) b.className = "principal"; b.onclick = fn; botoes.append(b); };
 
@@ -1902,9 +2028,11 @@ function mostrarFinalCampeonato() {
   const lista = Object.entries(camp.pontos).sort((a, b) => b[1] - a[1]);
   const pos = lista.findIndex(([n]) => n === "Você") + 1;
   if (pos === 1) { const d = Salvo.ler(); d.titulos = (d.titulos || 0) + 1; d.copas = d.copas || {}; d.copas[camp.copa] = (d.copas[camp.copa] || 0) + 1; Salvo.gravar(d); }
+  const bonus = PREMIO_COPA[pos - 1] || 0;
+  if (bonus) darMoedas(bonus);
   const cores = {}; corredores.forEach(r => cores[r.nome] = r.cor);
   document.getElementById("resTitulo").textContent = pos === 1 ? "Você é campeão! 🏆" : "Campeonato encerrado: " + pos + "º lugar";
-  document.getElementById("resSub").textContent = pos === 1 ? "Quatro pistas, um nome no topo. Parabéns!" : pos <= 3 ? "Pódio no campeonato! Tente de novo para levar o troféu." : "Treine nas corridas rápidas e volte para buscar o título.";
+  document.getElementById("resSub").textContent = (pos === 1 ? "Quatro pistas, um nome no topo. Parabéns!" : pos <= 3 ? "Pódio no campeonato! Tente de novo para levar o troféu." : "Treine nas corridas rápidas e volte para buscar o título.") + (bonus ? " · 💰 +" + bonus + " moedas de prêmio" : "");
   let h = "<table><tr><th>#</th><th>Piloto</th><th class='n'>Pontos</th></tr>";
   lista.forEach(([n, p], k) => { h += "<tr class='" + (n === "Você" ? "voce" : "") + "'><td>" + (k + 1) + "º</td><td><span class='bola' style='background:" + (cores[n] || "#fff") + "'></span>" + n + "</td><td class='n'>" + p + "</td></tr>"; });
   document.getElementById("resTabela").innerHTML = h + "</table>";
@@ -1927,6 +2055,8 @@ document.addEventListener("click", (e) => {
   if (a === "campeonato") { modo = "campeonato"; montarCartoesCarro(); mostrar("carros"); }
   else if (a === "rapida") { modo = "rapida"; montarCartoesCarro(); mostrar("carros"); }
   else if (a === "recordes") { montarRecordes(); mostrar("recordes"); }
+  else if (a === "garagem") { garIdx = carroIdx; montarGaragem(); mostrar("garagem"); }
+  else if (a === "garAnt" || a === "garProx") { garIdx = U.mod(garIdx + (a === "garAnt" ? -1 : 1), CARROS.length); carroIdx = garIdx; montarGaragem(); }
   else if (a === "ajuda") mostrar("ajuda");
   else if (a === "voltar") voltarTela();
   else if (a === "voltarCarros") mostrar("carros");
@@ -1938,10 +2068,11 @@ document.addEventListener("click", (e) => {
 });
 // setas escolhem cartões nas telas de seleção
 addEventListener("keydown", (e) => {
-  if (telaAtual !== "carros" && telaAtual !== "pistas") return;
+  if (telaAtual !== "carros" && telaAtual !== "pistas" && telaAtual !== "garagem") return;
   if (e.code !== "ArrowLeft" && e.code !== "ArrowRight") return;
   e.preventDefault();
   const d = e.code === "ArrowLeft" ? -1 : 1;
+  if (telaAtual === "garagem") { garIdx = U.mod(garIdx + d, CARROS.length); carroIdx = garIdx; montarGaragem(); return; }
   if (telaAtual === "carros") { carroIdx = U.mod(carroIdx + d, CARROS.length); montarCartoesCarro(); document.querySelectorAll("#listaCarros .cartao")[carroIdx].focus(); }
   else { pistaIdx = U.mod(pistaIdx + d, PISTAS.length); montarCartoesPista(); document.querySelectorAll("#listaPistas .cartao")[pistaIdx].focus(); }
 });
@@ -1961,6 +2092,7 @@ function quadro(t) {
 }
 
 document.querySelectorAll("[data-acao=musica]").forEach(b => b.textContent = "🎵 Música: " + (Musica.ligada ? "ligada" : "desligada"));
+atualizarMoedas();
 gerarSprites();
 if (modoCapa) {
   // imagem de divulgação: cena da corrida sem menu

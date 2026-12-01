@@ -44,9 +44,15 @@ Atualizações feitas e próximas melhorias. `[x]` = feito e publicado no site �
 - [x] Campeonato em duas copas: Copa Sol (pistas antigas) e Copa Aventura (pistas novas)
 - [x] Música própria para cada pista nova
 
+### Versão 1.5: garagem
+- [x] Moedas a cada corrida (1º lugar +500 … 8º +60), recordes (+100/+150) e troféu da copa (+1000)
+- [x] Upgrades por carro, 3 níveis cada: motor, pneus, turbo e nitro (no nível 3 ganha a 4ª carga)
+- [x] Pintura do carro com 10 cores
+- [x] Rivais ficam um pouco mais rápidos conforme o carro melhora
+- [x] Saldo de moedas no menu e níveis nos cartões dos carros
+
 ### Ideias para depois
 - [ ] Dois jogadores (tela dividida ou em rede com código)
-- [ ] Garagem com upgrades e pintura do carro
 
 ## Xadrez da Turma
 
