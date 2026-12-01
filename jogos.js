@@ -34,6 +34,23 @@ window.GENEROS = [
 
 window.JOGOS = [
   {
+    id: "serra-8-bit",
+    titulo: "Serra 8-Bit",
+    chamada: "Ultrapasse 20 carros em 60 segundos numa corrida retrô pela serra.",
+    genero: ["Arcade"],
+    tags: ["corrida","automobilismo","retrô"],
+    descricao: "Acelere pela serra e ultrapasse o tráfego antes que o tempo acabe. A noite e a neblina reduzem a visibilidade, e as batidas custam velocidade. Seu recorde fica salvo no navegador.",
+    controles: "Setas ou WASD para dirigir. P para pausar. No celular, use os botões na tela.",
+    url: "jogos/serra-8-bit/index.html",
+    versao: "1.0.0",
+    cor: "#304766",
+    icone: "🏁",
+    engine: "HTML5 · Canvas 2D",
+    mobile: true,
+    status: "disponivel",
+    lancamento: "2026-12-01",
+  },
+  {
     id: "logica-blocos",
     titulo: "Lógica de Blocos",
     chamada: "Monte programas com blocos, guie o robô e aprenda lógica de programação: sequência, repetição e decisão.",
