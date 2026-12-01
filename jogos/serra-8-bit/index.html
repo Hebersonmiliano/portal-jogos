@@ -8,8 +8,8 @@
 </style>
 <main>
 <header><span>PORTAL-JOGOS</span><span>ARCADE</span></header>
-<div class="stats"><span id="count">Ultrapassagens 0/20</span><span id="time">60 s</span><span id="speed">0 km/h</span><span id="best">Recorde 0</span></div>
-<div class="stage"><canvas width="640" height="360" aria-label="Pista de corrida na serra"></canvas><div class="overlay"><div class="card"><h1>Serra 8-Bit</h1><p id="message">Ultrapasse 20 carros antes que o tempo acabe.</p><button id="start">Jogar</button></div></div></div>
+<div class="stats"><span id="count"></span><span id="time"></span><span id="speed"></span><span id="best"></span></div>
+<div class="stage"><canvas width="640" height="360" aria-label="Pista de corrida na serra"></canvas><div class="overlay"><div class="card"><h1>Serra 8-Bit</h1><p id="message"></p><button id="start">Jogar</button></div></div></div>
 <div class="controls"><div><button data-key="ArrowLeft">Esquerda</button><button data-key="ArrowRight">Direita</button></div><button id="pause" disabled>Pausar</button><div><button data-key="ArrowDown">Frear</button><button data-key="ArrowUp">Acelerar</button></div></div>
 <p class="hint">Setas ou WASD para dirigir · P para pausar</p>
 </main>
@@ -22,6 +22,10 @@ const keys = new Set();
 const lanes = [-.65, 0, .65];
 const palette = ['#ff6683', '#ffc562', '#b294ff', '#62dcad'];
 const aliases = {w:'ArrowUp', a:'ArrowLeft', s:'ArrowDown', d:'ArrowRight'};
+const duration = 90;
+const goal = 40;
+const maxSpeed = 320;
+byId('message').textContent = `Ultrapasse ${goal} carros em ${duration} segundos.`;
 let state = 'ready', elapsed = 0, speed = 0, player = 0, score = 0;
 let cars = [], nextCar = 0, distance = 0, best = 0, impact = 0;
 try { best = Number(localStorage.getItem('serra8bit.best')) || 0; } catch {}
@@ -59,15 +63,15 @@ function finish(won) {
   keys.clear();
   overlay.hidden = false;
   byId('pause').disabled = true;
-  byId('message').textContent = won ? 'Meta batida! Você venceu a serra.' : `Tempo esgotado. Você ultrapassou ${score} de 20 carros.`;
+  byId('message').textContent = won ? 'Meta batida! Você venceu a serra.' : `Tempo esgotado. Você ultrapassou ${score} de ${goal} carros.`;
   byId('start').textContent = 'Jogar de novo';
   byId('start').focus();
 }
 
 function advance(dt) {
-  elapsed = Math.min(60, elapsed + dt);
-  const acceleration = keys.has('ArrowDown') ? -155 : keys.has('ArrowUp') ? 125 : -15;
-  speed = clamp(speed + acceleration * dt, 0, 240);
+  elapsed = Math.min(duration, elapsed + dt);
+  const acceleration = keys.has('ArrowDown') ? -215 : keys.has('ArrowUp') ? 180 : -15;
+  speed = clamp(speed + acceleration * dt, 0, maxSpeed);
   const steer = Number(keys.has('ArrowRight')) - Number(keys.has('ArrowLeft'));
   if (speed > 3) player = clamp(player + steer * dt * (1 + speed / 200), -.86, .86);
   distance += speed * dt;
@@ -91,7 +95,7 @@ function advance(dt) {
     best = score;
     try { localStorage.setItem('serra8bit.best', String(best)); } catch {}
   }
-  if (score >= 20 || elapsed >= 60) finish(score >= 20);
+  if (score >= goal || elapsed >= duration) finish(score >= goal);
 }
 
 function road(z) {
@@ -113,8 +117,8 @@ function drawCar(x, y, size, color) {
 }
 
 function draw() {
-  const night = clamp((elapsed-17)/17,0,1);
-  const fog = clamp((elapsed-39)/8,0,1);
+  const night = clamp((elapsed-22)/18,0,1);
+  const fog = clamp((elapsed-42)/10,0,1);
   const sky = ctx.createLinearGradient(0,0,0,125);
   sky.addColorStop(0, night > .55 ? '#121b3e' : '#284975');
   sky.addColorStop(1, night > .55 ? '#574567' : '#f3a16e');
@@ -159,8 +163,8 @@ function draw() {
     ctx.fillStyle = mist; ctx.fillRect(0,55,640,265);
   }
   drawCar(320+player*260,341,64,impact ? '#ff796f' : '#54dcff');
-  byId('count').textContent = `Ultrapassagens ${score}/20`;
-  byId('time').textContent = `${Math.ceil(60-elapsed)} s`;
+  byId('count').textContent = `Ultrapassagens ${score}/${goal}`;
+  byId('time').textContent = `${Math.ceil(duration-elapsed)} s`;
   byId('speed').textContent = `${Math.round(speed)} km/h`;
   byId('best').textContent = `Recorde ${best}`;
 }
