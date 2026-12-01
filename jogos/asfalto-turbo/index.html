@@ -69,8 +69,9 @@ kbd{background:#ffffff22;border-radius:.4cqw;padding:.05cqw .6cqw;font-family:in
       <button data-acao="rapida">🏁 Corrida rápida</button>
       <button data-acao="recordes">⏱ Recordes</button>
       <button data-acao="ajuda">❔ Como jogar</button>
+      <button data-acao="musica">🎵 Música: ligada</button>
     </div>
-    <p class="dica">Som: <kbd>M</kbd> · Tela cheia: <kbd>F</kbd></p>
+    <p class="dica">Som: <kbd>M</kbd> · Música: <kbd>J</kbd> · Tela cheia: <kbd>F</kbd></p>
   </section>
 
   <section id="carros" class="camada" hidden>
@@ -90,6 +91,7 @@ kbd{background:#ffffff22;border-radius:.4cqw;padding:.05cqw .6cqw;font-family:in
     <div class="botoes">
       <button class="principal" data-acao="continuar">Continuar</button>
       <button data-acao="reiniciar">Reiniciar corrida</button>
+      <button data-acao="musica">🎵 Música: ligada</button>
       <button data-acao="sair">Sair para o menu</button>
     </div>
   </section>
@@ -115,6 +117,7 @@ kbd{background:#ffffff22;border-radius:.4cqw;padding:.05cqw .6cqw;font-family:in
       <span><kbd>←</kbd> <kbd>→</kbd> ou <kbd>A</kbd> <kbd>D</kbd></span><span>Virar</span>
       <span><kbd>Espaço</kbd> ou <kbd>Shift</kbd></span><span>Nitro (3 por corrida)</span>
       <span><kbd>P</kbd> ou <kbd>Esc</kbd></span><span>Pausar</span>
+      <span><kbd>M</kbd> · <kbd>J</kbd></span><span>Liga e desliga todo o som · só a música</span>
       <span>Controle</span><span>Analógico vira · A acelera · B/X freia · RB nitro · Start pausa</span>
       <span>Celular</span><span>Botões na tela: ◀ ▶ viram, ▲ acelera, ▼ freia, N nitro</span>
     </div>
@@ -243,6 +246,171 @@ const Som = {
     this.mudo = !this.mudo;
     if (this.mestre) this.mestre.gain.value = this.mudo ? 0 : 0.45;
     aviso(this.mudo ? "SOM DESLIGADO" : "SOM LIGADO", 1.2);
+  },
+};
+
+// ---------------------------------------------------------- música (gerada pelo jogo)
+// Sequenciador simples em Web Audio: bateria, baixo, arpejo e melodia.
+// As melodias saem de um gerador com semente fixa, então cada pista tem sempre a mesma música.
+const ESCALAS = {
+  maior: [0, 2, 4, 5, 7, 9, 11],
+  menor: [0, 2, 3, 5, 7, 8, 10],
+  dorico: [0, 2, 3, 5, 7, 9, 10],
+  mixo: [0, 2, 4, 5, 7, 9, 10],
+};
+const TEMAS = {
+  menu: {
+    bpm: 98, tom: 57, escala: "menor", prog: [0, 5, 3, 4], semente: 11, densidade: 0.35, onda: "triangle",
+    k: "x.......x.......", s: "........x.......", h: "..x...x...x...x.", baixo: "x.......x...x...", arp: "x.x.x.x.x.x.x.x.",
+  },
+  costa: {
+    bpm: 118, tom: 60, escala: "maior", prog: [0, 5, 3, 4], semente: 23, densidade: 0.45, onda: "square",
+    k: "x...x...x...x...", s: "....x.......x...", h: "..x...x...x...x.", baixo: "x.x.o.x.x.x.o.x.", arp: "x.xx.xx.x.xx.xx.",
+  },
+  serra: {
+    bpm: 128, tom: 62, escala: "menor", prog: [0, 5, 2, 6], semente: 37, densidade: 0.5, onda: "sawtooth",
+    k: "x...x...x...x...", s: "....x.......x..x", h: "xxxxxxxxxxxxxxxx", baixo: "x.xxx.xxx.xxx.xo", arp: "x...x...x...x...",
+  },
+  deserto: {
+    bpm: 134, tom: 64, escala: "dorico", prog: [0, 3, 0, 6], semente: 41, densidade: 0.5, onda: "square",
+    k: "x..x..x.x...x...", s: "....x.......x...", h: "x.x.x.x.x.x.x.x.", baixo: "x..x..x.x..o..x.", arp: "x..x..x.x..x..x.",
+  },
+  cidade: {
+    bpm: 140, tom: 57, escala: "menor", prog: [0, 5, 6, 4], semente: 59, densidade: 0.55, onda: "sawtooth",
+    k: "x...x...x...x...", s: "....x.......x...", h: "..x...x...x...x.", baixo: "xoxoxoxoxoxoxoxo", arp: "xxxxxxxxxxxxxxxx",
+  },
+};
+function gerarMelodia(semente, densidade) {
+  const r = rng(semente);
+  const frase = () => {
+    const ev = [];
+    let g = 4 + Math.floor(r() * 3);
+    for (let s = 0; s < 32;) {
+      const forte = s % 8 === 0;
+      if (r() < (forte ? 0.92 : densidade)) {
+        g = U.lim(g + [-2, -1, -1, 0, 1, 1, 2, 3, -3][Math.floor(r() * 9)], 0, 11);
+        const len = [2, 2, 2, 4, 4, 6, 1, 3][Math.floor(r() * 8)];
+        ev.push({ s, g, len: Math.min(len, 32 - s), forte });
+        s += len;
+      } else s += 2;
+    }
+    return ev;
+  };
+  const A = frase(), B = frase();
+  const A2 = A.map((e, i) => i >= A.length - 2 ? Object.assign({}, e, { g: Math.max(0, e.g - 2) }) : e);
+  return [A, A2, B, A2];            // cada frase dura 2 compassos: A A' B A'
+}
+const Musica = {
+  ligada: (() => { try { return localStorage.getItem("asfalto-turbo-musica") !== "0"; } catch (e) { return true; } })(),
+  tema: null, nomeTema: "", passo: 0, proxT: 0, timer: null, ganho: null, acel: 1, ruido: null,
+  preparar() {
+    if (!Som.ctx || this.ganho) return !!Som.ctx;
+    const a = Som.ctx;
+    this.ganho = a.createGain(); this.ganho.gain.value = this.ligada ? 0.5 : 0; this.ganho.connect(Som.mestre);
+    const buf = a.createBuffer(1, a.sampleRate * 0.5, a.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    this.ruido = buf;
+    return true;
+  },
+  tocar(nome) {
+    if (!this.preparar()) return;
+    if (this.nomeTema === nome && this.tema) return;
+    const t = TEMAS[nome];
+    if (!t.melodia) t.melodia = gerarMelodia(t.semente, t.densidade);
+    this.tema = t; this.nomeTema = nome; this.passo = 0; this.acel = 1;
+    this.proxT = Som.ctx.currentTime + 0.08;
+    if (!this.timer) this.timer = setInterval(() => this.agendar(), 25);
+  },
+  parar() { this.tema = null; this.nomeTema = ""; },
+  alternar() {
+    this.ligada = !this.ligada;
+    try { localStorage.setItem("asfalto-turbo-musica", this.ligada ? "1" : "0"); } catch (e) { }
+    if (this.ganho) this.ganho.gain.setTargetAtTime(this.ligada ? 0.5 : 0, Som.ctx.currentTime, 0.05);
+    document.querySelectorAll("[data-acao=musica]").forEach(b => b.textContent = "🎵 Música: " + (this.ligada ? "ligada" : "desligada"));
+    if (estado !== "menu") aviso(this.ligada ? "MÚSICA LIGADA" : "MÚSICA DESLIGADA", 1.2);
+  },
+  agendar() {
+    if (!this.tema || !Som.ctx) return;
+    const a = Som.ctx;
+    if (pausado || !this.ligada) { this.proxT = a.currentTime + 0.05; return; }
+    if (this.proxT < a.currentTime - 0.2) this.proxT = a.currentTime + 0.02;   // aba ficou em segundo plano
+    const dur = 60 / (this.tema.bpm * this.acel) / 4;
+    while (this.proxT < a.currentTime + 0.12) {
+      this.tocarPasso(this.passo, this.proxT, dur);
+      this.proxT += dur;
+      this.passo = (this.passo + 1) % 128;
+    }
+  },
+  midi(grau) {
+    const t = this.tema, esc = ESCALAS[t.escala];
+    return t.tom + esc[U.mod(grau, 7)] + 12 * Math.floor(grau / 7);
+  },
+  tocarPasso(i, t, dur) {
+    const T = this.tema, s = i % 16, comp = Math.floor(i / 16), d = T.prog[comp % 4];
+    if (T.k[s] === "x") this.bumbo(t);
+    if (T.s[s] === "x") this.caixa(t);
+    if (T.h[s] === "x") this.chimbal(t, s % 4 === 2 ? 0.07 : 0.045);
+    const b = T.baixo[s];
+    if (b !== ".") {
+      const raiz = this.midi(d) - 24;
+      this.voz(raiz + (b === "o" ? 12 : 0), t, dur * 0.9, "sawtooth", 0.11, 520);
+    }
+    if (T.arp[s] === "x") {
+      const graus = [0, 2, 4, 7];
+      this.voz(this.midi(d + graus[s % 4]) + 12, t, dur * 0.8, "square", 0.022, 2600);
+    }
+    // melodia: frase = 2 compassos; nos tempos fortes, encaixa na nota mais próxima do acorde
+    const fi = Math.floor(comp / 2) % 4, local = i - Math.floor(comp / 2) * 32;
+    for (const e of T.melodia[fi]) {
+      if (e.s !== local) continue;
+      let g = e.g;
+      if (e.forte) {
+        const acorde = [d, d + 2, d + 4, d + 7, d + 9, d + 11];
+        g = acorde.reduce((m, x) => Math.abs(x - g) < Math.abs(m - g) ? x : m, acorde[0]);
+      }
+      this.voz(this.midi(g) + 12, t, dur * e.len * 0.92, T.onda, 0.05, 2200, true);
+    }
+  },
+  voz(nota, t, len, onda, vol, corte, vibrato) {
+    const a = Som.ctx, o = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain();
+    o.type = onda; o.frequency.value = 440 * Math.pow(2, (nota - 69) / 12);
+    if (vibrato && len > 0.25) {
+      const l = a.createOscillator(), lg = a.createGain();
+      l.frequency.value = 5.5; lg.gain.value = 4; l.connect(lg); lg.connect(o.frequency); l.start(t + 0.12); l.stop(t + len + 0.05);
+    }
+    f.type = "lowpass"; f.frequency.value = corte;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.05, len));
+    o.connect(f); f.connect(g); g.connect(this.ganho);
+    o.start(t); o.stop(t + len + 0.05);
+  },
+  bumbo(t) {
+    const a = Som.ctx, o = a.createOscillator(), g = a.createGain();
+    o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+    g.gain.setValueAtTime(0.55, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+    o.connect(g); g.connect(this.ganho); o.start(t); o.stop(t + 0.25);
+  },
+  caixa(t) {
+    const a = Som.ctx, s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    s.buffer = this.ruido; f.type = "bandpass"; f.frequency.value = 1900; f.Q.value = 0.7;
+    g.gain.setValueAtTime(0.26, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+    s.connect(f); f.connect(g); g.connect(this.ganho); s.start(t); s.stop(t + 0.16);
+    this.voz(50, t, 0.06, "triangle", 0.08, 900);
+  },
+  chimbal(t, vol) {
+    const a = Som.ctx, s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    s.buffer = this.ruido; f.type = "highpass"; f.frequency.value = 7200;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+    s.connect(f); f.connect(g); g.connect(this.ganho); s.start(t, Math.random() * 0.3); s.stop(t + 0.06);
+  },
+  // vinheta de chegada: arpejo maior na vitória, menor nas outras posições
+  vinheta(vitoria) {
+    if (!this.preparar() || !this.ligada) return;
+    this.parar();
+    const t0 = Som.ctx.currentTime + 0.05, base = 60;
+    const notas = vitoria ? [0, 4, 7, 12, 16, 19, 24] : [0, 3, 7, 12, 10, 12];
+    notas.forEach((n, k) => this.voz(base + n, t0 + k * 0.11, k === notas.length - 1 ? 0.9 : 0.16, "square", 0.06, 3000, true));
+    if (vitoria) [0, 0.22, 0.44].forEach(x => this.bumbo(t0 + x));
   },
 };
 
@@ -764,6 +932,7 @@ function iniciarCorrida() {
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   cv.focus();
   Som.iniciar();
+  Musica.parar();
 }
 
 function iniciarDemo() {
@@ -771,6 +940,7 @@ function iniciarDemo() {
   montarGrid(true);
   corredores.forEach((r, k) => { r.vel = VMAX * 0.6; r.dist = 400 * SEG + (r === jog ? 0 : 700 + k * 800); });
   document.getElementById("toque").hidden = true;
+  Musica.tocar("menu");
 }
 
 // ---------------------------------------------------------- entrada
@@ -788,6 +958,7 @@ addEventListener("keydown", (e) => {
   if (MAPA[e.code] && corrida) { e.preventDefault(); teclas.add(MAPA[e.code]); }
   if (e.repeat) return;
   if (e.code === "KeyM") Som.alternar();
+  else if (e.code === "KeyJ") { Som.iniciar(); Musica.alternar(); }
   else if (e.code === "KeyF") alternarTelaCheia();
   else if ((e.code === "KeyP" || e.code === "Escape")) {
     if (estado === "contagem" || estado === "corrida" || estado === "fim") { if (!resultadoMostrado) { e.preventDefault(); alternarPausa(); } }
@@ -940,7 +1111,7 @@ function atualizar(dt) {
     contT -= dt;
     const agora = Math.ceil(contT);
     if (agora !== antes && agora >= 1 && agora <= 3) Som.bip(440, 0.18);
-    if (contT <= 0) { estado = "corrida"; Som.bip(880, 0.4); aviso("JÁ!", 0.9); }
+    if (contT <= 0) { estado = "corrida"; Som.bip(880, 0.4); aviso("JÁ!", 0.9); Musica.tocar(pista.id); }
     Som.motor(0.08 + (entrada().acel ? 0.25 : 0), true, false, false);
     posCam = U.mod(jog.dist + LINHA * SEG - PLAYER_Z, pista.comp);
     return;
@@ -967,7 +1138,7 @@ function atualizar(dt) {
         const tv = tCorrida - inicioVolta; inicioVolta = tCorrida;
         if (tv < melhorVoltaCorrida) melhorVoltaCorrida = tv;
         registrarVolta(tv);
-        if (volta === VOLTAS - 1) aviso("ÚLTIMA VOLTA!", 2);
+        if (volta === VOLTAS - 1) { aviso("ÚLTIMA VOLTA!", 2); Musica.acel = 1.08; }
         else if (volta < VOLTAS) aviso("VOLTA " + (volta + 1), 1.5);
       }
       r.volta = Math.max(r.volta, volta);
@@ -977,6 +1148,7 @@ function atualizar(dt) {
           estado = "fim"; fimT = 3.2;
           const p = posicaoDe(jog);
           aviso(p === 1 ? "VITÓRIA!" : "CHEGADA! " + p + "º", 3);
+          Musica.vinheta(p <= 3);
           Som.bip(p === 1 ? 1046 : 660, 0.6, "triangle", 0.25);
           document.getElementById("toque").hidden = true;
         }
@@ -1443,6 +1615,8 @@ document.addEventListener("click", (e) => {
   if (!b) return;
   Som.iniciar();
   const a = b.dataset.acao;
+  if (a === "musica") { Musica.alternar(); return; }
+  if (estado === "menu") Musica.tocar("menu");
   if (a === "campeonato") { modo = "campeonato"; montarCartoesCarro(); mostrar("carros"); }
   else if (a === "rapida") { modo = "rapida"; montarCartoesCarro(); mostrar("carros"); }
   else if (a === "recordes") { montarRecordes(); mostrar("recordes"); }
@@ -1479,6 +1653,7 @@ function quadro(t) {
   requestAnimationFrame(quadro);
 }
 
+document.querySelectorAll("[data-acao=musica]").forEach(b => b.textContent = "🎵 Música: " + (Musica.ligada ? "ligada" : "desligada"));
 gerarSprites();
 if (modoCapa) {
   // imagem de divulgação: cena da corrida sem menu
