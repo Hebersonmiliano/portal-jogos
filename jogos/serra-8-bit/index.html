@@ -8,13 +8,15 @@
 </style>
 <style>
 @media(pointer:coarse),(max-width:540px){.controls button{min-width:48px;min-height:48px;padding:8px}.controls{justify-content:center}.controls div{flex:1;justify-content:center}}
+dialog{width:min(640px,94vw);max-height:85svh;background:#222c3a;color:#fff1d5;border:1px solid #ffba72;border-radius:12px;padding:18px}dialog::backdrop{background:#111723cc}dialog li{padding:7px 0}dialog p{color:#f5d5a9}.header-actions{display:flex;flex-wrap:wrap;gap:6px}
 </style>
 <main>
-<header><span>PORTAL-JOGOS</span><button id="sound" type="button" aria-pressed="true">Som ligado</button></header>
+<header><span>PORTAL-JOGOS</span><div class="header-actions"><button id="map" type="button">Mapa</button><button id="sound" type="button" aria-pressed="true">Música ligada</button><button id="effects" type="button" aria-pressed="true">Efeitos ligados</button></div></header>
 <div class="stats"><span id="phase"></span><span id="count"></span><span id="time"></span><span id="speed"></span><span id="best"></span></div>
 <div class="stage"><canvas width="640" height="360" aria-label="Pista de corrida na serra"></canvas><div class="overlay"><div class="card"><h1>Serra 8-Bit</h1><p id="message"></p><button id="start">Jogar</button></div></div></div>
 <div class="controls"><div><button data-key="ArrowLeft">Esquerda</button><button data-key="ArrowRight">Direita</button></div><button id="pause" disabled>Pausar</button><div><button data-key="ArrowDown">Frear</button><button data-key="ArrowUp">Acelerar</button></div></div>
 <p class="hint">Setas ou WASD para dirigir · P para pausar</p>
+<dialog id="stage-map" aria-labelledby="map-title"><h2 id="map-title">Mapa do campeonato</h2><ol id="stages"></ol><form method="dialog"><button>Fechar mapa</button></form></dialog>
 </main>
 <script>
 const canvas = document.querySelector('canvas');
@@ -31,18 +33,30 @@ const phases = [
   {name:'Curvas do mirante', duration:85, goal:46, interval:1.08, night:.48, fog:.1},
   {name:'Trecho noturno', duration:85, goal:51, interval:1.02, night:1, fog:.11},
   {name:'Passo dos caminhões', duration:90, goal:57, interval:.98, night:.73, fog:.24},
-  {name:'Descida na neblina', duration:90, goal:62, interval:.91, night:.85, fog:.84},
+  {name:'Descida na neblina', duration:95, goal:62, interval:.91, night:.85, fog:.72},
   {name:'Amanhecer no vale', duration:95, goal:68, interval:.87, night:.14, fog:.32},
-  {name:'Final do campeonato', duration:95, goal:74, interval:.82, night:.35, fog:.52},
+  {name:'Final do campeonato', duration:100, goal:74, interval:.82, night:.35, fog:.52},
 ];
-let phaseIndex = 0;
-let championship = {score:0, crashes:0, elapsed:0};
+function readStored(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+}
+function writeStored(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+}
+const progressKey = 'serra8bit.championship';
+const timeKey = 'serra8bit.times';
+const savedResults = readStored(progressKey, []);
+let results = Array.isArray(savedResults) ? savedResults.slice(0, phases.length) : [];
+const times = readStored(timeKey, {});
+let phaseIndex = Math.min(results.length, phases.length - 1);
 let {duration, goal} = phases[0];
 const maxSpeed = 320;
 byId('message').textContent = `Campeonato Arcade · ${phases.length} etapas. Na largada, ultrapasse ${goal} carros em até ${duration} segundos.`;
 let state = 'ready', elapsed = 0, speed = 0, player = 0, score = 0;
 let cars = [], nextCar = 0, distance = 0, best = 0, impact = 0, crashes = 0;
-let musicEnabled = true, audio, engine, engineGain, nextNote = 0, beat = 0;
+let musicEnabled = readStored('serra8bit.music', true);
+let effectsEnabled = readStored('serra8bit.effects', true);
+let audio, engine, engineGain, nextNote = 0, beat = 0;
 const melody = [76,79,81,79,74,76,79,76,72,76,79,76,71,74,77,74];
 const bass = [45,43,41,40];
 function readBest() {
@@ -54,7 +68,7 @@ best = readBest();
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 function unlockMusic() {
-  if (!musicEnabled || !window.AudioContext) return;
+  if ((!musicEnabled && !effectsEnabled) || !window.AudioContext) return;
   if (!audio) {
     audio = new window.AudioContext();
     engine = audio.createOscillator();
@@ -83,10 +97,10 @@ function note(pitch, time, length, volume, wave) {
 function playMusic() {
   if (audio?.state !== 'running') return;
   const now = audio.currentTime;
-  const running = musicEnabled && state === 'running';
+  const running = state === 'running';
   engine.frequency.setTargetAtTime(38 + speed * .42, now, .045);
-  engineGain.gain.setTargetAtTime(running ? .014 + speed * .000045 : 0, now, .035);
-  if (!running) return;
+  engineGain.gain.setTargetAtTime(running && effectsEnabled ? .014 + speed * .000045 : 0, now, .035);
+  if (!running || !musicEnabled) return;
   if (nextNote < now) nextNote = now + .015;
   while (nextNote < now + .075) {
     note(melody[beat % melody.length], nextNote, .11, .028, 'triangle');
@@ -128,10 +142,18 @@ function pause() {
 
 function finish(won) {
   const morePhases = won && phaseIndex < phases.length - 1;
+  let timeResult = '';
   if (won) {
-    championship.score += score;
-    championship.crashes += crashes;
-    championship.elapsed += elapsed;
+    const previous = times[phaseIndex];
+    if (!previous || elapsed < previous) {
+      times[phaseIndex] = elapsed;
+      writeStored(timeKey, times);
+      timeResult = previous ? ` Novo recorde: ${formatTime(previous - elapsed)} mais rápido.` : ' Primeiro tempo registrado.';
+    } else {
+      timeResult = ` Recorde pessoal: ${formatTime(previous)} (+${formatTime(elapsed - previous)}).`;
+    }
+    results[phaseIndex] = {score, crashes, elapsed};
+    writeStored(progressKey, results);
   }
   state = morePhases ? 'next' : 'finished';
   keys.clear();
@@ -139,8 +161,7 @@ function finish(won) {
   byId('pause').disabled = true;
   const result = morePhases ? 'Etapa concluída!' : won ? 'Campeão da Serra!' : 'Tempo esgotado.';
   const stageResult = `${formatTime(elapsed)} · ${score}/${goal} ultrapassagens · ${crashes} batidas · Recorde ${best}`;
-  const total = `Geral · ${championship.score} ultrapassagens · ${championship.crashes} batidas · ${formatTime(championship.elapsed)}`;
-  byId('message').textContent = `${result} ${stageResult}.${won ? ' ' + total + '.' : ''}`;
+  byId('message').textContent = `${result} ${stageResult}.${timeResult}${won ? ' ' + totalText() : ''}`;
   byId('start').textContent = morePhases ? 'Próxima etapa' : won ? 'Novo campeonato' : 'Tentar etapa de novo';
   byId('start').dataset.campaignComplete = String(won && !morePhases);
   byId('start').focus();
@@ -148,6 +169,13 @@ function finish(won) {
 
 function formatTime(seconds) {
   return `${seconds.toFixed(1).replace('.', ',')} s`;
+}
+
+function totalText() {
+  const total = results.reduce((sum, result) => ({
+    score:sum.score + result.score, crashes:sum.crashes + result.crashes, elapsed:sum.elapsed + result.elapsed,
+  }), {score:0, crashes:0, elapsed:0});
+  return `Geral · ${total.score} ultrapassagens · ${total.crashes} batidas · ${formatTime(total.elapsed)}.`;
 }
 
 function advance(dt) {
@@ -180,7 +208,7 @@ function advance(dt) {
       speed *= .5;
       car.hit = true;
       crashes++;
-      if (musicEnabled && audio?.state === 'running') note(27, audio.currentTime, .24, .095, 'sawtooth');
+      if (effectsEnabled && audio?.state === 'running') note(27, audio.currentTime, .24, .095, 'sawtooth');
     }
     if (car.z >= 1.03 && !car.hit) score++;
   }
@@ -221,7 +249,7 @@ function drawCar(x, y, size, color, truck = false) {
 function draw() {
   const phase = phases[phaseIndex];
   const night = clamp(phase.night + (phaseIndex < 3 ? elapsed / duration * .28 : 0),0,1);
-  const fog = clamp(phase.fog + Math.sin(elapsed / 5) * phase.fog * .21,0,1);
+  const fog = clamp(phase.fog + Math.sin(elapsed / 5) * phase.fog * .18,0,.84);
   const sky = ctx.createLinearGradient(0,0,0,125);
   sky.addColorStop(0, night > .55 ? '#121b3e' : '#284975');
   sky.addColorStop(1, night > .55 ? '#574567' : '#f3a16e');
@@ -305,20 +333,57 @@ byId('start').onclick = () => {
     if (state === 'next') phaseIndex++;
     if (byId('start').dataset.campaignComplete === 'true') {
       phaseIndex = 0;
-      championship = {score:0, crashes:0, elapsed:0};
+      results = [];
+      writeStored(progressKey, results);
     }
     byId('start').dataset.campaignComplete = 'false';
     reset();
   }
 };
+function updateAudioButtons() {
+  byId('sound').textContent = musicEnabled ? 'Música ligada' : 'Música desligada';
+  byId('effects').textContent = effectsEnabled ? 'Efeitos ligados' : 'Efeitos desligados';
+  byId('sound').setAttribute('aria-pressed', String(musicEnabled));
+  byId('effects').setAttribute('aria-pressed', String(effectsEnabled));
+}
 byId('sound').onclick = () => {
   musicEnabled = !musicEnabled;
-  byId('sound').textContent = musicEnabled ? 'Som ligado' : 'Som desligado';
-  byId('sound').setAttribute('aria-pressed', String(musicEnabled));
-  if (musicEnabled) unlockMusic();
+  writeStored('serra8bit.music', musicEnabled);
+  updateAudioButtons();
+  unlockMusic();
 };
+byId('effects').onclick = () => {
+  effectsEnabled = !effectsEnabled;
+  writeStored('serra8bit.effects', effectsEnabled);
+  updateAudioButtons();
+  unlockMusic();
+};
+byId('map').onclick = () => {
+  if (state === 'running') pause();
+  const entries = phases.map((phase, index) => {
+    const item = document.createElement('li');
+    const result = results[index];
+    const condition = phase.fog > .6 ? 'Neblina intensa' : phase.night >= .7 ? 'Noite' : phase.fog >= .3 ? 'Neblina leve' : 'Visibilidade boa';
+    const status = result ? `Concluída em ${formatTime(result.elapsed)}, ${result.crashes} batidas` :
+      index === results.length ? 'Liberada' : 'Bloqueada';
+    const fastest = times[index] ? ` · Melhor tempo ${formatTime(times[index])}` : '';
+    item.textContent = `${phase.name} · ${phase.goal} ultrapassagens em ${phase.duration} s · ${condition} · ${status}${fastest}`;
+    return item;
+  });
+  byId('stages').replaceChildren(...entries);
+  byId('stage-map').showModal();
+};
+if (results.length) {
+  ({duration, goal} = phases[phaseIndex]);
+  byId('message').textContent = results.length === phases.length ? `Campeão da Serra! ${totalText()}` :
+    `Retome pela etapa ${phaseIndex + 1}. Ultrapasse ${goal} carros em até ${duration} segundos.`;
+  byId('start').textContent = results.length === phases.length ? 'Novo campeonato' : 'Continuar campeonato';
+  byId('start').dataset.campaignComplete = String(results.length === phases.length);
+}
+updateAudioButtons();
 byId('pause').onclick = pause;
 window.addEventListener('keydown', event => {
+  if (byId('stage-map').open) return;
   const key = aliases[event.key.toLowerCase()] || event.key;
   if (key.toLowerCase() === 'p' && !event.repeat) pause();
   if (key.startsWith('Arrow') && state === 'running') {

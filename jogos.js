@@ -83,7 +83,7 @@ window.JOGOS = [
     controles: "Setas ou WASD para dirigir. P para pausar. No celular, use os botões na tela.",
     url: "jogos/serra-8-bit/index.html",
     capa: "assets/serra-8-bit/capa.jpg",
-    versao: "1.4.0",
+    versao: "1.5.0",
     cor: "#304766",
     icone: "🏁",
     engine: "HTML5 · Canvas 2D",
