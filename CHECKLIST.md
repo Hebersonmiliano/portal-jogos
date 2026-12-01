@@ -70,6 +70,17 @@ Atualizações feitas e próximas melhorias. `[x]` = feito e publicado no site �
 ### Ideias para depois
 - [ ] Tela dividida (dois jogadores no mesmo PC)
 
+## Serra 8-Bit
+
+- [x] Versão 1.0: corrida retrô pela serra, ultrapassar 40 carros em 90 segundos, com noite e neblina
+- [x] Versão 1.1: corrida mais longa e mais rápida
+- [x] Versão 1.2: mais sensação de velocidade e trilha sonora
+- [x] Capa e prévia de WhatsApp, e o jogo na categoria Corrida
+- [x] Versão 1.3: campanha, tráfego variado e efeitos
+- [x] Versão 1.4: campeonato arcade de oito etapas
+- [x] Versão 1.5: progresso salvo, mapa e recordes
+- [ ] Atualizar o texto do jogo no catálogo (a descrição ainda fala só dos 40 carros em 90 segundos)
+
 ## Xadrez da Turma
 
 - [x] Partidas em rede: cada aluno no seu PC, com código de 4 números
