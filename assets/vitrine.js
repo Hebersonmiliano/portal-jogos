@@ -198,7 +198,7 @@ document.getElementById("busca").addEventListener("input", (e) => {
   desenhar();
   if (e.target.value.trim()) document.getElementById("jogos").scrollIntoView && document.getElementById("jogos").scrollIntoView({ block: "start" });
 });
-// Menus "Educacionais" e "Corrida": abrem a grade já filtrada pelo gênero do link.
+// Menus "Educacionais", "Corrida" e "Naves": abrem a grade já filtrada pelo gênero do link.
 function aplicarHashGenero() {
   const alvo = [...document.querySelectorAll('.menu a[data-genero]')]
     .find((a) => location.hash === "#" + a.getAttribute("href").slice(1));
