@@ -36,8 +36,15 @@ Atualizações feitas e próximas melhorias. `[x]` = feito e publicado no site �
 - [x] Rivais sem "tremer" quando o computador corrige a direção
 - [x] Mapa da pista durante a corrida, com a posição de todos os carros
 
+### Versão 1.4: mais pistas
+- [x] Pico Nevado: neve caindo, gelo (menos aderência), pinheiros nevados e boneco de neve
+- [x] Trilha da Mata: floresta fechada com curvas em sequência
+- [x] Ponte do Mar: retas longas sobre o oceano, com torres, grades e barcos
+- [x] Túnel Expresso: rodovia ao entardecer com túneis escuros e paredes que seguram o carro
+- [x] Campeonato em duas copas: Copa Sol (pistas antigas) e Copa Aventura (pistas novas)
+- [x] Música própria para cada pista nova
+
 ### Ideias para depois
-- [ ] Mais pistas (neve, floresta, ponte sobre o mar, túnel)
 - [ ] Dois jogadores (tela dividida ou em rede com código)
 - [ ] Garagem com upgrades e pintura do carro
 
