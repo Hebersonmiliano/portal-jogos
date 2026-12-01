@@ -79,7 +79,7 @@ Atualizações feitas e próximas melhorias. `[x]` = feito e publicado no site �
 - [x] Versão 1.3: campanha, tráfego variado e efeitos
 - [x] Versão 1.4: campeonato arcade de oito etapas
 - [x] Versão 1.5: progresso salvo, mapa e recordes
-- [ ] Atualizar o texto do jogo no catálogo (a descrição ainda fala só dos 40 carros em 90 segundos)
+- [x] Texto do jogo no catálogo atualizado: campeonato de 8 etapas, tipos de tráfego, mapa e progresso salvo
 
 ## Xadrez da Turma
 
