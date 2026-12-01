@@ -198,13 +198,12 @@ document.getElementById("busca").addEventListener("input", (e) => {
   desenhar();
   if (e.target.value.trim()) document.getElementById("jogos").scrollIntoView && document.getElementById("jogos").scrollIntoView({ block: "start" });
 });
-// Menu "Educacionais": abre a grade já filtrada pelo gênero Educativo.
+// Menus "Educacionais" e "Corrida": abrem a grade já filtrada pelo gênero do link.
 function aplicarHashGenero() {
-  const alvo = document.querySelector('.menu a[data-genero]');
+  const alvo = [...document.querySelectorAll('.menu a[data-genero]')]
+    .find((a) => location.hash === "#" + a.getAttribute("href").slice(1));
   if (!alvo) return;
   const genero = alvo.dataset.genero;
-  const pedido = location.hash === "#" + alvo.getAttribute("href").slice(1);
-  if (!pedido) return;
   estado.genero = genero;
   desenharFiltros();
   desenhar();

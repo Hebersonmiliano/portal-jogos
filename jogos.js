@@ -15,7 +15,7 @@ window.SITE = {
   // (ex.: "portalpixel" para portalpixel.goatcounter.com). Vazio = desligado.
   estatisticas: { goatcounter: "" },
   // Jogos que aparecem no carrossel do topo, nesta ordem.
-  carrossel: ["arena-dev", "duelo-dos-mundos","faisca-2", "lenda-da-brasa", "brisa", "profundezas", "cafe-com-patas", "imperio-industrial-2", "ultima-transmissao", "setor-404", "faisca", "imperio-industrial", "security-test"],
+  carrossel: ["asfalto-turbo", "arena-dev", "duelo-dos-mundos","faisca-2", "lenda-da-brasa", "brisa", "profundezas", "cafe-com-patas", "imperio-industrial-2", "ultima-transmissao", "setor-404", "faisca", "imperio-industrial", "security-test"],
   // Doações: preencha a chave Pix (de preferência uma chave ALEATÓRIA ou e-mail, nunca CPF)
   // e o botão "❤ Apoiar" aparece no site. Deixe vazio para esconder.
   doacao: {
@@ -29,10 +29,30 @@ window.SITE = {
 // Gêneros fixos (poucos e estáveis). Use "tags" para o resto.
 window.GENEROS = [
   "Ação", "Aventura", "Plataforma", "RPG", "Estratégia",
-  "Puzzle", "Simulação", "Arcade", "Educativo",
+  "Puzzle", "Simulação", "Arcade", "Corrida", "Educativo",
 ];
 
 window.JOGOS = [
+  {
+    id: "asfalto-turbo",
+    titulo: "Asfalto Turbo",
+    chamada: "Corrida em pseudo-3D: largue em último, use o nitro e vença o campeonato em quatro pistas.",
+    genero: ["Corrida", "Arcade"],
+    tags: ["corrida", "carros", "nitro", "campeonato", "pseudo-3D", "retrô", "controle", "celular"],
+    descricao: "Oito pilotos, três voltas e você largando no fim do grid. Escolha entre três carros (Raio, Bisão e Vespa), cada um com velocidade, aceleração e controle diferentes, e corra em quatro pistas: Costa Dourada ao pôr do sol, Serra da Neblina com chuva e pista escorregadia, Vale do Sol com retas longas e Metrópole Neon à noite. Curvas fechadas empurram o carro para fora, sair do asfalto faz perder velocidade e bater em árvores e placas quase para o carro. São três cargas de nitro por corrida. No campeonato as quatro pistas valem pontos (10, 8, 6, 5, 4, 3, 2, 1) e os rivais ficam mais rápidos a cada etapa. Melhor volta, melhor tempo e títulos ficam salvos no navegador.",
+    controles: "Teclado: ↑/W acelera, ↓/S freia, ←/→ ou A/D viram, Espaço ou Shift usa o nitro, P/Esc pausa, M liga e desliga o som, F tela cheia. Controle: analógico ou direcional vira, A acelera, B/X freia, RB usa o nitro e Start pausa. Celular: botões na tela (◀ ▶ viram, ▲ acelera, ▼ freia, N nitro); jogue com o aparelho deitado.",
+    url: "jogos/asfalto-turbo/index.html",
+    versao: "1.0.0",
+    capa: "assets/asfalto-turbo/capa.jpg",
+    cor: "#ff3e7f",
+    icone: "🏎️",
+    engine: "HTML5 · Canvas 2D",
+    mobile: true,
+    status: "disponivel",
+    lancamento: "2026-12-01",
+    destaque: false,
+    novidades: [{ versao: "1.0", data: "2026-12-01", itens: ["Primeira versão: 4 pistas, 3 carros, 7 rivais, nitro, campeonato e recordes"] }],
+  },
   {
     id: "logica-blocos",
     titulo: "Lógica de Blocos",

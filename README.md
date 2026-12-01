@@ -17,6 +17,10 @@ _headers              cabeçalhos COOP/COEP (Cloudflare Pages / Netlify) para Go
 
 ## Adicionar um jogo
 
+### Asfalto Turbo
+
+Corrida pseudo-3D em jogos/asfalto-turbo/index.html: um único arquivo HTML com Canvas 2D e Web Audio, sem bibliotecas nem imagens externas (carros, cenários e sons são gerados por código). Quatro pistas, três carros, sete rivais, nitro, campeonato com pontos e recordes no localStorage. É o primeiro jogo do gênero Corrida, que também ganhou link no menu do topo. A capa (assets/asfalto-turbo/capa.jpg) sai do próprio jogo: abra jogos/asfalto-turbo/index.html?capa e capture a tela em 1280x720.
+
 ### FAÍSCA 2 — Castelo das Cinzas
 
 Campanha Web 0.5.0 em jogos/faisca-2/, com execução JS/WASM/PCK versionada. O projeto Godot permanece no repositório privado; esta é a cópia de distribuição autorizada para jogar no portal. O catálogo, carrossel e aba de apresentação incluem o jogo, com oito capturas, arte do Faísca, história sem revelar o desfecho e explicações das mecânicas. assets/faisca2.js e assets/faisca2.css compõem a apresentação; as imagens ficam em assets/faisca-2/.
