@@ -15,7 +15,7 @@ window.SITE = {
   // (ex.: "portalpixel" para portalpixel.goatcounter.com). Vazio = desligado.
   estatisticas: { goatcounter: "" },
   // Jogos que aparecem no carrossel do topo, nesta ordem.
-  carrossel: ["enxame-ferrugem", "xadrez", "asfalto-turbo", "arena-dev", "duelo-dos-mundos","faisca-2", "lenda-da-brasa", "brisa", "profundezas", "cafe-com-patas", "imperio-industrial-2", "ultima-transmissao", "setor-404", "faisca", "imperio-industrial", "security-test"],
+  carrossel: ["helice-de-aco", "enxame-ferrugem", "xadrez", "asfalto-turbo", "arena-dev", "duelo-dos-mundos","faisca-2", "lenda-da-brasa", "brisa", "profundezas", "cafe-com-patas", "imperio-industrial-2", "ultima-transmissao", "setor-404", "faisca", "imperio-industrial", "security-test"],
   // Doações: preencha a chave Pix (de preferência uma chave ALEATÓRIA ou e-mail, nunca CPF)
   // e o botão "❤ Apoiar" aparece no site. Deixe vazio para esconder.
   doacao: {
@@ -33,6 +33,26 @@ window.GENEROS = [
 ];
 
 window.JOGOS = [
+  {
+    id: "helice-de-aco",
+    titulo: "Hélice de Aço",
+    chamada: "Pilote um helicóptero de resgate numa ilha tomada por robôs: combustível, guincho e um chefe gigante.",
+    genero: ["Naves", "Ação", "Arcade"],
+    tags: ["helicóptero", "resgate", "tiro", "isométrico", "ilha", "robôs", "chefe", "missões", "celular"],
+    descricao: "Os robôs de manutenção da Legião Engrenagem entraram em pane e tomaram a Ilha do Farol. Pilote o Libélula, um helicóptero de resgate visto do alto em diagonal, e cumpra os objetivos na ordem que quiser: derrubar as três antenas do morro, levar seis moradores da vila até a base e apagar o farol falso. Depois aparece o Guardião do Farol, um robô-guindaste que puxa o helicóptero com um ímã e só pode ser ferido quando abre o núcleo no peito. Cuide da blindagem, do combustível e da munição da metralhadora, dos foguetes e dos mísseis guiados. Use o guincho para pegar pessoas, galões, caixas de munição e kits de conserto, e pouse na base H para abastecer e entregar quem você resgatou. São seis tipos de inimigo, cada um com um aviso antes do ataque forte. A fase vale até três estrelas, e o recorde fica salvo no navegador.",
+    controles: "Teclado: WASD ou setas pilotam, Espaço atira com a metralhadora (segure), J lança foguete, K lança míssil guiado, L ou E usa o guincho, Shift voa de lado sem virar, M abre o mapa e P ou Esc pausa. Celular: arraste o dedo no lado esquerdo para pilotar e use os botões MET., FOGUETE, MÍSSIL e GUINCHO; toque no mini-mapa para abrir o mapa grande. Jogue com o aparelho deitado.",
+    url: "jogos/helice-de-aco/index.html",
+    versao: "0.1.0",
+    capa: "assets/helice-de-aco/capa.jpg",
+    cor: "#2bb3a6",
+    icone: "🚁",
+    engine: "HTML5 · Canvas 2D",
+    mobile: true,
+    status: "disponivel",
+    lancamento: "2026-12-02",
+    destaque: false,
+    novidades: [{ versao: "0.1", data: "2026-12-02", itens: ["Primeira versão: Fase 1 (Ilha do Farol) com quatro objetivos, guincho, três armas, seis tipos de inimigo e o chefe Guardião do Farol"] }],
+  },
   {
     id: "xadrez",
     titulo: "Xadrez da Turma",
