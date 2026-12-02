@@ -95,7 +95,7 @@
     <div class="rodape-conteudo">
       <div class="rodape-marca"><img src="assets/marca/icone.svg" alt="" width="40" height="40"><div><strong data-site-nome></strong><span>Jogos independentes, direto no navegador</span></div></div>
       <nav class="rodape-links" aria-label="Rodapé">
-        <a href="index.html#jogos">Jogos</a><a href="index.html#vitrines">Conheça</a><a href="index.html#ferramentas">Ferramentas</a><a href="#apoiar">❤ Apoiar</a>
+        <a href="index.html#jogos">Jogos</a><a href="index.html#vitrines">Conheça</a><a href="index.html#ferramentas">Ferramentas</a><a href="#apoiar" id="apoio-rodape" hidden>❤ Apoiar</a>
       </nav>
     </div>
     <p class="rodape-credito">© <span data-ano></span> <span data-site-autor></span> · Jogos feitos com carinho, grátis no navegador. Contamos as visitas de forma anônima, sem cookies.</p>
@@ -103,8 +103,21 @@
 
   <script src="jogos.js?v=20261201-pneus"></script>
   <script src="assets/estatisticas.js?v=20261025"></script>
-  <script src="assets/vendor/qrcode.js?v=1.4.4"></script>
-  <script src="assets/doacao.js?v=20261025"></script>
+  <script>
+    (() => {
+      const id = new URLSearchParams(location.search).get("id");
+      const jogo = window.JOGOS.find(item => item.id === id);
+      if (!jogo || jogo.genero.includes("Educativo")) return;
+
+      document.getElementById("apoio-rodape").hidden = false;
+      for (const src of ["assets/vendor/qrcode.js?v=1.4.4", "assets/doacao.js?v=20261025"]) {
+        const script = document.createElement("script");
+        script.async = false;
+        script.src = src;
+        document.head.append(script);
+      }
+    })();
+  </script>
   <script src="assets/setor404.js?v=20261028-cinco"></script>
   <script src="assets/faisca.js?v=20261024-final20"></script>
   <script src="assets/lenda-da-brasa.js?v=20261026-acoes"></script>
