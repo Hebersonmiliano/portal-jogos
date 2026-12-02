@@ -17,6 +17,10 @@ _headers              cabeçalhos COOP/COEP (Cloudflare Pages / Netlify) para Go
 
 ## Adicionar um jogo
 
+### Enxame Ferrugem
+
+Jogo de nave com rolagem lateral em jogos/enxame-ferrugem/index.html: um único arquivo HTML com Canvas 2D, sem bibliotecas nem imagens externas. Tiro carregado, o Núcleo (esfera que bloqueia tiros e pode ser lançada e chamada de volta) com três armas, cinco tipos de inimigo e a Mãe-Colmeia no fim do túnel. Recorde no localStorage (enxame-hi). É o primeiro jogo do gênero Naves, que também ganhou link no menu do topo. A capa (assets/enxame-ferrugem/capa.jpg) sai do próprio jogo: abra jogos/enxame-ferrugem/index.html?capa e capture a tela em 1280x720.
+
 ### Asfalto Turbo
 
 Corrida pseudo-3D em jogos/asfalto-turbo/index.html: um único arquivo HTML com Canvas 2D e Web Audio, sem bibliotecas nem imagens externas (carros, cenários e sons são gerados por código). Quatro pistas, três carros, sete rivais, nitro, campeonato com pontos e recordes no localStorage. É o primeiro jogo do gênero Corrida, que também ganhou link no menu do topo. A capa (assets/asfalto-turbo/capa.jpg) sai do próprio jogo: abra jogos/asfalto-turbo/index.html?capa e capture a tela em 1280x720.
