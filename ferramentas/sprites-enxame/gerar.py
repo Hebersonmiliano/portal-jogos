@@ -242,6 +242,213 @@ for x in (6, 13, 20, 27, 34):
     d.point((x, 16), fill=AMBAR)
 add('boss_lid', im, 20, 20)
 
+# ================= FASES 2 A 8 =================
+GELO, GELO2, GELO3, GELO4 = C('#d8f4ff'), C('#8fd8ff'), C('#4aa8d8'), C('#1d4d6e')
+ACO, ACO2, ACO3 = C('#9fb4cc'), C('#4a566c'), C('#2b3240')
+CARNE, CARNE2, CARNE3 = C('#ff5d8f'), C('#c8325f'), C('#5e1d4a')
+ROCHA, ROCHA2, ROCHA3 = C('#8e7d76'), C('#6b5a55'), C('#4a3c38')
+
+def pedra(r, semente):
+    rg = random.Random(semente)
+    t = r * 2 + 4
+    im, d = tela(t, t)
+    c = t / 2
+    pts = []
+    for i in range(11):
+        a = i * math.tau / 11
+        rr = r * (0.78 + rg.random() * 0.22)
+        pts.append((c + math.cos(a) * rr, c + math.sin(a) * rr))
+    d.polygon(pts, fill=ROCHA2)
+    d.polygon(pts[6:11] + [(c, c)], fill=ROCHA3)
+    d.polygon(pts[1:4] + [(c, c)], fill=ROCHA)
+    for _ in range(max(2, r // 4)):
+        x, y, s = c + rg.uniform(-r * .5, r * .5), c + rg.uniform(-r * .5, r * .5), rg.randint(1, max(2, r // 5))
+        d.ellipse([x - s, y - s, x + s, y + s], fill=ROCHA3)
+        d.point((x - s + 1, y - s + 1), fill=ROCHA)
+    return im
+add('rock_big', pedra(14, 3), 16, 16)
+add('rock_small', pedra(7, 9), 9, 9)
+
+# estalactite de gelo (cai do teto)
+im, d = tela(14, 26)
+d.polygon([(7, 25), (12, 8), (9, 1), (5, 1), (2, 8)], fill=GELO2)
+d.polygon([(7, 25), (2, 8), (5, 1), (7, 1)], fill=GELO)
+d.line([(7, 3), (7, 22)], fill=GELO3)
+add('shard', im, 7, 4)
+
+# casulo das paredes vivas (versão do chão; no teto o jogo espelha)
+im, d = tela(26, 18)
+d.ellipse([2, 9, 23, 17], fill=CARNE3)
+d.ellipse([5, 1, 20, 15], fill=CARNE2)
+d.ellipse([6, 2, 17, 12], fill=CARNE)
+d.ellipse([10, 2, 15, 6], fill=C('#2a0f24'))
+d.line([(4, 13), (8, 9)], fill=CARNE3); d.line([(21, 13), (17, 9)], fill=CARNE3)
+add('pod', im, 13, 13)
+
+# esporo teleguiado
+im, d = tela(14, 14)
+for i in range(6):
+    a = i * math.pi / 3
+    d.line([(7, 7), (7 + math.cos(a) * 6, 7 + math.sin(a) * 6)], fill=C('#7a2fa0'))
+d.ellipse([3, 3, 10, 10], fill=C('#b05bd8'))
+d.ellipse([4, 4, 7, 7], fill=C('#e3b3ff'))
+add('spore', im, 7, 7)
+
+# mina (2 quadros: luz acesa e apagada)
+for q in range(2):
+    im, d = tela(22, 22)
+    for i in range(8):
+        a = i * math.pi / 4
+        d.line([(11 + math.cos(a) * 6, 11 + math.sin(a) * 6), (11 + math.cos(a) * 10, 11 + math.sin(a) * 10)], fill=METAL)
+    d.ellipse([4, 4, 17, 17], fill=C('#2b2f3a'))
+    d.ellipse([5, 5, 12, 12], fill=C('#454b5a'))
+    d.ellipse([8, 8, 13, 13], fill=VERMELHO if q == 0 else C('#5a1a10'))
+    add(f'mine_{q}', im, 11, 11)
+
+# --- Leviatã de Gelo (fase 2): cabeça e anel do corpo, olhando para a esquerda ---
+im, d = tela(38, 30)
+d.polygon([(24, 5), (34, 1), (30, 9)], fill=GELO)
+d.polygon([(24, 25), (34, 29), (30, 21)], fill=GELO)
+d.ellipse([12, 4, 36, 26], fill=GELO3)
+d.chord([12, 4, 36, 26], 0, 180, fill=GELO4)
+d.polygon([(1, 15), (16, 7), (18, 15)], fill=GELO2)
+d.polygon([(1, 16), (18, 16), (15, 23)], fill=GELO3)
+for x in (5, 9, 13):
+    d.point((x, 16), fill=BRANCO)
+d.rectangle([15, 10, 17, 12], fill=VERMELHO)
+d.line([(20, 8), (32, 8)], fill=GELO)
+add('serp_head', im, 19, 15)
+im, d = tela(26, 26)
+d.polygon([(13, 1), (17, 6), (9, 6)], fill=GELO)
+d.polygon([(13, 25), (17, 20), (9, 20)], fill=GELO)
+d.ellipse([3, 4, 23, 22], fill=GELO4)
+d.ellipse([4, 5, 21, 19], fill=GELO3)
+d.ellipse([7, 7, 14, 13], fill=GELO2)
+add('serp_seg', im, 13, 13)
+
+# --- Guindaste Titã (fase 3): corpo preso no teto e garra ---
+im, d = tela(116, 66)
+d.rectangle([4, 0, 111, 50], fill=ACO2)
+d.rectangle([4, 0, 111, 6], fill=ACO3)
+for x in range(4, 112, 12):
+    d.polygon([(x, 50), (x + 6, 50), (x + 12, 60), (x + 6, 60)], fill=AMARELO)
+d.rectangle([4, 50, 111, 51], fill=ACO3)
+d.polygon([(4, 50), (4, 60), (10, 60)], fill=AMARELO)
+for x in range(12, 110, 16):
+    d.point((x, 10), fill=ACO); d.point((x, 42), fill=ACO)
+d.rectangle([60, 14, 104, 36], fill=ACO3)
+for x in range(64, 102, 8):
+    d.rectangle([x, 18, x + 4, 32], fill=C('#1a1d24'))
+d.ellipse([10, 14, 46, 48], fill=C('#120a0e'))
+d.ellipse([10, 14, 46, 48], outline=ACO)
+add('crane_body', im, 58, 0)
+im, d = tela(36, 32)
+d.rectangle([12, 0, 23, 9], fill=ACO2)
+d.rectangle([13, 1, 22, 3], fill=ACO)
+d.polygon([(12, 8), (4, 14), (3, 27), (8, 30), (8, 20), (14, 12)], fill=METAL)
+d.polygon([(23, 8), (31, 14), (32, 27), (27, 30), (27, 20), (21, 12)], fill=METAL)
+d.polygon([(12, 8), (4, 14), (3, 27), (5, 27), (6, 16), (13, 10)], fill=BRANCO)
+add('crane_claw', im, 18, 4)
+
+# --- Coração do Recife (fase 4) e células-escudo ---
+im, d = tela(76, 72)
+d.ellipse([4, 6, 40, 42], fill=CARNE2)
+d.ellipse([34, 6, 70, 42], fill=CARNE2)
+d.polygon([(6, 30), (70, 30), (37, 68)], fill=CARNE2)
+d.ellipse([8, 9, 32, 33], fill=CARNE)
+d.polygon([(10, 28), (34, 28), (30, 46)], fill=CARNE)
+d.ellipse([14, 13, 22, 20], fill=C('#ffd0e0'))
+for pts in ([(37, 14), (44, 28), (40, 44), (46, 56)], [(54, 16), (58, 30), (52, 42)], [(24, 40), (30, 50), (36, 58)]):
+    d.line(pts, fill=CARNE3, width=2)
+d.ellipse([24, 22, 52, 50], fill=C('#2a0f24'))
+add('heart', im, 37, 36)
+im, d = tela(18, 18)
+d.ellipse([2, 2, 15, 15], fill=C('#ffb3d1'))
+d.ellipse([3, 3, 12, 12], fill=C('#ffd8e8'))
+d.ellipse([7, 7, 11, 11], fill=CARNE2)
+add('heart_cell', im, 9, 9)
+
+# --- Olho Solar (fase 5) ---
+im, d = tela(96, 96)
+for i in range(12):
+    a = i * math.tau / 12
+    d.polygon([(48 + math.cos(a) * 47, 48 + math.sin(a) * 47),
+               (48 + math.cos(a + .22) * 34, 48 + math.sin(a + .22) * 34),
+               (48 + math.cos(a - .22) * 34, 48 + math.sin(a - .22) * 34)], fill=VERMELHO)
+d.ellipse([10, 10, 86, 86], fill=VERMELHO)
+d.ellipse([14, 14, 82, 82], fill=AMBAR)
+d.ellipse([22, 22, 74, 74], fill=AMARELO)
+d.ellipse([24, 18, 44, 34], fill=C('#fff6c2'))
+d.ellipse([30, 30, 66, 66], fill=C('#3a1a05'))
+add('sun', im, 48, 48)
+im, d = tela(28, 28)
+d.ellipse([2, 2, 25, 25], fill=AMARELO)
+d.ellipse([7, 7, 20, 20], fill=AMBAR2)
+d.rectangle([12, 6, 15, 21], fill=C('#2a1206'))
+d.ellipse([7, 6, 11, 10], fill=BRANCO)
+add('sun_eye', im, 14, 14)
+
+# --- Couraçado (fase 6): casco e ponte de comando ---
+im, d = tela(206, 66)
+d.polygon([(1, 34), (24, 10), (205, 10), (205, 65), (34, 65)], fill=ACO2)
+d.polygon([(1, 34), (34, 65), (205, 65), (205, 46), (30, 46)], fill=ACO3)
+d.line([(24, 10), (205, 10)], fill=ACO)
+d.line([(14, 22), (205, 22)], fill=C('#5c6880'))
+for x in range(40, 200, 18):
+    d.ellipse([x, 28, x + 5, 33], fill=AMARELO)
+for x in range(30, 205, 34):
+    d.line([(x, 11), (x, 45)], fill=ACO3)
+d.text((150, 50), 'F-6', fill=ACO)
+add('ship_hull', im, 103, 65)
+im, d = tela(44, 48)
+d.rectangle([6, 14, 37, 47], fill=ACO2)
+d.rectangle([12, 2, 31, 16], fill=C('#5c6880'))
+d.rectangle([14, 6, 29, 10], fill=AMARELO)
+d.line([(21, 0), (21, 3)], fill=ACO)
+d.rectangle([6, 14, 37, 16], fill=ACO)
+d.ellipse([10, 22, 34, 46], fill=C('#120a0e'))
+add('ship_bridge', im, 22, 47)
+
+# --- Colecionador (fase 7): ímã gigante ---
+im, d = tela(88, 88)
+d.ellipse([4, 4, 83, 83], fill=ACO2)
+d.ellipse([8, 8, 79, 79], fill=METAL)
+d.ellipse([24, 24, 63, 63], fill=(0, 0, 0, 0))
+d.rectangle([0, 30, 44, 57], fill=(0, 0, 0, 0))
+d.rectangle([4, 14, 22, 29], fill=VERMELHO)
+d.rectangle([4, 58, 22, 73], fill=AZUL)
+d.ellipse([30, 30, 58, 58], fill=C('#120a0e'))
+d.arc([8, 8, 79, 79], 200, 300, fill=BRANCO)
+for i in range(6):
+    a = -1.2 + i * .48
+    d.point((44 + math.cos(a) * 34, 44 + math.sin(a) * 34), fill=AMBAR)
+add('collector', im, 44, 44)
+
+# --- Rainha Ferrugem (fase 8) ---
+im, d = tela(132, 108)
+d.ellipse([40, 2, 120, 46], fill=C('#cfe0ff', 120))
+d.ellipse([40, 62, 120, 106], fill=C('#cfe0ff', 120))
+d.line([(50, 24), (110, 14)], fill=C('#ffffff', 160)); d.line([(50, 84), (110, 94)], fill=C('#ffffff', 160))
+d.ellipse([60, 30, 128, 78], fill=FERRUGEM3)
+for i in range(4):
+    d.ellipse([66 + i * 14, 34, 86 + i * 14, 74], fill=FERRUGEM if i % 2 == 0 else FERRUGEM2)
+d.line([(70, 36), (118, 36)], fill=AMBAR)
+d.ellipse([26, 32, 70, 76], fill=FERRUGEM2)
+d.ellipse([28, 34, 64, 70], fill=FERRUGEM)
+for x, y in ((34, 30), (44, 26), (54, 28)):
+    d.polygon([(x, y + 6), (x + 3, y - 6), (x + 6, y + 6)], fill=AMARELO)
+d.polygon([(28, 46), (6, 40), (14, 52)], fill=AMBAR2)
+d.polygon([(28, 62), (6, 68), (14, 56)], fill=AMBAR2)
+d.ellipse([22, 41, 48, 67], fill=C('#120a0e'))
+add('queen', im, 64, 54)
+im, d = tela(28, 28)
+d.ellipse([2, 2, 25, 25], fill=AMARELO)
+d.ellipse([5, 5, 22, 22], fill=AMBAR)
+d.ellipse([9, 9, 18, 18], fill=VERMELHO)
+d.ellipse([11, 11, 15, 15], fill=C('#2a0606'))
+d.ellipse([7, 6, 10, 9], fill=BRANCO)
+add('queen_core', im, 14, 14)
+
 # ---------- empacota numa folha (prateleiras) ----------
 LARG = 256
 ordem = sorted(SPRITES, key=lambda n: -SPRITES[n][0].size[1])
@@ -274,6 +481,9 @@ GRUPOS = [
     ('Mãe-Colmeia', ['boss_body', 'boss_eye', 'boss_lid']),
     ('Cápsulas e tiros', ['cap_red', 'cap_blue', 'cap_green', 'cap_speed', 'shot_pea', 'shot_red', 'shot_blue', 'shot_green', 'ebullet']),
     ('Explosão', ['boom_0', 'boom_1', 'boom_2', 'boom_3']),
+    ('Perigos das fases 2 a 8', ['rock_big', 'rock_small', 'shard', 'pod', 'spore', 'mine_0', 'mine_1']),
+    ('Chefes das fases 2 a 5', ['serp_head', 'serp_seg', 'crane_body', 'crane_claw', 'heart', 'heart_cell', 'sun', 'sun_eye']),
+    ('Chefes das fases 6 a 8', ['ship_hull', 'ship_bridge', 'collector', 'queen', 'queen_core']),
 ]
 ESC = 4
 titulo = ImageFont.truetype(os.path.join(FONTES, 'nunito-latin-800-normal.ttf'), 30)

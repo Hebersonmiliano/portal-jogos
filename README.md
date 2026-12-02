@@ -19,7 +19,7 @@ _headers              cabeçalhos COOP/COEP (Cloudflare Pages / Netlify) para Go
 
 ### Enxame Ferrugem
 
-Jogo de nave com rolagem lateral em jogos/enxame-ferrugem/index.html: um único arquivo HTML com Canvas 2D, sem bibliotecas nem imagens externas. Tiro carregado, o Núcleo (esfera que bloqueia tiros e pode ser lançada e chamada de volta) com três armas, cinco tipos de inimigo e a Mãe-Colmeia no fim do túnel. Recorde no localStorage (enxame-hi). É o primeiro jogo do gênero Naves, que também ganhou link no menu do topo. A capa (assets/enxame-ferrugem/capa.jpg) sai do próprio jogo: abra jogos/enxame-ferrugem/index.html?capa e capture a tela em 1280x720.
+Jogo de nave com rolagem lateral em 8 fases em jogos/enxame-ferrugem/index.html: um único arquivo HTML com Canvas 2D, sem bibliotecas. Cada fase fica num item da lista `STAGES` (relevo, cores, sequência de inimigos, perigo próprio e chefe) e cada chefe num item do objeto `BOSS` (onde estão os pontos fracos, as partes blindadas, os ataques e o desenho). As fases vencidas ficam liberadas no menu (localStorage `enxame-fase`) e o recorde em `enxame-hi`. É o primeiro jogo do gênero Naves. A capa (assets/enxame-ferrugem/capa.jpg) sai do próprio jogo: abra jogos/enxame-ferrugem/index.html?capa (luta contra a chefe da fase 8; ?capa=N usa a fase N) e capture a tela em 1280x720.
 
 Os sprites (pixel art) ficam em jogos/enxame-ferrugem/sprites.png, com o mapa em sprites.js. Os dois são gerados por `python ferramentas/sprites-enxame/gerar.py`, que também cria a prancha assets/enxame-ferrugem/kit-sprites.png para ver o kit inteiro. Para mudar um sprite, edite o desenho no gerador e rode de novo.
 
