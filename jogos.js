@@ -82,7 +82,7 @@ window.JOGOS = [
     descricao: "Uma colmeia de máquinas enferrujadas tomou o Cinturão de Vesta. Pilote a caça Andorinha por um túnel de asteroides que rola para o lado: encostar nas paredes destrói a nave. Segure o tiro para encher a barra de carga e solte para disparar um raio que atravessa vários inimigos. Derrube os cargueiros para pegar cápsulas: a primeira entrega o Núcleo, uma esfera que bloqueia tiros e fere quem encosta. Ele pode ficar na frente ou atrás da nave, ou ser lançado pela tela e chamado de volta. As cápsulas mudam a arma do Núcleo (Leque, Ricochete, que quica nas paredes, e Mísseis teleguiados), e pegar a mesma cor duas vezes sobe para o nível 2. Há drones, dardos suicidas, torretas no teto e no chão e blindados. No fim do túnel espera a Mãe-Colmeia, que só pode ser ferida quando abre o olho. São três naves, e o recorde fica salvo no navegador.",
     controles: "Teclado: setas ou WASD pilotam, Z ou Espaço atira (segure e solte para o tiro carregado), X lança ou chama o Núcleo, P ou Esc pausa. Celular: arraste o dedo na tela para pilotar e use os botões FOGO e NÚCLEO; jogue com o aparelho deitado.",
     url: "jogos/enxame-ferrugem/index.html",
-    versao: "1.0.0",
+    versao: "1.1.0",
     capa: "assets/enxame-ferrugem/capa.jpg",
     cor: "#c8612e",
     icone: "🚀",
@@ -91,7 +91,7 @@ window.JOGOS = [
     status: "disponivel",
     lancamento: "2026-12-01",
     destaque: false,
-    novidades: [{ versao: "1.0", data: "2026-12-01", itens: ["Primeira versão: túnel com rolagem lateral, tiro carregado, Núcleo com três armas, cinco tipos de inimigo e a Mãe-Colmeia"] }],
+    novidades: [{ versao: "1.1", data: "2026-12-02", itens: ["Kit de sprites em pixel art: nave, Núcleo, inimigos, Mãe-Colmeia, cápsulas, tiros e explosões"] }, { versao: "1.0", data: "2026-12-01", itens: ["Primeira versão: túnel com rolagem lateral, tiro carregado, Núcleo com três armas, cinco tipos de inimigo e a Mãe-Colmeia"] }],
   },
   {
     id: "asfalto-turbo",
