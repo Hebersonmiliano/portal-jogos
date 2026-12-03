@@ -69,7 +69,7 @@ button:focus-visible{outline:2px solid var(--tinta);outline-offset:3px}
 <script>
 'use strict';
 // ===================== Constantes e utilidades =====================
-const VERSAO='0.2.0', SAVE='heliceDeAco.v1', FASE='ilha-do-farol';
+const VERSAO='0.2.1', SAVE='heliceDeAco.v1', FASE='ilha-do-farol';
 const W=640,H=360,N=64,HW=16,HH=8,ALT=30,LIFT=4;
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
@@ -85,7 +85,7 @@ function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.i
 const R=Math.random;
 const mmss=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 
-let save={fases:{},som:true,musica:true,facil:false};
+let save={fases:{},som:true,musica:true,facil:false,ctrl:'classico'};
 try{const s=JSON.parse(localStorage.getItem(SAVE));if(s&&typeof s==='object')save=Object.assign(save,s);if(!save.fases)save.fases={}}catch(e){}
 function gravar(){try{localStorage.setItem(SAVE,JSON.stringify(save))}catch(e){}}
 
@@ -363,16 +363,27 @@ function alvoAuto(maxA,range,forte){
 
 function updateHeli(dt){
   if(!h.vivo)return;
-  // Entrada: teclado ou joystick, na direção da tela
+  // Entrada: teclado ou joystick
   let ix=0,iy=0;
   if(keys.ArrowLeft||keys.KeyA)ix--;if(keys.ArrowRight||keys.KeyD)ix++;if(keys.ArrowUp||keys.KeyW)iy--;if(keys.ArrowDown||keys.KeyS)iy++;
   if(stick.id!==null){ix=stick.x;iy=stick.y}
-  let mag=Math.min(1,Math.hypot(ix,iy)),wx=0,wy=0;
-  if(mag>.08){const x=ix/32+iy/16,y=-ix/32+iy/16,l=Math.hypot(x,y);wx=x/l*mag;wy=y/l*mag}else mag=0;
-  const strafe=keys.ShiftLeft||keys.ShiftRight||(touchUI&&tGun);
+  const shift=keys.ShiftLeft||keys.ShiftRight;
+  let mag=0,wx=0,wy=0;
+  if(save.ctrl!=='tela'){
+    // Clássico: cima vai para onde o bico aponta, baixo dá ré, lados giram o helicóptero; Shift + lados voa de lado
+    const fwd=Math.abs(iy)>.12?-iy*(iy>0?.6:1):0;let gira=Math.abs(ix)>.12?ix:0,lado=0;if(shift){lado=gira;gira=0}
+    h.a+=gira*2.7*dt;
+    const ca=Math.cos(h.a),sa=Math.sin(h.a);wx=ca*fwd-sa*lado*.8;wy=sa*fwd+ca*lado*.8;const l=Math.hypot(wx,wy);
+    if(l>1){wx/=l;wy/=l}mag=Math.min(1,l);
+  }else{
+    // Pela tela: o helicóptero vai na direção da seta apertada
+    mag=Math.min(1,Math.hypot(ix,iy));
+    if(mag>.08){const x=ix/32+iy/16,y=-ix/32+iy/16,l=Math.hypot(x,y);wx=x/l*mag;wy=y/l*mag}else mag=0;
+  }
+  const strafe=save.ctrl==='tela'&&(shift||(touchUI&&tGun));
   const SPD=4.6*(h.winch?.45:1)*(h.emerg>0?.6:1);
   const k=1-Math.exp(-3.2*dt);h.vx+=(wx*SPD-h.vx)*k;h.vy+=(wy*SPD-h.vy)*k;
-  if(mag>.2&&!strafe)h.a+=clamp(angDiff(h.a,Math.atan2(wy,wx)),-4.2*dt,4.2*dt);
+  if(save.ctrl==='tela'&&mag>.2&&!strafe)h.a+=clamp(angDiff(h.a,Math.atan2(wy,wx)),-4.2*dt,4.2*dt);
   // Ímã do chefe
   const B=G.boss;if(B&&B.alive&&B.st==='ima'){const d=dist(h.x,h.y,B.x,B.y);if(d<7&&d>.5){h.vx+=(B.x-h.x)/d*5.5*dt;h.vy+=(B.y-h.y)/d*5.5*dt}if(d<3.2){dano(9*dt);B.zap=1}else B.zap=0}
   h.x=clamp(h.x+h.vx*dt,-3,N+3);h.y=clamp(h.y+h.vy*dt,-3,N+3);
@@ -425,7 +436,7 @@ function updateHeli(dt){
   }else{h.wTarget=null;h.wT=0;h.wLen=Math.max(0,h.wLen-dt*4)}
   // Dicas do tutorial (cada uma aparece uma vez só, na hora certa)
   if(!h.winch)for(const it of G.items)if(dist(h.x,h.y,it.x,it.y)<2.2){dica('guincho',touchUI?'Pare em cima e toque em GUINCHO: o helicóptero se encaixa sozinho.':'Pare em cima e aperte L (ou E): o helicóptero se encaixa sozinho.');break}
-  if(G.t>2&&dist(h.x,h.y,BASE.x,BASE.y)>3)dica('mover',touchUI?'Siga a seta amarela até o objetivo mais perto.':'Siga a seta amarela até o objetivo mais perto. Shift voa de lado.');
+  if(G.t>2&&dist(h.x,h.y,BASE.x,BASE.y)>3)dica('mover',touchUI?'Siga a seta amarela até o objetivo mais perto.':(save.ctrl!=='tela'?'Gire até o bico apontar para a seta amarela e acelere. Shift + lados voa de lado.':'Siga a seta amarela até o objetivo mais perto. Shift voa de lado.'));
   for(const e of G.ents){if(!e.alive||!TIPOS[e.k].inimigo)continue;const d=dist(h.x,h.y,e.x,e.y);
     if(d<10)dica('atirar',touchUI?'Segure MET. para atirar: a mira trava sozinha no inimigo.':'Segure Espaço para atirar: a mira trava sozinha no inimigo.');
     if(d<12&&TIPOS[e.k].forte&&e.k!=='chefe')dica('forte',touchUI?'Inimigo forte! Use FOGUETE e MÍSSIL. Fuja quando a luz vermelha piscar.':'Inimigo forte! Use foguete (J) e míssil (K). Fuja quando a luz vermelha piscar.')}
@@ -981,13 +992,13 @@ function telaTitulo(){
   novaFase('menu');
   showCard(`<p class="tag">Arquipélago Basalto · Fase 1: Ilha do Farol</p><h1>Hélice de Aço</h1>
   <p>Os robôs da <b>Legião Engrenagem</b> entraram em pane e tomaram a ilha. Pilote o helicóptero de resgate <b>Libélula</b>: derrube as antenas, salve os moradores e apague o farol falso.</p>
-  ${touchUI?`<div class="keys"><b>Lado esquerdo</b><span>arraste para pilotar</span><b>MET.</b><span>segure para atirar (o helicóptero mantém a mira)</span><b>FOGUETE · MÍSSIL</b><span>armas fortes, com pouca munição</span><b>GUINCHO</b><span>pare em cima de pessoas e caixas para pegar</span><b>Mini-mapa</b><span>toque para abrir o mapa grande</span></div>`
-  :`<div class="keys"><b>WASD / setas</b><span>pilotar</span><b>Espaço</b><span>metralhadora (segure)</span><b>J</b><span>foguete</span><b>K</b><span>míssil guiado</span><b>L / E</b><span>guincho: pare em cima e pegue</span><b>Shift</b><span>voar de lado sem virar</span><b>M · P</b><span>mapa · pausa</span></div>`}
+  ${touchUI?`<div class="keys">${save.ctrl!=='tela'?`<b>Lado esquerdo</b><span>arraste para cima para ir em frente, para baixo para ré e para os lados para girar</span>`:`<b>Lado esquerdo</b><span>arraste para pilotar</span>`}<b>MET.</b><span>segure para atirar (o helicóptero mantém a mira)</span><b>FOGUETE · MÍSSIL</b><span>armas fortes, com pouca munição</span><b>GUINCHO</b><span>pare em cima de pessoas e caixas para pegar</span><b>Mini-mapa</b><span>toque para abrir o mapa grande</span></div>`
+  :`<div class="keys">${save.ctrl!=='tela'?`<b>↑ / W</b><span>ir em frente (para onde o bico aponta)</span><b>↓ / S</b><span>dar ré</span><b>← → / A D</b><span>girar o helicóptero</span>`:`<b>WASD / setas</b><span>pilotar na direção da seta</span>`}<b>Espaço</b><span>metralhadora (segure)</span><b>J</b><span>foguete</span><b>K</b><span>míssil guiado</span><b>L / E</b><span>guincho: pare em cima e pegue</span><b>Shift</b><span>${save.ctrl!=='tela'?'+ ← → voar de lado':'voar de lado sem virar'}</span><b>M · P</b><span>mapa · pausa</span></div>`}
   <div class="itens"><span><i class="dot" style="background:#ffd23f"></i>Galão: combustível</span><span><i class="dot" style="background:#3fbf5a"></i>Munição</span><span><i class="dot" style="background:#3f8bff"></i>Conserto</span><span><i class="dot" style="background:#7ff2ff"></i>Morador</span></div>
   <p>Cuide do <b>combustível</b>: pouse na base <b>H</b> para abastecer e entregar quem você resgatou.</p>
   ${save.fases[FASE]?`<p>${recordeTxt()}</p>`:''}
-  <div class="linha"><button class="go" data-act="go">Decolar</button><button class="sec" data-act="facil">Modo fácil: ${save.facil?'ligado':'desligado'}</button></div>
-  <p style="font-size:.8rem">${save.facil?'Modo fácil: o helicóptero leva quase metade do dano e gasta menos combustível. ':''}Versão ${VERSAO}</p>`,{go:iniciar,facil:()=>{save.facil=!save.facil;gravar();telaTitulo()}});
+  <div class="linha"><button class="go" data-act="go">Decolar</button><button class="sec" data-act="facil">Modo fácil: ${save.facil?'ligado':'desligado'}</button><button class="sec" data-act="ctrl">Direcional: ${save.ctrl!=='tela'?'clássico':'pela tela'}</button></div>
+  <p style="font-size:.8rem">${save.facil?'Modo fácil: o helicóptero leva quase metade do dano e gasta menos combustível. ':''}Versão ${VERSAO}</p>`,{go:iniciar,facil:()=>{save.facil=!save.facil;gravar();telaTitulo()},ctrl:()=>{save.ctrl=save.ctrl==='tela'?'classico':'tela';gravar();telaTitulo()}});
 }
 function iniciar(){
   novaFase('jogo');esconderCard();MUS.step=0;
@@ -995,7 +1006,7 @@ function iniciar(){
   radio('Iara: Entendido, Base. Libélula decolando!',3);
   radio('Base: São 3 tarefas, na ordem que quiser. A lista fica à esquerda.',4.2);
   radio('Base: Siga a seta amarela. Volte aqui para abastecer e recarregar.',4.2);
-  G.dica=touchUI?'Arraste o dedo no lado esquerdo da tela para pilotar.':'Use WASD ou as setas para pilotar o helicóptero.';G.dicaT=6;G.dicaFixa=true;G.dicasVistas.inicio=1;
+  G.dica=save.ctrl!=='tela'?(touchUI?'Arraste para cima para ir em frente e para os lados para girar.':'Cima vai para onde o bico aponta; esquerda e direita giram o helicóptero.'):(touchUI?'Arraste o dedo no lado esquerdo da tela para pilotar.':'Use WASD ou as setas para pilotar o helicóptero.');G.dicaT=6;G.dicaFixa=true;G.dicasVistas.inicio=1;
 }
 function listaObjetivos(){return`<ul class="obj">${Object.values(G.obj).map(o=>{const cls=o.opcional?(o.done?'ok':'x'):(o.done?'ok':'no'),ic=o.opcional?(o.done?'✔':'✘'):(o.done?'✔':'○');
   return`<li><span class="${cls}">${ic}</span><span><b>${o.nome}</b>${o.opcional?' (opcional)':''}: ${o.desc}</span></li>`}).join('')}</ul>`}
@@ -1003,8 +1014,8 @@ function pausar(){
   if(!G||G.state!=='jogo')return;G.state='pausa';G.mapa=false;for(const k in keys)keys[k]=false;tGun=false;stick.id=null;
   showCard(`<h2>Pausa</h2>${listaObjetivos()}<p>Tempo: <b>${mmss(G.t)}</b> · Pontos: <b>${G.score}</b> · Vidas: <b>${G.lives}</b></p>
   <div class="linha"><button class="go" data-act="cont">Continuar</button><button class="sec" data-act="re">Recomeçar a fase</button></div>
-  <div class="linha"><button class="sec" data-act="som">Som: ${save.som?'ligado':'desligado'}</button><button class="sec" data-act="mus">Música: ${save.musica?'ligada':'desligada'}</button><button class="sec" data-act="facil">Modo fácil: ${save.facil?'ligado':'desligado'}</button></div>`,
-  {cont:continuar,re:iniciar,facil:()=>{save.facil=!save.facil;gravar();G.state='jogo';pausar()},som:()=>{save.som=!save.som;gravar();aplicarSom();G.state='jogo';pausar()},mus:()=>{save.musica=!save.musica;gravar();aplicarSom();G.state='jogo';pausar()}});
+  <div class="linha"><button class="sec" data-act="som">Som: ${save.som?'ligado':'desligado'}</button><button class="sec" data-act="mus">Música: ${save.musica?'ligada':'desligada'}</button><button class="sec" data-act="facil">Modo fácil: ${save.facil?'ligado':'desligado'}</button><button class="sec" data-act="ctrl">Direcional: ${save.ctrl!=='tela'?'clássico':'pela tela'}</button></div>`,
+  {cont:continuar,re:iniciar,ctrl:()=>{save.ctrl=save.ctrl==='tela'?'classico':'tela';gravar();G.state='jogo';pausar()},facil:()=>{save.facil=!save.facil;gravar();G.state='jogo';pausar()},som:()=>{save.som=!save.som;gravar();aplicarSom();G.state='jogo';pausar()},mus:()=>{save.musica=!save.musica;gravar();aplicarSom();G.state='jogo';pausar()}});
 }
 function continuar(){G.state='jogo';esconderCard()}
 const DICAS_FIM=['Pouse na base H sempre que puder: ela enche o tanque, conserta e recarrega a munição.','Quando a luz vermelha piscar num inimigo, saia da frente: o ataque forte vem logo depois.',
