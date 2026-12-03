@@ -69,7 +69,7 @@ button:focus-visible{outline:2px solid var(--tinta);outline-offset:3px}
 <script>
 'use strict';
 // ===================== Constantes e utilidades =====================
-const VERSAO='0.1.0', SAVE='heliceDeAco.v1', FASE='ilha-do-farol';
+const VERSAO='0.2.0', SAVE='heliceDeAco.v1', FASE='ilha-do-farol';
 const W=640,H=360,N=64,HW=16,HH=8,ALT=30,LIFT=4;
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
@@ -85,7 +85,7 @@ function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.i
 const R=Math.random;
 const mmss=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 
-let save={fases:{},som:true,musica:true};
+let save={fases:{},som:true,musica:true,facil:false};
 try{const s=JSON.parse(localStorage.getItem(SAVE));if(s&&typeof s==='object')save=Object.assign(save,s);if(!save.fases)save.fases={}}catch(e){}
 function gravar(){try{localStorage.setItem(SAVE,JSON.stringify(save))}catch(e){}}
 
@@ -229,7 +229,7 @@ function marAchar(x,y){let best=null,bd=1e9;for(let j=0;j<N;j++)for(let i=0;i<N;
 
 function novaFase(estado){
   G={t:0,state:estado||'jogo',score:0,lives:3,livesLost:0,delivered:0,housesLost:0,ents:[],items:[],ps:[],es:[],fx:[],decor:[],
-     msgs:[],msg:null,dica:null,dicaT:0,dicasVistas:{},shake:0,deathT:0,winT:0,mapa:false,bossSpawned:false,boss:null,gerador:null,lowFuelAvisado:false,
+     msgs:[],msg:null,dica:null,dicaT:0,dicasVistas:{},dicasFila:[],dicaFixa:false,banner:null,zonasVistas:{},marcas:[],bossMetade:false,shake:0,deathT:0,winT:0,mapa:false,bossSpawned:false,boss:null,gerador:null,lowFuelAvisado:false,
      obj:{radio:{nome:'Calar o rádio',desc:'Destrua as 3 antenas no morro de pedra (oeste).',done:false},
           vila:{nome:'Resgate na vila',desc:'Leve 6 moradores até a base H.',done:false},
           farol:{nome:'Apagar o farol falso',desc:'Destrua o gerador ao pé do farol (norte).',done:false},
@@ -269,18 +269,33 @@ function novaFase(estado){
   G.decor.push({k:'farol',x:30.5,y:6.5});G.decor.push({k:'hangar',x:35.4,y:53});
 }
 
+// ===================== Áreas da ilha (nome na tela + rádio na primeira visita) =====================
+const ZONAS=[
+  {id:'morro',nome:'MORRO DAS ANTENAS',sub:'Objetivo: derrubar as 3 antenas',x:19.5,y:30.5,r:6,
+   falas:['Iara: Estou vendo as antenas. Elas mandam ordens para os robôs.','Base: Cuidado com a torre de canhão perto delas.']},
+  {id:'vila',nome:'VILA COQUEIRAL',sub:'Objetivo: levar 6 moradores até a base',x:45,y:32,r:6.5,
+   falas:['Morador: Socorro! Os robôs cercaram a vila!','Base: Atire só nos robôs. Foguete perto das casas pode derrubá-las.']},
+  {id:'farol',nome:'FAROL DA PONTA NORTE',sub:'Objetivo: destruir o gerador do farol',x:30.5,y:11,r:6.5,
+   falas:['Iara: A luz vermelha do farol está chamando mais robôs!','Base: O gerador azul fica ao pé do farol. Ele aguenta muitos tiros.']},
+];
+
 // ===================== Mensagens =====================
 function radio(txt,dur){G.msgs.push({txt,dur:dur||3.6})}
-function dica(chave,txt){if(G.dicasVistas[chave])return;G.dicasVistas[chave]=1;G.dica=txt;G.dicaT=5}
-function aviso(txt){G.dica=txt;G.dicaT=2.2}
+function dica(chave,txt){if(G.dicasVistas[chave])return;G.dicasVistas[chave]=1;if(G.dicaT>1.5&&G.dicaFixa)G.dicasFila.push(txt);else{G.dica=txt;G.dicaT=5.5;G.dicaFixa=true}}
+function aviso(txt){if(G.dicaFixa&&G.dicaT>1.5)return;G.dica=txt;G.dicaT=2.2;G.dicaFixa=false}
 function txtFx(x,y,z,txt,cor){G.fx.push({k:'txt',x,y,z,txt,cor:cor||'#fff',t:0,max:1.2})}
 
 // ===================== Efeitos =====================
 function boom(x,y,z,tam,som){
   if(G.fx.length>500)G.fx.splice(0,100);
   G.fx.push({k:'boom',x,y,z,t:0,max:.45+tam*.15,r:tam});
-  for(let k=0;k<4+tam*4;k++)G.fx.push({k:'fumo',x:x+(R()-.5)*tam*.6,y:y+(R()-.5)*tam*.6,z:z+R()*6,vz:8+R()*10,t:-R()*.2,max:1+R()*.8,r:2+tam*1.5});
+  if(tam>=1.4)G.fx.push({k:'anel',x,y,z:Math.min(z,gz(x,y)+4),t:0,max:.35+tam*.05,r:.8+tam*.7,cor:'#fff3c4',a:.7});
+  if(!reduce&&tam>=1.4)G.fx.push({k:'clarao',x,y,z,t:0,max:.12});
+  for(let k=0;k<4+tam*4;k++)G.fx.push({k:'fumo',x:x+(R()-.5)*tam*.6,y:y+(R()-.5)*tam*.6,z:z+R()*6,vz:8+R()*10,t:-R()*.2,max:1+R()*.8,r:2+tam*1.5,escuro:tam>=2?1:0});
   for(let k=0;k<3+tam*3;k++){const a=R()*TAU,s=1+R()*2*tam;G.fx.push({k:'faisca',x,y,z,vx:Math.cos(a)*s,vy:Math.sin(a)*s,vz:20+R()*40,t:0,max:.6+R()*.5})}
+  if(tam>=2)for(let k=0;k<tam*2;k++){const a=R()*TAU,s=.8+R()*1.6;G.fx.push({k:'faisca',caco:1,x,y,z,vx:Math.cos(a)*s,vy:Math.sin(a)*s,vz:30+R()*30,t:0,max:1+R()*.6})}
+  // marca queimada no chão (as mais antigas somem)
+  if(tam>=1.4&&z<gz(x,y)+16){G.marcas.push({x,y,r:.35+tam*.22,a:R()*TAU});if(G.marcas.length>70)G.marcas.shift()}
   G.shake=Math.max(G.shake,tam*1.6);if(som!==false)SOM.boom(Math.min(.6,.2+tam*.12));
 }
 
@@ -295,6 +310,7 @@ function hurt(e,d,explosivo){
 }
 function kill(e){
   e.alive=false;const T=TIPOS[e.k],z=T.ar?ALT-6:gz(e.x,e.y)+4;
+  if(!T.ar&&e.k!=='sentinela')e.fogoT=T.forte||e.k==='gerador'?14:8;
   boom(e.x,e.y,z,e.k==='chefe'?5:T.forte||e.k==='gerador'?3:e.k==='sentinela'||e.k==='drone'?1:2);
   if(T.pts){G.score+=T.pts;txtFx(e.x,e.y,z+14,'+'+T.pts,'#ffc24b')}
   if(e.k==='casa'){G.housesLost++;G.obj.semDanos.done=false;G.score=Math.max(0,G.score-500);txtFx(e.x,e.y,z+14,'-500','#ff7a6b');radio('Base: Cuidado! Uma casa da vila foi destruída.')}
@@ -304,7 +320,7 @@ function kill(e){
   if(e.k==='chefe'){for(let k=0;k<6;k++)setTimeout(()=>G&&boom(e.x+(R()-.5)*3,e.y+(R()-.5)*3,gz(e.x,e.y)+10+R()*14,3),k*220)}
   checarObjetivos();
 }
-function completar(id){const o=G.obj[id];if(o.done)return;o.done=true;G.score+=1000;SOM.objetivo();radio('Objetivo concluído: '+o.nome+'!',3.2)}
+function completar(id){const o=G.obj[id];if(o.done)return;o.done=true;G.score+=1000;SOM.objetivo();G.banner={txt:'OBJETIVO CONCLUÍDO',sub:o.nome+'  ·  +1000 pontos',t:0}}
 function checarObjetivos(){
   const O=G.obj;
   if(!O.radio.done&&!G.ents.some(e=>e.k==='antena'&&e.alive))completar('radio');
@@ -315,6 +331,7 @@ function checarObjetivos(){
 }
 function spawnBoss(){
   G.bossSpawned=true;G.boss=add('chefe',30.5,16,{st:'surgir',stT:3,armA:0,cd:0});
+  setTimeout(()=>{if(G&&G.boss)G.banner={txt:'ALERTA: GUARDIÃO DO FAROL',sub:'Destrua o robô gigante perto do farol',t:0}},3300);
   radio('Base: Alerta! Algo enorme está saindo do chão perto do farol!',4);
   radio('Base: É o Guardião do Farol. O núcleo no peito só abre depois de cada ataque.',4.5);
   radio('Base: Mandamos suprimentos ao sul dele. Boa sorte, Iara!',3.5);
@@ -322,7 +339,8 @@ function spawnBoss(){
 }
 function dano(d){
   if(!h.vivo||h.inv>0||G.winT>0)return;
-  h.armor-=d;h.dmgFlash=.15;G.shake=Math.max(G.shake,2);SOM.dano();
+  if(save.facil)d*=.55;
+  h.armor-=d;h.dmgFlash=.15;h.dmgVinheta=.35;G.shake=Math.max(G.shake,2);SOM.dano();
   if(h.armor<=0){h.armor=0;cair()}
 }
 function cair(){
@@ -360,7 +378,7 @@ function updateHeli(dt){
   h.x=clamp(h.x+h.vx*dt,-3,N+3);h.y=clamp(h.y+h.vy*dt,-3,N+3);
   const spd=Math.hypot(h.vx,h.vy);
   h.rotor+=dt*(28+spd*2);
-  if(h.inv>0)h.inv-=dt;if(h.dmgFlash>0)h.dmgFlash-=dt;
+  if(h.inv>0)h.inv-=dt;if(h.dmgFlash>0)h.dmgFlash-=dt;if(h.dmgVinheta>0)h.dmgVinheta-=dt;
   // Base: pousar, entregar, abastecer
   const naBase=dist(h.x,h.y,BASE.x,BASE.y)<1.5&&spd<1.3;
   if(naBase&&!h.landed){h.landed=true;if(h.aboard.length)SOM.pega()}
@@ -368,14 +386,20 @@ function updateHeli(dt){
   if(h.landed){
     if(h.aboard.length){const n=h.aboard.length;G.delivered+=n;G.score+=500*n;txtFx(h.x,h.y,20,'+'+(500*n),'#7be08a');h.aboard=[];radio(`Base: Moradores a salvo! ${Math.min(6,G.delivered)}/6`);checarObjetivos()}
     h.fuel=Math.min(100,h.fuel+12*dt);h.armor=Math.min(100,h.armor+6*dt);
+    // a base também recarrega a munição aos poucos
+    h.rearm=(h.rearm||0)+dt;if(h.rearm>=.25){h.rearm=0;h.gun=Math.min(400,h.gun+10);h.cargaR=(h.cargaR||0)+1;
+      if(h.cargaR%2===0)h.roc=Math.min(24,h.roc+1);if(h.cargaR%8===0)h.mis=Math.min(6,h.mis+1)}
     if(h.fuel>=20)G.lowFuelAvisado=false;
-  }else h.fuel-=.2*dt;
+  }else h.fuel-=.2*(save.facil?.6:1)*dt;
   // Combustível
   if(h.fuel<=0){h.fuel=0;if(h.emerg===0)radio('Iara: Sem combustível! Descendo... preciso de um galão!',3);h.emerg+=dt;if(h.emerg>=5){cair();return}}
   else h.emerg=0;
   if(h.fuel<20&&!h.landed&&!G.lowFuelAvisado){G.lowFuelAvisado=true;SOM.alarme();radio('Base: Combustível baixo! Pegue um galão amarelo ou pouse na base.')}
   if(h.fuel<20&&!h.landed&&Math.floor(G.t*1.5)!==Math.floor((G.t-dt)*1.5))SOM.aviso();
-  const zAlvo=h.landed?7:h.emerg>0?Math.max(6,ALT*(1-h.emerg/5)):ALT;
+  const zAlvo=h.landed?7:h.emerg>0?Math.max(6,ALT*(1-h.emerg/5)):ALT+Math.sin(G.t*2.2)*1.2-(h.winch?4:0);
+  // vento do rotor: ondas na água e poeira na terra
+  if(!h.landed){h.ventoT=(h.ventoT||0)-dt;if(h.ventoT<=0){h.ventoT=.28-Math.min(.15,spd*.03);
+    const t=isLand(h.x,h.y);G.fx.push({k:'anel',x:h.x+(R()-.5)*.4,y:h.y+(R()-.5)*.4,z:gz(h.x,h.y),t:0,max:.9,r:1.4,cor:t?'#d8c79a':'#cfeefc',a:t?.25:.35})}}
   h.z=lerp(h.z,zAlvo+gz(h.x,h.y)*.5,1-Math.exp(-4*dt));
   // Fumaça com blindagem baixa
   if(h.armor<35){h.smokeT-=dt;if(h.smokeT<=0){h.smokeT=.12;G.fx.push({k:'fumo',x:h.x-Math.cos(h.a)*.5,y:h.y-Math.sin(h.a)*.5,z:h.z,vz:6,t:0,max:1,r:2.5})}}
@@ -383,29 +407,38 @@ function updateHeli(dt){
   if(want.winch){
     if(h.winch){h.winch=0}
     else if(h.landed)aviso('Você está na base: decole para usar o guincho.');
-    else if(spd<1.6){h.winch=1;h.wLen=0;h.wT=0;SOM.guincho()}
+    else if(spd<2.4){h.winch=1;h.wLen=0;h.wT=0;SOM.guincho()}
     else aviso('Vá mais devagar para baixar o guincho.');
   }
   if(h.winch){
     h.wLen=Math.min(1,h.wLen+dt*3);
-    if(spd>2.4){h.winch=0;aviso('Guincho recolhido: você acelerou.')}
-    let alvo=null,bd=.85;for(const it of G.items){const d=dist(h.x,h.y,it.x,it.y);if(d<bd){bd=d;alvo=it}}
+    if(spd>3.2){h.winch=0;aviso('Guincho recolhido: você acelerou.')}
+    let alvo=null,bd=1.15;for(const it of G.items){const d=dist(h.x,h.y,it.x,it.y);if(d<bd){bd=d;alvo=it}}
     if(alvo!==h.wTarget){h.wTarget=alvo;h.wT=0}
+    // ajuda: o helicóptero se encaixa sozinho em cima do que vai pegar
+    if(alvo){const k2=1-Math.exp(-5*dt);h.x+=(alvo.x-h.x)*k2*.6;h.y+=(alvo.y-h.y)*k2*.6;h.vx*=1-k2*.5;h.vy*=1-k2*.5}
     if(alvo&&h.wLen>=1){
       if(alvo.k==='pessoa'&&h.aboard.length>=3){aviso('Cabem só 3 pessoas. Leve-as até a base (H).')}
       else{h.wT+=dt;const need=alvo.k==='pessoa'?1.5:.8;
         if(h.wT>=need){pegar(alvo);h.winch=0;h.wT=0;h.wTarget=null}}
     }
   }else{h.wTarget=null;h.wT=0;h.wLen=Math.max(0,h.wLen-dt*4)}
-  // Dica do guincho perto de um item
-  if(!h.winch)for(const it of G.items)if(dist(h.x,h.y,it.x,it.y)<2.2){dica('guincho',touchUI?'Fique parado em cima e toque em GUINCHO para pegar.':'Fique parado em cima e aperte L (ou E) para usar o guincho.');break}
+  // Dicas do tutorial (cada uma aparece uma vez só, na hora certa)
+  if(!h.winch)for(const it of G.items)if(dist(h.x,h.y,it.x,it.y)<2.2){dica('guincho',touchUI?'Pare em cima e toque em GUINCHO: o helicóptero se encaixa sozinho.':'Pare em cima e aperte L (ou E): o helicóptero se encaixa sozinho.');break}
+  if(G.t>2&&dist(h.x,h.y,BASE.x,BASE.y)>3)dica('mover',touchUI?'Siga a seta amarela até o objetivo mais perto.':'Siga a seta amarela até o objetivo mais perto. Shift voa de lado.');
+  for(const e of G.ents){if(!e.alive||!TIPOS[e.k].inimigo)continue;const d=dist(h.x,h.y,e.x,e.y);
+    if(d<10)dica('atirar',touchUI?'Segure MET. para atirar: a mira trava sozinha no inimigo.':'Segure Espaço para atirar: a mira trava sozinha no inimigo.');
+    if(d<12&&TIPOS[e.k].forte&&e.k!=='chefe')dica('forte',touchUI?'Inimigo forte! Use FOGUETE e MÍSSIL. Fuja quando a luz vermelha piscar.':'Inimigo forte! Use foguete (J) e míssil (K). Fuja quando a luz vermelha piscar.')}
+  if(h.fuel<55)dica('comb','O combustível acaba aos poucos. Galões amarelos ou pousar na base H enchem o tanque.');
+  if(h.armor<60)dica('kit','Blindagem baixa: pegue um kit azul ou pouse na base H para consertar.');
+  if(h.gun<120)dica('muni','Munição acabando: caixas verdes recarregam. A base H também recarrega.');
   // Armas (não atiram com o guincho baixado)
   h.cdGun-=dt;h.cdRoc-=dt;h.cdMis-=dt;
   const atira=(keys.Space||tGun);
   if(h.winch){if(atira||want.roc||want.mis)aviso('Recolha o guincho para atirar.')}
   else{
     if(atira&&h.cdGun<=0){
-      if(h.gun>0){h.cdGun=.1;h.gun--;const t=alvoAuto(.27,9,false);let a=t?Math.atan2(t.y-h.y,t.x-h.x):h.a;a+=(R()-.5)*.06;
+      if(h.gun>0){h.cdGun=.1;h.gun--;h.muzzle=.05;const t=alvoAuto(.27,9,false);let a=t?Math.atan2(t.y-h.y,t.x-h.x):h.a;a+=(R()-.5)*.06;
         G.ps.push({k:'bala',x:h.x+Math.cos(h.a)*.6,y:h.y+Math.sin(h.a)*.6,vx:Math.cos(a)*14,vy:Math.sin(a)*14,t:0,max:.62,z0:h.z-2});SOM.tiro()}
       else if(h.cdGun<=-1){h.cdGun=0;aviso('Metralhadora sem balas: pegue uma caixa verde.')}
     }
@@ -422,7 +455,7 @@ function pegar(it){
   if(it.k==='galao'){h.fuel=Math.min(100,h.fuel+35);h.emerg=0}
   if(it.k==='kit')h.armor=Math.min(100,h.armor+30);
   if(it.k==='muni'){h.gun=Math.min(400,h.gun+150);h.roc=Math.min(24,h.roc+8);h.mis=Math.min(6,h.mis+2)}
-  if(it.k==='pessoa'){h.aboard.push(it);if(h.aboard.length>=3)radio('Iara: A bordo cheio! Voltando para a base (H).');else dica('pessoa','Leve os moradores até a base (H) e pouse em cima dela.')}
+  if(it.k==='pessoa'){h.aboard.push(it);txtFx(it.x,it.y,gz(it.x,it.y)+24,['Obrigado!','Valeu, Iara!','Ufa!','Que alívio!'][Math.floor(R()*4)],'#8fd8ff');if(h.aboard.length>=3)radio('Iara: A bordo cheio! Voltando para a base (H).');else dica('pessoa','Leve os moradores até a base (H) e pouse em cima dela.')}
   txtFx(h.x,h.y,h.z+6,NOME_ITEM[it.k],'#bff7d0');
 }
 
@@ -517,8 +550,10 @@ function updateChefe(e,dt){
   else if(e.st==='ima'){if(e.stT<=0){e.st='aberto';e.stT=4;e.prox='misseis';e.zap=0}}
   else if(e.st==='misseis'){e.mT=(e.mT||0)-dt;if(e.mT<=0&&e.nm>0&&h.vivo){e.nm--;e.mT=.45;G.es.push({k:'missil',chefe:1,x:e.x,y:e.y,z:gz(e.x,e.y)+26,a:Math.atan2(h.y-e.y,h.x-e.x)+(R()-.5),t:0,hp:4,max:4,r:.3,alive:true});SOM.missil()}
     if(e.stT<=0){e.st='aberto';e.stT=4;e.prox='ima'}}
-  else if(e.st==='aberto'){if(e.stT<=0){if(e.prox==='misseis'){e.st='misseis';e.stT=2.4;e.nm=3;e.mT=.6;e.warnT=.6;SOM.aviso()}else{e.st='ima';e.stT=4}}}
+  else if(e.st==='aberto'){if(e.stT<=0){const f2=e.hp<e.max/2;if(e.prox==='misseis'){e.st='misseis';e.stT=f2?3:2.4;e.nm=f2?5:3;e.mT=.6;e.warnT=.6;SOM.aviso()}else{e.st='ima';e.stT=f2?4.5:4}}}
   if(e.warnT>0)e.warnT-=dt;
+  if(!G.bossMetade&&e.hp<e.max/2){G.bossMetade=true;radio('Base: Ele está pela metade! Agora vai soltar mais mísseis. Atire neles!',4)}
+  if(e.st==='aberto'&&!G.dicasVistas.nucleo){dica('nucleo','O núcleo verde abriu! Use tudo agora: foguetes e mísseis fazem muito dano.')}
 }
 
 // ===================== Laço principal =====================
@@ -527,6 +562,13 @@ function update(dt){
   if(G.msg){G.msg.t+=dt;if(G.msg.t>G.msg.dur)G.msg=null}
   if(!G.msg&&G.msgs.length){G.msg=Object.assign(G.msgs.shift(),{t:0});SOM.radio()}
   if(G.dicaT>0)G.dicaT-=dt;
+  if(G.dicaT<=0&&G.dicasFila.length){G.dica=G.dicasFila.shift();G.dicaT=5.5;G.dicaFixa=true}
+  if(G.banner)G.banner.t+=dt;
+  // chegar numa área nova mostra o nome dela e uma fala no rádio
+  for(const z of ZONAS)if(!G.zonasVistas[z.id]&&h.vivo&&dist(h.x,h.y,z.x,z.y)<z.r){G.zonasVistas[z.id]=1;G.banner={txt:z.nome,sub:z.sub,t:0};z.falas.forEach(f=>radio(f,3.8))}
+  // escombros queimando soltam fumaça
+  for(const e of G.ents)if(!e.alive&&e.fogoT>0){e.fogoT-=dt;e.fumoT=(e.fumoT||0)-dt;if(e.fumoT<=0&&vis(e.x,e.y)){e.fumoT=.18+R()*.15;G.fx.push({k:'fumo',x:e.x+(R()-.5)*.4,y:e.y+(R()-.5)*.4,z:gz(e.x,e.y)+3,vz:9,t:0,max:1.8,r:2,escuro:1})}}
+  if(h.muzzle>0)h.muzzle-=dt;
   updateHeli(dt);
   updateEnts(dt);
   updateTiros(dt);
@@ -722,6 +764,7 @@ function drawHeli(){
   isoAt(h.x,h.y,zr);ctx.rotate(h.rotor);ctx.scale(HS,HS);ctx.fillStyle='#22262d';ctx.fillRect(-1.05,-.04,2.1,.08);ctx.fillRect(-.04,-1.05,.08,2.1);
   ctx.fillStyle='#4b4f58';ctx.fillRect(-.08,-.08,.16,.16);reset();
   if(h.emerg>0&&Math.sin(anim*12)>0)luz(scr(h.x,h.y,h.z+6),3,'#ff2a1f',1);
+  if(h.muzzle>0){const m=scr(h.x+Math.cos(h.a)*.9,h.y+Math.sin(h.a)*.9,h.z-2);luz(m,4+R()*2,'#ffe9a0',.9);luz(m,2,'#fff',1)}
 }
 function drawHeliSombra(){
   if(!h.vivo)return;
@@ -748,8 +791,10 @@ function drawTiro(s,meu){
 function drawFx(f){
   const p=scr(f.x,f.y,f.z),k=f.t/f.max;if(k<0)return;
   if(f.k==='boom'){const r=(4+f.r*6)*(.4+k);ctx.globalAlpha=1-k;elipse(p[0],p[1],r,r*.8,k<.3?'#fff3b0':'#ff9a3c');elipse(p[0],p[1],r*.6,r*.5,'#fff7d6');ctx.globalAlpha=1}
-  else if(f.k==='fumo'){ctx.globalAlpha=.45*(1-k);elipse(p[0],p[1],f.r*(1+k*1.5),f.r*(1+k*1.5),'#565656');ctx.globalAlpha=1}
-  else if(f.k==='faisca'){ctx.fillStyle=k<.5?'#ffe08a':'#ff7a3c';ctx.fillRect(p[0]-1,p[1]-1,2,2)}
+  else if(f.k==='fumo'){ctx.globalAlpha=(f.escuro?.55:.45)*(1-k);elipse(p[0],p[1],f.r*(1+k*1.5),f.r*(1+k*1.5),f.escuro?'#2e2b2a':'#565656');ctx.globalAlpha=1}
+  else if(f.k==='faisca'){if(f.caco){ctx.fillStyle='#3b3430';ctx.fillRect(p[0]-1.5,p[1]-1.5,3,3)}else{ctx.fillStyle=k<.5?'#ffe08a':'#ff7a3c';ctx.fillRect(p[0]-1,p[1]-1,2,2)}}
+  else if(f.k==='anel'){ctx.globalAlpha=f.a*(1-k);ctx.strokeStyle=f.cor;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(p[0],p[1],f.r*HW*(.3+k),f.r*HH*(.3+k),0,0,TAU);ctx.stroke();ctx.globalAlpha=1}
+  else if(f.k==='clarao'){}
   else if(f.k==='txt'){ctx.globalAlpha=1-k*k;ctx.font=F(9,1);ctx.textAlign='center';ctx.fillStyle='#000';ctx.fillText(f.txt,p[0]+1,p[1]+1);ctx.fillStyle=f.cor;ctx.fillText(f.txt,p[0],p[1]);ctx.globalAlpha=1;ctx.textAlign='left'}
 }
 function drawMar(){
@@ -767,7 +812,8 @@ function render(){
   const tx=(h.x-h.y)*HW+(h.vx-h.vy)*HW*.45,ty=(h.x+h.y)*HH-ALT*.6+(h.vx+h.vy)*HH*.45;
   if(G.state==='capa'||!render.ok){camX=tx;camY=ty;render.ok=true}else{camX=lerp(camX,tx,.08);camY=lerp(camY,ty,.08)}
   shX=shY=0;if(G.shake>0&&!reduce){shX=(R()-.5)*G.shake*2;shY=(R()-.5)*G.shake*2}
-  reset();drawMar();drawBase();
+  reset();drawMar();drawMarcas();drawBase();
+  for(const f of G.fx)if(f.k==='anel'&&f.cor!=='#fff3c4'&&vis(f.x,f.y))drawFx(f);
   drawHeliSombra();
   for(const e of G.ents)if(e.alive&&e.k==='drone'&&vis(e.x,e.y))sombra(e.x,e.y,.35);
   // objetos no chão, ordenados pela profundidade
@@ -784,12 +830,44 @@ function render(){
   for(const s of G.es)if(vis(s.x,s.y))drawTiro(s,false);
   for(const s of G.ps)if(vis(s.x,s.y))drawTiro(s,true);
   drawGuincho();drawHeli();
-  for(const f of G.fx)if(f.k!=='fumo'&&vis(f.x,f.y))drawFx(f);
+  for(const f of G.fx)if(f.k!=='fumo'&&!(f.k==='anel'&&f.cor!=='#fff3c4')&&vis(f.x,f.y))drawFx(f);
   reset();
+  drawNuvens();
   if(G.state==='capa'){drawCapa();return}
-  if(G.state==='jogo'||G.state==='pausa'){drawSeta();drawHUD()}
+  // clarão rápido das explosões grandes
+  for(const f of G.fx)if(f.k==='clarao'){ctx.globalAlpha=.18*(1-f.t/f.max);ctx.fillStyle='#fff6dc';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
+  if(G.state==='jogo'||G.state==='pausa'){drawMira();drawSeta();drawVinheta();drawHUD()}
   if(G.mapa)drawMapaGrande();
+  if(touchUI&&stick.id===null&&G.state==='jogo'&&!G.mapa&&G.t<25){ctx.globalAlpha=.18;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(90,H-80,26,0,TAU);ctx.stroke();
+    ctx.globalAlpha=.5;ctx.font=F(9,1);ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText('arraste aqui',90,H-44);ctx.textAlign='left';ctx.globalAlpha=1}
   if(stick.id!==null){ctx.globalAlpha=.35;elipse(stick.ox,stick.oy,26,26,'#fff');ctx.globalAlpha=.6;elipse(stick.ox+stick.x*22,stick.oy+stick.y*22,11,11,'#fff');ctx.globalAlpha=1}
+}
+function drawMarcas(){
+  for(const m of G.marcas){if(!vis(m.x,m.y))continue;const p=scr(m.x,m.y,gz(m.x,m.y));ctx.globalAlpha=.4;
+    elipse(p[0],p[1],m.r*HW,m.r*HH,'#1e1915');ctx.globalAlpha=.25;elipse(p[0]+Math.cos(m.a)*3,p[1]+Math.sin(m.a),m.r*HW*.6,m.r*HH*.5,'#120f0d');ctx.globalAlpha=1}
+}
+// sombras de nuvens passando devagar sobre a ilha
+const NUVENS=[[8,20,5],[30,4,6],[50,40,4.5],[20,50,5.5],[44,14,4]];
+function drawNuvens(){
+  if(reduce)return;const dx=(anim*.35)%80;
+  for(const[x0,y0,r]of NUVENS){const x=((x0+dx)%80)-8,y=y0+dx*.3%80;const p=scr(x,((y%72)+72)%72-4,0);
+    ctx.globalAlpha=.09;elipse(p[0],p[1],r*HW*1.6,r*HH*1.6,'#06121b');elipse(p[0]+r*9,p[1]-r*3,r*HW,r*HH,'#06121b');ctx.globalAlpha=1}
+}
+// colchetes em volta do inimigo que a metralhadora vai acertar; vermelho = míssil travado
+function cantos(p,r,cor){ctx.strokeStyle=cor;ctx.lineWidth=1.5;const l=4;ctx.beginPath();
+  for(const[sx,sy]of[[-1,-1],[1,-1],[1,1],[-1,1]]){const x=p[0]+sx*r,y=p[1]+sy*r*.8;ctx.moveTo(x,y-sy*l);ctx.lineTo(x,y);ctx.lineTo(x-sx*l,y)}ctx.stroke()}
+function drawMira(){
+  if(!h.vivo||h.winch||G.state!=='jogo')return;
+  const zz=e=>e.k==='missil'?e.z:TIPOS[e.k]&&TIPOS[e.k].ar?ALT-6:gz(e.x,e.y)+(e.k==='chefe'?24:8);
+  const tm=h.mis>0?alvoAuto(.87,14,true):null;
+  if(tm&&(TIPOS[tm.k].forte||tm.k==='gerador'||tm.k==='antena')){const p=scr(tm.x,tm.y,zz(tm));const s=tm.k==='chefe'?26:12+Math.sin(anim*8);cantos(p,s,'#ff5a4a')}
+  const tg=alvoAuto(.27,9,false);
+  if(tg&&tg!==tm){const p=scr(tg.x,tg.y,zz(tg));ctx.globalAlpha=.85;cantos(p,9,'#fff4a3');ctx.globalAlpha=1}
+}
+function drawVinheta(){
+  const a=Math.max(h.dmgVinheta>0?h.dmgVinheta*1.6:0,h.vivo&&h.armor<30?.18+.12*Math.sin(anim*6):0);if(a<=0)return;
+  const g=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,W*.62);g.addColorStop(0,'rgba(255,30,20,0)');g.addColorStop(1,`rgba(255,30,20,${Math.min(.55,a)})`);
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
 }
 function drawEscombro(e){const z=gz(e.x,e.y),p=scr(e.x,e.y,z);elipse(p[0],p[1],e.r*HW,e.r*HH,'rgba(25,20,18,.55)');ctx.fillStyle='#4a4038';ctx.fillRect(p[0]-4,p[1]-3,3,2);ctx.fillRect(p[0]+2,p[1]-2,4,2)}
 
@@ -837,14 +915,38 @@ function drawHUD(){
   drawMini(W-62,54,.875);
   // rádio
   const ry=touchUI?40:8;
-  if(G.msg){const m=G.msg,a=clamp(Math.min(m.t*4,(m.dur-m.t)*3),0,1);ctx.globalAlpha=a;ctx.font=F(10,1);const w=Math.min(W-300,ctx.measureText(m.txt).width+20);
-    painel(W/2-w/2,ry,w,20);ctx.fillStyle='#ffe7a8';ctx.textAlign='center';ctx.fillText(m.txt,W/2,ry+14,w-12);ctx.globalAlpha=1}
+  if(G.msg){const m=G.msg,a=clamp(Math.min(m.t*4,(m.dur-m.t)*3),0,1);ctx.globalAlpha=a;ctx.font=F(10,1);
+    // quem fala aparece colorido: Base (verde-água), Iara (âmbar), moradores (azul)
+    const i=m.txt.indexOf(': '),quem=i>0&&i<12?m.txt.slice(0,i):'',resto=quem?m.txt.slice(i+2):m.txt;
+    const corQ=quem==='Base'?'#2bd3c3':quem==='Iara'?'#ffc24b':'#8fd8ff';
+    const wq=quem?ctx.measureText(quem.toUpperCase()).width+10:0,w=Math.min(W-290,ctx.measureText(resto).width+wq+20),x=W/2-w/2;
+    painel(x,ry,w,20);ctx.textAlign='left';
+    if(quem){ctx.fillStyle=corQ;ctx.fillRect(x+4,ry+4,2,12);ctx.fillText(quem.toUpperCase(),x+9,ry+14)}
+    ctx.fillStyle='#ffe7a8';ctx.fillText(resto,x+9+wq,ry+14,w-wq-16);ctx.globalAlpha=1}
+  // nome da área ao chegar
+  if(G.banner&&G.banner.t<3.2){const b=G.banner,a=clamp(Math.min(b.t*3,(3.2-b.t)*2),0,1),y=touchUI?H*.3:H*.27;ctx.globalAlpha=a;ctx.textAlign='center';
+    ctx.font=F(20,1);ctx.fillStyle='#000';ctx.fillText(b.txt,W/2+2,y+2);ctx.fillStyle='#ffc24b';ctx.fillText(b.txt,W/2,y);
+    ctx.fillStyle='rgba(255,194,75,.6)';const lw=ctx.measureText(b.txt).width*.6*Math.min(1,b.t*2);ctx.fillRect(W/2-lw/2,y+6,lw,1);
+    ctx.font=F(10,1);ctx.fillStyle='#e6f2ff';ctx.fillText(b.sub,W/2,y+20);ctx.globalAlpha=1}
+  // barra de vida do chefe
+  const B=G.boss;if(B&&B.alive&&B.st!=='surgir'){const bw=220,bx=W/2-bw/2,by=touchUI?66:34;painel(bx-6,by-3,bw+12,24);ctx.font=F(8,1);ctx.textAlign='left';ctx.fillStyle='#ffb3a8';
+    ctx.fillText('GUARDIÃO DO FAROL',bx,by+7);ctx.textAlign='right';ctx.fillStyle=B.st==='aberto'?'#4dffb8':'#c9d6e0';ctx.fillText(B.st==='aberto'?'NÚCLEO ABERTO: ATIRE!':'BLINDADO',bx+bw,by+7);
+    ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(bx,by+11,bw,6);ctx.fillStyle=B.flash>0?'#fff':'#ff5a4a';ctx.fillRect(bx,by+11,bw*clamp(B.hp/B.max,0,1),6)}
+  drawObjetivosHUD();
   if(G.dicaT>0&&G.dica){ctx.globalAlpha=Math.min(1,G.dicaT*2);ctx.font=F(9,1);const w=Math.min(W-40,ctx.measureText(G.dica).width+18),y=touchUI?H-130:H-30;painel(W/2-w/2,y,w,18);ctx.fillStyle='#bff7d0';ctx.textAlign='center';ctx.fillText(G.dica,W/2,y+12,w-10);ctx.globalAlpha=1}
   ctx.textAlign='center';
   if(h.landed&&h.vivo){ctx.font=F(9,1);ctx.fillStyle='#7be08a';const p=scr(h.x,h.y,h.z+26);ctx.fillText('BASE: abastecendo',p[0],p[1])}
   if(h.emerg>0){ctx.font=F(14,1);ctx.fillStyle=Math.sin(anim*10)>0?'#ff3b2f':'#fff';ctx.fillText('SEM COMBUSTÍVEL! '+Math.ceil(5-h.emerg),W/2,H/2-60)}
   if(!h.vivo&&G.lives>0&&G.deathT>0){ctx.font=F(14,1);ctx.fillStyle='#fff';ctx.fillText('Novo helicóptero em '+Math.ceil(G.deathT)+'...',W/2,H/2)}
   ctx.textAlign='left';
+}
+function drawObjetivosHUD(){
+  const O=G.obj,ant=3-G.ents.filter(e=>e.k==='antena'&&e.alive).length;
+  const L=[[O.radio.done,`Antenas ${ant}/3`],[O.vila.done,`Moradores ${Math.min(6,G.delivered)}/6`+(h.aboard.length&&!O.vila.done?` (+${h.aboard.length})`:'')],[O.farol.done,'Gerador do farol'],
+    [O.chefe.done,G.bossSpawned?'Guardião do Farol':'??? (depois dos 3)']];
+  const y0=90;painel(6,y0,132,L.length*11+7);ctx.font=F(8,1);ctx.textAlign='left';
+  L.forEach(([ok,t],i)=>{const y=y0+11+i*11,bloq=i===3&&!G.bossSpawned;ctx.fillStyle=ok?'#7be08a':bloq?'rgba(201,214,224,.4)':'#ffc24b';ctx.fillText(ok?'✔':bloq?'·':'○',12,y);
+    ctx.fillStyle=ok?'rgba(123,224,138,.75)':bloq?'rgba(201,214,224,.4)':'#e6edf3';ctx.fillText(t,24,y)});
 }
 function drawMini(ox,oy,k,grande){
   ctx.save();ctx.setTransform(k,k*.5,-k,k*.5,ox,oy);ctx.globalAlpha=grande?1:.92;ctx.drawImage(mini,0,0);ctx.restore();
@@ -884,13 +986,16 @@ function telaTitulo(){
   <div class="itens"><span><i class="dot" style="background:#ffd23f"></i>Galão: combustível</span><span><i class="dot" style="background:#3fbf5a"></i>Munição</span><span><i class="dot" style="background:#3f8bff"></i>Conserto</span><span><i class="dot" style="background:#7ff2ff"></i>Morador</span></div>
   <p>Cuide do <b>combustível</b>: pouse na base <b>H</b> para abastecer e entregar quem você resgatou.</p>
   ${save.fases[FASE]?`<p>${recordeTxt()}</p>`:''}
-  <div class="linha"><button class="go" data-act="go">Decolar</button></div><p style="font-size:.8rem">Versão ${VERSAO}</p>`,{go:iniciar});
+  <div class="linha"><button class="go" data-act="go">Decolar</button><button class="sec" data-act="facil">Modo fácil: ${save.facil?'ligado':'desligado'}</button></div>
+  <p style="font-size:.8rem">${save.facil?'Modo fácil: o helicóptero leva quase metade do dano e gasta menos combustível. ':''}Versão ${VERSAO}</p>`,{go:iniciar,facil:()=>{save.facil=!save.facil;gravar();telaTitulo()}});
 }
 function iniciar(){
   novaFase('jogo');esconderCard();MUS.step=0;
   radio('Base: Libélula, aqui é a Base Basalto. A ilha foi tomada pela Legião.',4);
-  radio('Base: Derrube as antenas, resgate os moradores e apague o farol falso.',4);
-  radio('Base: Siga a seta amarela. Galões amarelos dão combustível.',4);
+  radio('Iara: Entendido, Base. Libélula decolando!',3);
+  radio('Base: São 3 tarefas, na ordem que quiser. A lista fica à esquerda.',4.2);
+  radio('Base: Siga a seta amarela. Volte aqui para abastecer e recarregar.',4.2);
+  G.dica=touchUI?'Arraste o dedo no lado esquerdo da tela para pilotar.':'Use WASD ou as setas para pilotar o helicóptero.';G.dicaT=6;G.dicaFixa=true;G.dicasVistas.inicio=1;
 }
 function listaObjetivos(){return`<ul class="obj">${Object.values(G.obj).map(o=>{const cls=o.opcional?(o.done?'ok':'x'):(o.done?'ok':'no'),ic=o.opcional?(o.done?'✔':'✘'):(o.done?'✔':'○');
   return`<li><span class="${cls}">${ic}</span><span><b>${o.nome}</b>${o.opcional?' (opcional)':''}: ${o.desc}</span></li>`}).join('')}</ul>`}
@@ -898,14 +1003,16 @@ function pausar(){
   if(!G||G.state!=='jogo')return;G.state='pausa';G.mapa=false;for(const k in keys)keys[k]=false;tGun=false;stick.id=null;
   showCard(`<h2>Pausa</h2>${listaObjetivos()}<p>Tempo: <b>${mmss(G.t)}</b> · Pontos: <b>${G.score}</b> · Vidas: <b>${G.lives}</b></p>
   <div class="linha"><button class="go" data-act="cont">Continuar</button><button class="sec" data-act="re">Recomeçar a fase</button></div>
-  <div class="linha"><button class="sec" data-act="som">Som: ${save.som?'ligado':'desligado'}</button><button class="sec" data-act="mus">Música: ${save.musica?'ligada':'desligada'}</button></div>`,
-  {cont:continuar,re:iniciar,som:()=>{save.som=!save.som;gravar();aplicarSom();G.state='jogo';pausar()},mus:()=>{save.musica=!save.musica;gravar();aplicarSom();G.state='jogo';pausar()}});
+  <div class="linha"><button class="sec" data-act="som">Som: ${save.som?'ligado':'desligado'}</button><button class="sec" data-act="mus">Música: ${save.musica?'ligada':'desligada'}</button><button class="sec" data-act="facil">Modo fácil: ${save.facil?'ligado':'desligado'}</button></div>`,
+  {cont:continuar,re:iniciar,facil:()=>{save.facil=!save.facil;gravar();G.state='jogo';pausar()},som:()=>{save.som=!save.som;gravar();aplicarSom();G.state='jogo';pausar()},mus:()=>{save.musica=!save.musica;gravar();aplicarSom();G.state='jogo';pausar()}});
 }
 function continuar(){G.state='jogo';esconderCard()}
+const DICAS_FIM=['Pouse na base H sempre que puder: ela enche o tanque, conserta e recarrega a munição.','Quando a luz vermelha piscar num inimigo, saia da frente: o ataque forte vem logo depois.',
+  'Mísseis seguem o alvo sozinhos e são ótimos contra torres e lançadores.','Os mísseis inimigos podem ser derrubados com a metralhadora.','O modo fácil (na tela inicial ou na pausa) diminui o dano que o helicóptero leva.'];
 function fimDeJogo(){
   G.state='fim';
   showCard(`<p class="tag">Missão fracassada</p><h2>Libélula abatido</h2><p>Os três helicópteros caíram. Veja o que ficou feito:</p>${listaObjetivos()}
-  <p>Pontos: <b>${G.score}</b> · Tempo: <b>${mmss(G.t)}</b></p><div class="linha"><button class="go" data-act="re">Tentar de novo</button><button class="sec" data-act="menu">Início</button></div>`,{re:iniciar,menu:telaTitulo});
+  <p>Pontos: <b>${G.score}</b> · Tempo: <b>${mmss(G.t)}</b></p><p><b>Dica:</b> ${DICAS_FIM[Math.floor(R()*DICAS_FIM.length)]}</p><div class="linha"><button class="go" data-act="re">Tentar de novo</button><button class="sec" data-act="menu">Início</button></div>`,{re:iniciar,menu:telaTitulo});
 }
 function vitoria(){
   G.state='fim';const bonus=Math.round((h.armor+h.fuel)*10);G.score+=bonus;

@@ -1,10 +1,10 @@
 # GDD — Hélice de Aço
 
-**Versão do documento:** 0.3
+**Versão do documento:** 0.4
 
-**Versão do jogo:** 0.1.0
+**Versão do jogo:** 0.2.0
 
-**Data:** 2 de dezembro de 2026
+**Data:** 3 de dezembro de 2026
 
 **Autor e propriedade intelectual:** Heberson Miliano / Portal Pixel
 
@@ -246,6 +246,13 @@ Voo, três armas, guincho, os seis inimigos, Fase 1 completa com chefe, HUD, min
 
 Ajuste de dificuldade, efeitos de tela (tremor leve nas explosões), música, tela de briefing com rádio e tutorial de 1 minuto no início da Fase 1.
 
+Feito na versão 0.2.0 (a Fase 1 passa a ser o modelo para as próximas):
+
+- **Controles:** o helicóptero balança de leve no ar; o guincho desce até mais rápido e encaixa o helicóptero sozinho em cima do item; clarão no cano da metralhadora; colchetes amarelos mostram o alvo da metralhadora e vermelhos mostram o míssil travado; no celular, um círculo mostra onde arrastar.
+- **Visual:** explosões com onda de choque, clarão e pedaços; marcas queimadas no chão; escombros soltando fumaça; vento do rotor faz ondas na água e poeira na terra; sombras de nuvens; borda vermelha na tela quando o helicóptero leva dano ou está com pouca blindagem.
+- **Missões e roteiro:** lista de objetivos sempre visível à esquerda com contadores; o nome de cada área aparece na primeira visita (Morro das Antenas, Vila Coqueiral, Farol da Ponta Norte) junto com falas no rádio; o rádio mostra quem fala com cor (Base, Iara, moradores); faixa grande de "objetivo concluído" e de alerta do chefe; moradores agradecem ao subir; dicas de tutorial aparecem na hora certa, uma de cada vez.
+- **Dificuldade:** a base H também recarrega a munição; modo fácil (dano x0,55 e combustível gasto x0,6), na tela inicial e na pausa; barra de vida do Guardião com aviso de núcleo aberto; abaixo da metade da vida ele solta mais mísseis; a tela de derrota dá uma dica.
+
 ### 0.3 — Oficina
 
 Loja de melhorias com estrelas.
@@ -293,4 +300,5 @@ Fase final na cratera do vulcão, créditos e recordes de todas as fases.
 
 - **0.1 (2 de dezembro de 2026):** primeira versão. Define o conceito, os controles, os recursos, os inimigos, a Fase 1 e o roadmap.
 - **0.3 (2 de dezembro de 2026):** sprites em pixel art gerados por voxels para o helicóptero, os inimigos, o chefe, as construções, os itens, as palmeiras e os moradores.
+- **0.4 (3 de dezembro de 2026):** registra o polimento da versão 0.2.0 do jogo (seção 16, 0.2).
 - **0.2 (2 de dezembro de 2026):** ajustes feitos ao programar a versão 0.1.0 do jogo. O guincho passou para `L`/`E`, porque `Shift` é o voo lateral. O combustível gasta 0,2 por segundo (antes 0,5, que obrigava paradas demais). Os itens são pegos em 0,8 s. As casas só sofrem dano de explosões. O mini-mapa foi para cima. Os números dos inimigos foram ajustados depois dos primeiros testes.
