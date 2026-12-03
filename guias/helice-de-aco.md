@@ -2,7 +2,7 @@
 
 **Versão do documento:** 0.4
 
-**Versão do jogo:** 0.2.0
+**Versão do jogo:** 0.2.1
 
 **Data:** 3 de dezembro de 2026
 
@@ -300,5 +300,6 @@ Fase final na cratera do vulcão, créditos e recordes de todas as fases.
 
 - **0.1 (2 de dezembro de 2026):** primeira versão. Define o conceito, os controles, os recursos, os inimigos, a Fase 1 e o roadmap.
 - **0.3 (2 de dezembro de 2026):** sprites em pixel art gerados por voxels para o helicóptero, os inimigos, o chefe, as construções, os itens, as palmeiras e os moradores.
+- **0.5 (3 de dezembro de 2026):** jogo 0.2.1 passa a usar o direcional clássico por padrão (cima vai para onde o bico aponta, baixo dá ré, lados giram, Shift + lados voa de lado), como nos jogos de helicóptero dos anos 90; o direcional pela tela continua como opção na tela inicial e na pausa.
 - **0.4 (3 de dezembro de 2026):** registra o polimento da versão 0.2.0 do jogo (seção 16, 0.2).
 - **0.2 (2 de dezembro de 2026):** ajustes feitos ao programar a versão 0.1.0 do jogo. O guincho passou para `L`/`E`, porque `Shift` é o voo lateral. O combustível gasta 0,2 por segundo (antes 0,5, que obrigava paradas demais). Os itens são pegos em 0,8 s. As casas só sofrem dano de explosões. O mini-mapa foi para cima. Os números dos inimigos foram ajustados depois dos primeiros testes.
