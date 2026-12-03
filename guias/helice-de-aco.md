@@ -1,0 +1,304 @@
+# GDD — Hélice de Aço
+
+**Versão do documento:** 0.4
+
+**Versão do jogo:** 0.2.0
+
+**Data:** 3 de dezembro de 2026
+
+**Autor e propriedade intelectual:** Heberson Miliano / Portal Pixel
+
+**Categoria no portal:** Naves
+
+## 1. Visão executiva
+
+`Hélice de Aço` é um jogo de ação tática com helicóptero, para navegador, com câmera isométrica (vista de cima, em diagonal). O jogador pilota o **HA-1 Libélula** por um arquipélago aberto, cumpre objetivos em ordem livre e precisa administrar três recursos ao mesmo tempo: **blindagem**, **combustível** e **munição**.
+
+O gênero é inspirado nos clássicos de helicóptero isométrico dos anos 90, mas o jogo é original: nome, cenário, personagens, missões, mapa e visual são próprios do Portal Pixel.
+
+### Pilares
+
+1. **Pilotar é gostoso:** o helicóptero tem inércia leve e inclina nas curvas. Só voar pelo mapa já precisa ser divertido.
+2. **Pensar antes de atirar:** combustível e munição são limitados. Cada fase pede um plano: o que atacar primeiro, quando buscar galões e caixas.
+3. **Resgatar vale tanto quanto destruir:** o guincho é uma ferramenta central, e não um detalhe.
+4. **Leitura clara:** cores fortes, sombras no chão e mini-mapa sempre mostram onde estão o perigo e o objetivo.
+5. **Nativo do navegador:** um arquivo, sem instalação, com toque no celular e progresso salvo no próprio aparelho.
+
+## 2. Público e posicionamento
+
+- Público principal: jogadores de 10 anos ou mais que gostam de ação, aviões e naves.
+- Público secundário: alunos do portal que já jogaram Enxame Ferrugem e Asfalto Turbo.
+- Sessão desejada: 8 a 15 minutos por fase; uma fase completa por visita.
+- Plataforma: navegadores modernos em computador e celular (deitado).
+- Modelo: gratuito, sem anúncios dentro do jogo.
+- Violência: apenas contra **robôs e máquinas**. Não há pessoas feridas, sangue ou guerra real. Pessoas no mapa só aparecem para serem resgatadas.
+
+## 3. Fantasia e narrativa
+
+O **Arquipélago Basalto** é uma cadeia de ilhas vulcânicas com faróis, vilas de pescadores e uma usina geotérmica. Uma rede de robôs de manutenção, a **Legião Engrenagem**, sofreu uma pane no seu núcleo de controle e passou a tratar tudo o que voa como ameaça. Os robôs tomaram faróis, rádios e estradas, e os moradores ficaram ilhados.
+
+O jogador é **Iara Nunes**, piloto de resgate da Guarda Costeira do arquipélago. Com o Libélula, ela deve abrir caminho, salvar os moradores e chegar ao **Núcleo**, a central que controla a Legião.
+
+O tom é de aventura, sem drama pesado. Entre as fases, uma tela curta de rádio, com 3 ou 4 falas, apresenta a próxima missão.
+
+## 4. Loop principal
+
+1. Ler o briefing da fase (objetivos e mapa).
+2. Decolar da plataforma base.
+3. Voar até um objetivo, destruir defesas e cumprir a tarefa.
+4. Juntar galões, caixas de munição e kits de conserto pelo caminho.
+5. Voltar à base quando precisar entregar pessoas resgatadas.
+6. Concluir todos os objetivos obrigatórios. Os opcionais rendem estrelas.
+7. Ver o resultado (tempo, resgates, estrelas) e salvar o progresso.
+
+## 5. Controles
+
+### Computador
+
+| Ação | Tecla |
+|---|---|
+| Mover | `W A S D` ou setas (direção da tela: `W` sobe na tela) |
+| Metralhadora | `Espaço` (segurar) |
+| Foguetes | `J` |
+| Míssil guiado | `K` |
+| Guincho (baixar/subir) | `L` ou `E` |
+| Mapa grande | `M` |
+| Pausa | `P` ou `Esc` |
+
+O helicóptero sempre **mira para a frente**, na direção em que está virado. Ao andar, ele gira devagar até a nova direção. Segurar `Shift` + direção faz **voo lateral** (strafe), o que permite andar de lado sem perder a mira.
+
+A metralhadora tem **mira automática leve**: corrige até 15° em direção ao inimigo mais próximo à frente, no teclado e no toque.
+
+### Celular
+
+- Lado esquerdo: joystick virtual de movimento.
+- Lado direito: quatro botões grandes: **Metralhadora**, **Foguete**, **Míssil** e **Guincho**.
+- Enquanto o botão da metralhadora está apertado, o helicóptero **mantém a mira** (voo lateral), como o `Shift` do teclado.
+- Botão de pausa no centro, em cima. Tocar no mini-mapa abre o mapa grande.
+
+## 6. O helicóptero (HA-1 Libélula)
+
+### Recursos
+
+| Recurso | Máximo | Como perde | Como recupera |
+|---|---|---|---|
+| Blindagem | 100 | tiros e explosões | kit de conserto (+30), plataforma base (enche devagar) |
+| Combustível | 100 | 0,2 por segundo voando (≈ 8 min e 20 s) | galão (+35), plataforma base (enche devagar) |
+| Metralhadora | 400 balas | 10 balas por segundo | caixa de munição (+150) |
+| Foguetes | 24 | 1 por disparo | caixa de munição (+8) |
+| Mísseis | 6 | 1 por disparo | caixa de munição (+2) |
+
+- Com combustível abaixo de 20, o painel pisca e toca um alarme.
+- Com combustível zerado, o helicóptero começa uma **descida de emergência** de 5 segundos. Se pegar um galão nesse tempo, ele se recupera.
+- Com blindagem zerada, o helicóptero cai. O jogador perde 1 das **3 vidas** e volta na plataforma base, sem perder os objetivos já feitos.
+
+### Armas
+
+| Arma | Dano | Alcance | Observação |
+|---|---|---|---|
+| Metralhadora | 4 por bala | curto | boa contra soldados-robô e jipes |
+| Foguete | 30 em área pequena | médio | voa reto e é bom contra grupos |
+| Míssil | 90 | longo | trava no alvo mais forte à frente e é ideal para torres e chefes |
+
+### Guincho
+
+- O guincho só desce com o helicóptero **parado ou bem devagar**. Pegar uma pessoa leva **1,5 segundo** em cima dela; pegar um galão ou uma caixa leva **0,8 segundo**. Se o helicóptero acelerar, o guincho sobe sozinho.
+- Ele pega **pessoas**, **caixas**, **galões** e **cargas de missão**.
+- Cabem até **3 pessoas** a bordo. Para entregá-las, é preciso pousar na plataforma base ou num ponto de resgate.
+- Enquanto o guincho está baixado, o helicóptero fica vulnerável (não atira). Isso cria tensão no resgate.
+
+## 7. Inimigos (Legião Engrenagem)
+
+| Inimigo | Vida | Ataque | Comportamento |
+|---|---|---|---|
+| Robô-sentinela | 12 | rajada de 3 tiros (1 cada) | anda em patrulha e pula para o lado quando vê um foguete |
+| Jipe-engrenagem | 40 | metralhadora (2 de dano a cada 0,8 s) | persegue o helicóptero por terra |
+| Torre antiaérea | 80 | rajada de 3 tiros (2 cada) | fica parada e gira para mirar |
+| Lançador de mísseis | 70 | míssil lento (20) que pode ser abatido | dispara de longe (no máximo 2 mísseis no ar) |
+| Barco-patrulha | 60 | canhão (10) | anda em rotas pelo mar |
+| Drone-vespa | 15 | tiro fraco (2) | voa em grupos de 3 e cerca o jogador |
+
+Regras de justiça:
+
+- Todo ataque forte tem um **aviso visual** antes: a torre acende uma luz vermelha 0,6 segundo antes de atirar.
+- Os mísseis inimigos são lentos e podem ser destruídos com a metralhadora.
+- No máximo 2 lançadores de mísseis podem atirar ao mesmo tempo.
+
+## 8. Objetos no mapa
+
+- **Galão de combustível** (amarelo): +35 de combustível.
+- **Caixa de munição** (verde): recarrega as três armas.
+- **Kit de conserto** (azul): +30 de blindagem.
+- **Morador** (acena com os braços): pode ser resgatado com o guincho.
+- **Carga de missão** (laranja, com ícone): item que um objetivo pede.
+- **Construções:** os **armazéns** da Legião guardam um item cada. As **casas** dos moradores só sofrem dano de foguetes e mísseis (as balas passam por cima). Destruir uma casa **tira 500 pontos** e conta como falha no objetivo "Sem danos à vila". O farol não pode ser destruído.
+
+## 9. Conteúdo da versão 0.1 — Fase 1: Ilha do Farol
+
+Mapa de 64 × 64 blocos: uma ilha com farol ao norte, vila de pescadores a leste, estrada até um morro com antenas e a plataforma base ao sul.
+
+### Objetivos
+
+1. **Calar o rádio:** destruir as 3 antenas da Legião no morro (obrigatório).
+2. **Resgate na vila:** levar 6 moradores da vila até a plataforma base. São 2 viagens, porque cabem 3 por vez (obrigatório).
+3. **Apagar o farol falso:** destruir o gerador ao pé do farol. Ele é protegido por 2 torres antiaéreas (obrigatório).
+4. **Chefe — Guardião do Farol:** aparece quando os objetivos 1, 2 e 3 estão feitos. É um robô-guindaste blindado com 600 de vida. Ele alterna entre 2 padrões: girar o braço com eletroímã, que puxa o helicóptero, e lançar pacotes de 3 mísseis lentos. Sua parte fraca, o núcleo no peito, abre por 4 segundos depois de cada ataque; fechado, ele recebe só 10% do dano (obrigatório). Quando ele surge, a base manda uma caixa de munição, um kit e um galão para perto.
+5. **Sem danos à vila:** não destruir nenhuma casa (opcional, vale estrela).
+
+### Estrelas
+
+- ★ Concluir a fase.
+- ★★ Concluir sem perder nenhuma vida.
+- ★★★ Concluir em menos de 12 minutos e cumprir o objetivo opcional.
+
+### Pontuação
+
+- Inimigo destruído: 50 a 300 pontos, conforme o tipo.
+- Morador entregue: 500.
+- Objetivo concluído: 1.000.
+- Bônus no final: blindagem e combustível que sobraram × 10.
+
+## 10. Progressão e metajogo
+
+- O progresso, as estrelas e o recorde de cada fase ficam salvos no navegador.
+- Fases futuras são liberadas em ordem.
+- **Oficina** (a partir da versão 0.3): as estrelas compram melhorias simples, que não são obrigatórias para vencer:
+  - tanque maior (+15 de combustível);
+  - blindagem reforçada (+20);
+  - carregador extra (+4 foguetes);
+  - guincho rápido (1,0 s em vez de 1,5 s).
+
+## 11. Interface e direção de arte
+
+- **Câmera isométrica** em proporção 2:1 (blocos de 32 × 16 pixels numa tela interna de 640 × 360, ampliada para o tamanho da janela), que segue o helicóptero com suavidade e se adianta um pouco na direção do voo.
+- O helicóptero voa a uma **altura fixa**, e a **sombra no chão** mostra a posição real. Isso ajuda a mirar.
+- Paleta: mar azul-esverdeado, rocha vulcânica escura, grama viva. Os robôs da Legião são cobre e laranja; os objetos bons são em cores chapadas (amarelo, verde, azul).
+- Os objetos usam **sprites em pixel art** gerados a partir de pequenos modelos de voxels (cubinhos) pelo programa `ferramentas/helice-de-aco/sprites.py`. Ele desenha cada modelo na mesma projeção do jogo (1 bloco = 8 voxels) com contorno escuro, gira o helicóptero em 16 direções e o jipe e o barco em 8, e salva tudo em `jogos/helice-de-aco/sprites.js`. Para mudar um sprite, edite o modelo no programa e rode `python ferramentas/helice-de-aco/sprites.py`.
+- O chão, as hélices, os canos das torres, o braço do chefe, os tiros, as explosões e as luzes continuam desenhados pelo código. Se o arquivo de sprites faltar, o jogo volta a desenhar tudo por código.
+- **HUD:**
+  - canto superior esquerdo: barras de blindagem e combustível;
+  - canto superior direito: munição das três armas, pessoas a bordo (0/3) e moradores salvos (0/6);
+  - logo abaixo: mini-mapa em losango com objetivos (estrela), base (H), moradores (azul) e inimigos fortes (vermelho). Ele fica em cima para não ficar embaixo dos botões de toque;
+  - centro: seta discreta na borda da tela apontando para o próximo objetivo.
+- Explosões curtas com fumaça; o helicóptero solta faíscas com blindagem baixa.
+
+## 12. Áudio
+
+- Sons gerados na hora com Web Audio, sem arquivos: hélice (zumbido contínuo que muda com a velocidade), tiros, explosões, alarme de combustível, guincho e voz de rádio (bipes).
+- Música curta em loop, de ritmo animado, com um volume separado.
+- Botão de som ligado/desligado na pausa, e a escolha fica salva.
+
+## 13. Arquitetura técnica
+
+- Um único arquivo: `jogos/helice-de-aco/index.html` (HTML, CSS e JavaScript juntos), igual aos outros jogos do portal.
+- `canvas` 2D com laço de jogo por `requestAnimationFrame` e passo fixo de lógica (60 vezes por segundo).
+- O mundo é guardado em coordenadas normais (x, y) e só é convertido para isométrico na hora de desenhar. Os objetos são ordenados por profundidade (x + y) antes de desenhar.
+- A fase é descrita por dados (um objeto com mapa, inimigos, itens e objetivos), para facilitar novas fases.
+- Salvamento em `localStorage` com a chave `heliceDeAco.v1` (recorde, estrelas e melhor tempo por fase, som e música).
+- `?capa` no endereço monta uma cena parada para capturar a capa do portal (1280 × 720).
+- Pausa automática quando a aba perde o foco.
+- Constante `VERSAO` no jogo, igual à `versao` do catálogo.
+
+### Modelo de dados da fase (resumo)
+
+```js
+{
+  id: "ilha-do-farol",
+  nome: "Ilha do Farol",
+  mapa: ["...", "..."],            // linhas de blocos: mar, areia, grama, rocha, estrada
+  base: { x: 32, y: 58 },
+  inimigos: [{ tipo: "torre", x: 30, y: 10 }],
+  itens: [{ tipo: "galao", x: 40, y: 40 }],
+  moradores: [{ x: 50, y: 30 }],
+  objetivos: [
+    { id: "radio", tipo: "destruir", alvos: ["antena1", "antena2", "antena3"] },
+    { id: "vila", tipo: "resgatar", quantidade: 6 },
+    { id: "semDanos", tipo: "preservar", opcional: true }
+  ]
+}
+```
+
+## 14. Privacidade
+
+- Não há conta, login nem envio de dados. Tudo fica no navegador do jogador.
+
+## 15. Balanceamento
+
+### Referências iniciais
+
+- Um jogador médio deve terminar a Fase 1 em 10 a 14 minutos.
+- Ao fazer os objetivos em qualquer ordem, o jogador deve precisar de **1 ou 2 paradas** para combustível. As duas viagens obrigatórias até a base já reabastecem. Os galões ficam espalhados de forma que nunca falte um a menos de 25 segundos de voo.
+- A torre antiaérea sozinha não deve tirar mais de 30% da blindagem de quem a ataca de frente com mísseis.
+
+### Processo
+
+1. Jogar a fase 5 vezes anotando o tempo, as vidas perdidas e o combustível no fim.
+2. Ajustar um número por vez.
+3. Testar no celular, porque o toque é mais difícil que o teclado.
+
+## 16. Roadmap
+
+### 0.1 — Protótipo jogável
+
+Voo, três armas, guincho, os seis inimigos, Fase 1 completa com chefe, HUD, mini-mapa, controles de toque e salvamento. O jogo entra no catálogo do portal na categoria **Naves**.
+
+### 0.2 — Polimento
+
+Ajuste de dificuldade, efeitos de tela (tremor leve nas explosões), música, tela de briefing com rádio e tutorial de 1 minuto no início da Fase 1.
+
+Feito na versão 0.2.0 (a Fase 1 passa a ser o modelo para as próximas):
+
+- **Controles:** o helicóptero balança de leve no ar; o guincho desce até mais rápido e encaixa o helicóptero sozinho em cima do item; clarão no cano da metralhadora; colchetes amarelos mostram o alvo da metralhadora e vermelhos mostram o míssil travado; no celular, um círculo mostra onde arrastar.
+- **Visual:** explosões com onda de choque, clarão e pedaços; marcas queimadas no chão; escombros soltando fumaça; vento do rotor faz ondas na água e poeira na terra; sombras de nuvens; borda vermelha na tela quando o helicóptero leva dano ou está com pouca blindagem.
+- **Missões e roteiro:** lista de objetivos sempre visível à esquerda com contadores; o nome de cada área aparece na primeira visita (Morro das Antenas, Vila Coqueiral, Farol da Ponta Norte) junto com falas no rádio; o rádio mostra quem fala com cor (Base, Iara, moradores); faixa grande de "objetivo concluído" e de alerta do chefe; moradores agradecem ao subir; dicas de tutorial aparecem na hora certa, uma de cada vez.
+- **Dificuldade:** a base H também recarrega a munição; modo fácil (dano x0,55 e combustível gasto x0,6), na tela inicial e na pausa; barra de vida do Guardião com aviso de núcleo aberto; abaixo da metade da vida ele solta mais mísseis; a tela de derrota dá uma dica.
+
+### 0.3 — Oficina
+
+Loja de melhorias com estrelas.
+
+### 0.4 — Fase 2: Estreito dos Barcos
+
+Missão sobre o mar: escoltar uma balsa de moradores, afundar barcos-patrulha e resgatar náufragos.
+
+### 0.5 — Fase 3: Usina Geotérmica
+
+Missão noturna com holofotes inimigos e um chefe em duas etapas.
+
+### 1.0 — O Núcleo
+
+Fase final na cratera do vulcão, créditos e recordes de todas as fases.
+
+## 17. Critérios de qualidade
+
+- Roda a 60 quadros por segundo num notebook escolar comum e num celular intermediário.
+- Dá para jogar a Fase 1 inteira só com toque.
+- Nenhum objetivo fica impossível: se um morador ou uma carga cair num lugar sem acesso, ele volta ao ponto inicial.
+- O jogador sempre sabe o próximo passo, pelo mini-mapa, pela seta e pela lista de objetivos na pausa.
+- Nenhum texto fica cortado em telas de 360 px de largura (celular deitado).
+
+## 18. Riscos e respostas
+
+| Risco | Resposta |
+|---|---|
+| Visão isométrica confunde a mira | sombra no chão, mira automática leve e linha de mira tracejada |
+| Celular fica lento com muitos objetos | limitar partículas e desenhar só o que está na tela |
+| Combustível frustra iniciantes | alarme cedo, descida de emergência e galões bem distribuídos |
+| Parecer cópia de jogo comercial | cenário, nomes, missões e visual próprios; nada de guerra real |
+| Arquivo único crescer demais | fases descritas por dados e funções curtas por sistema |
+
+## 19. Definição de pronto para uma fase nova
+
+1. Mapa, inimigos, itens e objetivos descritos por dados.
+2. Briefing de rádio escrito.
+3. Pelo menos 1 objetivo opcional que vale estrela.
+4. Testada 5 vezes no computador e 2 no celular.
+5. Tempo médio dentro da faixa planejada.
+6. `VERSAO`, catálogo, novidades e este GDD atualizados.
+
+## 20. Histórico do documento
+
+- **0.1 (2 de dezembro de 2026):** primeira versão. Define o conceito, os controles, os recursos, os inimigos, a Fase 1 e o roadmap.
+- **0.3 (2 de dezembro de 2026):** sprites em pixel art gerados por voxels para o helicóptero, os inimigos, o chefe, as construções, os itens, as palmeiras e os moradores.
+- **0.4 (3 de dezembro de 2026):** registra o polimento da versão 0.2.0 do jogo (seção 16, 0.2).
+- **0.2 (2 de dezembro de 2026):** ajustes feitos ao programar a versão 0.1.0 do jogo. O guincho passou para `L`/`E`, porque `Shift` é o voo lateral. O combustível gasta 0,2 por segundo (antes 0,5, que obrigava paradas demais). Os itens são pegos em 0,8 s. As casas só sofrem dano de explosões. O mini-mapa foi para cima. Os números dos inimigos foram ajustados depois dos primeiros testes.

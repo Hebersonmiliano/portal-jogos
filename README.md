@@ -17,6 +17,10 @@ _headers              cabeçalhos COOP/COEP (Cloudflare Pages / Netlify) para Go
 
 ## Adicionar um jogo
 
+### Hélice de Aço
+
+Jogo de helicóptero com câmera isométrica em jogos/helice-de-aco/index.html: um único arquivo HTML com Canvas 2D e Web Audio, sem bibliotecas nem imagens externas. Versão 0.1.0 com a Fase 1 (Ilha do Farol): quatro objetivos em ordem livre, guincho para resgatar moradores e pegar itens, blindagem, combustível e três armas, seis tipos de inimigo e o chefe Guardião do Farol. Recorde, estrelas e melhor tempo ficam no localStorage (heliceDeAco.v1). Os sprites ficam em jogos/helice-de-aco/sprites.js e são gerados por python ferramentas/helice-de-aco/sprites.py (modelos de voxels; precisa de Pillow). O documento de design (GDD) fica em guias/helice-de-aco.md. A capa (assets/helice-de-aco/capa.jpg) sai do próprio jogo: abra jogos/helice-de-aco/index.html?capa e capture a tela em 1280x720.
+
 ### Enxame Ferrugem
 
 Jogo de nave com rolagem lateral em jogos/enxame-ferrugem/index.html: um único arquivo HTML com Canvas 2D, sem bibliotecas nem imagens externas. Tiro carregado, o Núcleo (esfera que bloqueia tiros e pode ser lançada e chamada de volta) com três armas, cinco tipos de inimigo e a Mãe-Colmeia no fim do túnel. Recorde no localStorage (enxame-hi). É o primeiro jogo do gênero Naves, que também ganhou link no menu do topo. A capa (assets/enxame-ferrugem/capa.jpg) sai do próprio jogo: abra jogos/enxame-ferrugem/index.html?capa e capture a tela em 1280x720.
