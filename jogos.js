@@ -34,6 +34,35 @@ window.GENEROS = [
 
 window.JOGOS = [
   {
+    "id": "missao-acessivel",
+    "titulo": "Missão Acessível",
+    "chamada": "Explore a Vila das Cinco Lanternas e prepare uma mostra de jogos para todos.",
+    "genero": [
+      "Educativo",
+      "Aventura",
+      "Puzzle"
+    ],
+    "tags": [
+      "PSAI",
+      "inclusão",
+      "acessibilidade",
+      "pixel art",
+      "celular"
+    ],
+    "descricao": "Visite cinco oficinas, converse com guias ilustrados e resolva desafios sobre os cinco pilares da Política SENAI de Ações Inclusivas. Cada atividade acende uma lanterna da vila. Ao reunir as cinco, faça a vistoria final e abra a mostra.",
+    "controles": "Setas para andar e Enter para interagir. No celular, use os botões de direção e de interação na tela ou toque na oficina.",
+    "url": "jogos/missao-acessivel/index.html",
+    "versao": "1.0.0",
+    "capa": "assets/missao-acessivel/capa.webp",
+    "cor": "#627d42",
+    "icone": "🏮",
+    "engine": "HTML5",
+    "mobile": true,
+    "status": "disponivel",
+    "lancamento": "2026-12-04",
+    "destaque": false
+  },
+  {
     id: "helice-de-aco",
     titulo: "Hélice de Aço",
     chamada: "Pilote um helicóptero de resgate num arquipélago tomado por robôs: duas fases, guincho, escolta de balsa e chefes gigantes.",
