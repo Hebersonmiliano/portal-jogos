@@ -192,15 +192,20 @@ def drone():
 
 
 def sentinela(passo):
+    """Soldado-robô da Legião: pernas, tronco blindado, cabeça com visor vermelho e fuzil apontado para a frente (+x)."""
     m = Modelo()
-    a = 1 if passo else -1
-    m.caixa(a, a, -2, -2, 0, 2, CINZA_ESC)
-    m.caixa(-a, -a, 1, 1, 0, 2, CINZA_ESC)
-    m.caixa(-1, 1, -2, 1, 3, 5, COBRE)
-    m.caixa(-1, 0, -1, 0, 6, 6, COBRE_CLARO)
-    m.caixa(2, 2, -1, 0, 4, 4, '#ff3b2f')
-    m.caixa(-1, 0, 2, 2, 4, 4, '#ff3b2f')
-    m.caixa(0, 0, -3, -3, 3, 4, CINZA_ESC)              # arma
+    a = 1 if passo else 0
+    m.caixa(-1 + a, -1 + a, -2, -2, 0, 3, CINZA_ESC)          # perna esquerda
+    m.caixa(0 - a, 0 - a, 1, 1, 0, 3, CINZA_ESC)              # perna direita
+    m.caixa(-1, 0, -2, 1, 4, 4, '#4a4e57')                    # cintura
+    m.caixa(-1, 0, -2, 1, 5, 8, COBRE)                        # tronco
+    m.caixa(-1, -1, -2, 1, 6, 8, COBRE_ESC)                   # costas (mochila)
+    m.caixa(-1, 0, -3, -3, 7, 8, COBRE_CLARO)                 # ombreiras
+    m.caixa(-1, 0, 2, 2, 7, 8, COBRE_CLARO)
+    m.caixa(-1, 0, -1, 0, 9, 10, '#d8873f')                   # cabeça
+    m.caixa(0, 0, -1, 0, 10, 10, '#ff3b2f')                   # visor
+    m.caixa(1, 3, 1, 1, 6, 6, CINZA_ESC)                      # fuzil
+    m[(1, 2, 6)] = '#2a2d33'
     return m
 
 
@@ -351,10 +356,166 @@ def chefe(aberto):
     return m
 
 
+
+# ---------------------------------------------------------------- Fase 2: Legião Naval e porto
+ACO, ACO_ESC, ACO_CLARO, ALERTA = '#5d7a86', '#36474f', '#8aa4ae', '#f0c22e'
+
+
+def caranguejo(passo):
+    """Estivador-caranguejo: anda de lado no porto e atira com o canhão das costas."""
+    m = Modelo()
+    for i, y in enumerate((-4, -3, 2, 3)):
+        for k, x in enumerate((-2, 0, 2)):
+            up = (k + i + passo) % 2
+            m.caixa(x, x, y, y, up, 1 + up, ACO_ESC)
+    m.elipsoide(0, 0, 3, 3.4, 3.8, 1.7, ACO)
+    m.pinta(lambda x, y, z: z >= 4 and (x + y) % 4 == 0, ALERTA)
+    for y in (-4, 3):                                   # garras
+        m.caixa(3, 4, y, y, 2, 3, ACO_CLARO)
+        m[(5, y, 3)] = ACO_CLARO
+    m.caixa(2, 2, -1, -1, 4, 5, ACO_ESC); m.caixa(2, 2, 0, 0, 4, 5, ACO_ESC)
+    m[(2, -1, 6)] = m[(2, 0, 6)] = '#ff3b2f'            # olhos
+    m.caixa(-2, 0, 0, 0, 5, 5, '#2a2d33'); m.caixa(1, 2, 0, 0, 5, 5, '#2a2d33')
+    return m
+
+
+def gaivota(asa):
+    """Gaivota-robô: drone com asas que bate e mergulha."""
+    m = Modelo()
+    m.elipsoide(0, 0, 2, 3, 1.2, 1.1, '#e6e9ee')
+    m[(3, 0, 2)] = m[(4, 0, 2)] = ALERTA                # bico
+    m[(2, 0, 3)] = m[(2, -1, 3)] = '#ff3b2f'
+    for s in (-1, 1):
+        for t in range(1, 7):
+            z = 2 + (t // 2 if asa else -(t // 3))
+            y = s * (t + 1) if s > 0 else s * (t + 1)
+            m.caixa(-1, 0, y, y, z, z, '#c9cdd4' if t < 5 else ACO_ESC)
+    m.caixa(-4, -3, -1, 0, 2, 2, ACO_ESC)              # cauda
+    return m
+
+
+def aerobarco():
+    """Aerobarco-patrulha: saia preta, convés de aço e hélice grande atrás."""
+    m = Modelo()
+    m.elipsoide(0, 0, 1, 7, 4.2, 1.3, '#23262b')
+    m.caixa(-5, 5, -3, 2, 2, 2, ACO)
+    m.pinta(lambda x, y, z: z == 2 and y in (-3, 2) and x % 2 == 0, ALERTA)
+    m.caixa(-1, 3, -2, 1, 3, 4, ACO_CLARO)
+    m.caixa(2, 3, -2, 1, 4, 4, '#8fdcf6')
+    m.caixa(4, 5, 0, 0, 3, 3, '#2a2d33')               # metralhadora
+    m.caixa(-6, -6, -4, 3, 3, 9, ACO_ESC)              # aro da hélice
+    m.caixa(-6, -6, -2, 1, 5, 7, '#9aa3a8')
+    m.pinta(lambda x, y, z: x == -6 and -3 <= y <= 2 and 4 <= z <= 8 and (y + z) % 3 != 0, '#9aa3a8')
+    return m
+
+
+def lancha():
+    """Lancha-bomba: pequena, rápida, vermelha, com um barril de explosivo."""
+    m = Modelo()
+    for x in range(-4, 6):
+        w = 2 if x < 3 else (1 if x < 5 else 0)
+        m.caixa(x, x, -w, w - 1 if w else 0, 0, 1, '#b8302a')
+    m.pinta(lambda x, y, z: z == 1 and x < 2, '#2a2d33')
+    m.cilindro(-1, 0, 1.3, 2, 3, ALERTA)
+    m.pinta(lambda x, y, z: z == 3 and (x + y) % 2 == 0, '#2a2d33')
+    return m
+
+
+def mina():
+    m = Modelo().elipsoide(0, 0, 2, 2.4, 2.4, 2.2, '#2a2d33')
+    for x, y, z in ((3, 0, 2), (-3, 0, 2), (0, 3, 2), (0, -3, 2), (0, 0, 5)):
+        m[(x, y, z)] = '#a3a7ae'
+    m[(0, 0, 6)] = '#ff3b2f'
+    return m
+
+
+def boia():
+    """Boia-canhão: boia listrada com uma torreta em cima."""
+    m = Modelo()
+    for z in range(0, 3):
+        m.cilindro(0, 0, 3.2 - z * .4, z, z, '#e0702a' if z % 2 == 0 else '#f2efe6')
+    m.caixa(-1, 1, -1, 1, 3, 4, ACO_ESC)
+    m.caixa(2, 4, 0, 0, 4, 4, '#2a2d33')
+    m[(0, 0, 5)] = ALERTA
+    return m
+
+
+def guindaste():
+    """Guindaste-canhão do porto: torre amarela treliçada, lança comprida e gancho."""
+    m = Modelo()
+    m.caixa(-3, 2, -3, 2, 0, 2, ACO_ESC)
+    for z in range(3, 18):
+        for x, y in ((-1, -1), (0, -1), (-1, 0), (0, 0)):
+            if (x + y + z) % 2 == 0 or z % 4 == 0:
+                m[(x, y, z)] = ALERTA
+    m.caixa(-1, 0, -1, 0, 18, 19, '#c9a024')
+    m.caixa(1, 10, -1, -1, 19, 19, ALERTA)
+    m.pinta(lambda x, y, z: z == 19 and y == -1 and x > 0 and x % 3 == 0, '#2a2d33')
+    m.caixa(-5, -2, -1, 0, 18, 20, ACO)                # contrapeso
+    for z in range(13, 19):
+        m[(9, -1, z)] = '#2a2d33'
+    m.caixa(8, 10, -2, 0, 11, 12, '#b8302a')           # gancho com carga explosiva
+    m.caixa(0, 0, 1, 1, 18, 18, '#8fdcf6')             # cabine
+    return m
+
+
+def plataforma():
+    """Plataforma de mísseis no mar: quatro pernas, convés e caixas de mísseis."""
+    m = Modelo()
+    for x, y in ((-4, -4), (3, -4), (-4, 3), (3, 3)):
+        m.cilindro(x + .5, y + .5, 1.1, 0, 6, '#7c7f88')
+    m.caixa(-6, 5, -6, 5, 7, 8, ACO_ESC)
+    m.pinta(lambda x, y, z: z == 8 and (x in (-6, 5) or y in (-6, 5)) and (x + y) % 2 == 0, ALERTA)
+    m.caixa(-3, 2, -3, 2, 9, 10, ACO)
+    for y in (-2, 0):
+        m.caixa(-2, 2, y, y + 1, 11, 11, '#b8302a')
+        m[(2, y, 11)] = m[(2, y + 1, 11)] = '#f2f2f2'
+    return m
+
+
+def container(cor):
+    m = Modelo().caixa(-6, 5, -2, 1, 0, 4, cor)
+    m.pinta(lambda x, y, z: x % 2 == 0 and z < 4, '#' + ''.join(f'{v:02x}' for v in tom(rgb(cor), -.18)))
+    m.pinta(lambda x, y, z: x == 5 and z < 4, '#' + ''.join(f'{v:02x}' for v in tom(rgb(cor), -.35)))
+    return m
+
+
+def galpao():
+    m = Modelo().caixa(-7, 6, -5, 4, 0, 5, '#7d8b93')
+    m.pinta(lambda x, y, z: (x + 100) % 2 == 0 and z < 5, '#6c7a82')
+    for i, z in enumerate(range(6, 8)):
+        m.caixa(-7, 6, -4 + i * 2, 3 - i * 2, z, z, '#95a3ab')
+    m.pinta(lambda x, y, z: x == 6 and -2 <= y <= 1 and z <= 3, '#2a2d33')
+    m.pinta(lambda x, y, z: y == 4 and x in (-4, 2) and z == 3, ALERTA)
+    return m
+
+
+def arbusto(var):
+    rnd = random.Random(40 + var)
+    m = Modelo()
+    for _ in range(4 + var):
+        m.elipsoide(rnd.uniform(-2, 2), rnd.uniform(-2, 2), rnd.uniform(1, 2.5), rnd.uniform(1.4, 2.2), rnd.uniform(1.4, 2.2), 1.5,
+                    rnd.choice(['#5a6e3a', '#4c6034', '#6b7f44']))
+    if var:
+        m[(0, 0, 5)] = '#c96a8a'
+    return m
+
+
+def basalto(var):
+    """Colunas de basalto: pedras escuras em prismas de alturas diferentes."""
+    rnd = random.Random(60 + var)
+    m = Modelo()
+    for cx, cy in ((0, 0), (2, -1), (-2, 1), (1, 2), (-1, -2))[:3 + var * 2]:
+        hgt = rnd.randint(2, 6 + var)
+        m.cilindro(cx, cy, 1.2, 0, hgt, '#3f3b44')
+        m.cilindro(cx, cy, 1.2, hgt, hgt, '#5c5763')
+    return m
+
+
 # ---------------------------------------------------------------- pessoas (pixel art 2D)
 PESSOA = {
-    'acena': ["s.....s", "s.hhh.s", "s.sss.s", "sCCCCCs", ".CCCCC.", ".CCCCC.", "..PPP..", "..P.P..", "..P.P..", "..k.k.."],
-    'parada': [".......", "..hhh..", "..sss..", ".CCCCC.", "sCCCCCs", "sCCCCCs", "..PPP..", "..P.P..", "..P.P..", "..k.k.."],
+    'acena': ["s.....s", "s.hhh.s", "s.sos.s", "sCCCCCs", ".CCcCC.", ".CcccC.", "..PPP..", "..P.P..", "..P.P..", ".kk.kk."],
+    'parada': [".......", "..hhh..", "..sos..", ".CCCCC.", "sCCcCCs", "sCcccCs", "..PPP..", "..P.P..", "..P.P..", ".kk.kk."],
 }
 PELES = ['#e8b5a0', '#c58c6a', '#8d5a3b']
 CABELOS = ['#3a2a1e', '#1e1a18', '#a8702e']
@@ -362,7 +523,7 @@ ROUPAS = ['#e2574c', '#3c8ad8', '#f0b33a', '#8b5fd0']
 
 
 def pessoa(desenho, pele, cabelo, roupa):
-    cores = {'s': pele, 'h': cabelo, 'C': roupa, 'P': '#2d3340', 'k': '#16181d'}
+    cores = {'s': pele, 'o': '#1e1a18', 'h': cabelo, 'C': roupa, 'c': '#' + ''.join(f'{v:02x}' for v in tom(rgb(roupa), -.25)), 'P': '#3a4256', 'k': '#5a3d22'}
     h, w = len(desenho), len(desenho[0])
     img = Image.new('RGBA', (w + 2, h + 2), (0, 0, 0, 0))
     px = img.load()
@@ -370,12 +531,10 @@ def pessoa(desenho, pele, cabelo, roupa):
         for x, ch in enumerate(linha):
             if ch in cores:
                 px[x + 1, y + 1] = rgb(cores[ch]) + (255,)
-    for y in range(h + 2):
-        for x in range(w + 2):
-            if px[x, y][3]:
-                continue
-            if any(0 <= x + dx < w + 2 and 0 <= y + dy < h + 2 and px[x + dx, y + dy][3] == 255 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                px[x, y] = CONTORNO
+    borda = [(x, y) for y in range(h + 2) for x in range(w + 2) if not px[x, y][3] and
+             any(0 <= x + dx < w + 2 and 0 <= y + dy < h + 2 and px[x + dx, y + dy][3] == 255 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+    for x, y in borda:
+        px[x, y] = CONTORNO
     return img, (w + 2) // 2, h + 1
 
 
@@ -413,6 +572,23 @@ def main():
         add(f'palma_{v}', palmeira(v))
     for v in range(2):
         add(f'pedra_{v}', pedra(v))
+    # Fase 2
+    add('caranguejo_0', caranguejo(0))
+    add('caranguejo_1', caranguejo(1))
+    add('gaivota_0', gaivota(0))
+    add('gaivota_1', gaivota(1))
+    direcoes('aerobarco', aerobarco(), 8)
+    direcoes('lancha', lancha(), 8)
+    add('mina', mina())
+    add('boia', boia())
+    add('guindaste', guindaste())
+    add('plataforma', plataforma())
+    for i, cor in enumerate(('#c9452f', '#2f7fb8', '#3f9a5a')):
+        add(f'container_{i}', container(cor))
+    add('galpao', galpao(), ruido=.02)
+    for v in range(2):
+        add(f'arbusto_{v}', arbusto(v))
+        add(f'basalto_{v}', basalto(v))
     add('chefe_0', chefe(False), ruido=.03)
     add('chefe_1', chefe(True), ruido=.03)
     for i, pele in enumerate(PELES):
