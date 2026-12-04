@@ -80,7 +80,7 @@ window.JOGOS = [
     status: "disponivel",
     lancamento: "2026-12-02",
     destaque: false,
-    novidades: [{ versao: "0.1", data: "2026-12-02", itens: ["Primeira versão: Fase 1 (Ilha do Farol) com quatro objetivos, guincho, três armas, seis tipos de inimigo e o chefe Guardião do Farol"] }],
+    novidades: [{ versao: "0.3", data: "2026-12-04", itens: ["Fase 2: Estreito dos Barcos, ilhas de pedra escura ao pôr do sol com um porto de contêineres", "Novos inimigos da Legião Naval: caranguejos-robô, gaivotas-drone, aerobarcos, lanchas suicidas e minas", "Escolte a balsa, que para antes das minas, e resgate os náufragos", "Chefe novo: o Couraçado Ferrugem", "Tela para escolher a fase", "Pessoas e soldados redesenhados, sem a caixa preta em volta"] }, { versao: "0.2.1", data: "2026-12-03", itens: ["Direcional clássico: para cima anda para a frente do nariz, os lados giram o helicóptero e Shift + lados anda de lado", "O controle antigo, relativo à tela, continua nas opções"] }, { versao: "0.2", data: "2026-12-03", itens: ["Fase 1 polida: guincho mais fácil, mira que marca o alvo e explosões com mais efeitos", "Lista de objetivos na tela, nome das áreas e conversas pelo rádio", "Dicas de tutorial na hora certa e dicas na tela de derrota", "A base recarrega a munição, modo fácil e barra de vida do chefe"] }, { versao: "0.1", data: "2026-12-02", itens: ["Primeira versão: Fase 1 (Ilha do Farol) com quatro objetivos, guincho, três armas, seis tipos de inimigo e o chefe Guardião do Farol"] }],
   },
   {
     id: "xadrez",
