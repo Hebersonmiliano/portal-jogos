@@ -1,10 +1,10 @@
 # GDD — Hélice de Aço
 
-**Versão do documento:** 0.4
+**Versão do documento:** 0.7
 
-**Versão do jogo:** 0.2.1
+**Versão do jogo:** 0.3.0
 
-**Data:** 3 de dezembro de 2026
+**Data:** 4 de dezembro de 2026
 
 **Autor e propriedade intelectual:** Heberson Miliano / Portal Pixel
 
@@ -158,6 +158,44 @@ Mapa de 64 × 64 blocos: uma ilha com farol ao norte, vila de pescadores a leste
 - Objetivo concluído: 1.000.
 - Bônus no final: blindagem e combustível que sobraram × 10.
 
+## 9b. Conteúdo da versão 0.3 — Fase 2: Estreito dos Barcos
+
+Liberada ao terminar a Fase 1 (para testar sem jogar a Fase 1, abra o jogo com `?todas` no endereço).
+
+**Regra para todas as fases:** cada fase tem ambiente, tecnologia inimiga, "soldados", construções e plantas que não aparecem em nenhuma outra. Só o helicóptero, a interface e os itens (galão, munição, kit) são comuns.
+
+### Ambiente
+
+Ilhas de basalto vulcânico ao pôr do sol (luz roxa e laranja por cima de tudo), mar mais escuro, arbustos e colunas de basalto no lugar de palmeiras. Ilha sul com a base e um galpão de metal; ilha norte com um **porto de contêineres** (chão de concreto com faixas amarelas, contêineres coloridos e guindastes); uma ilhota a leste; estreito de mar aberto no meio.
+
+### Inimigos: Legião Naval (só nesta fase)
+
+| Inimigo | Onde | O que faz |
+|---|---|---|
+| Aerobarco-patrulha | mar | Rápido, rajadas de 4 tiros; são os 6 do objetivo |
+| Mina flutuante | rota da balsa | Explode quando a balsa encosta (22 de dano) |
+| Lancha-bomba | emboscada leste | Corre até a balsa e explode (18 de dano) |
+| Boia-canhão | perto da ilhota | Torreta flutuante, rajada com aviso |
+| Plataforma de mísseis | mar aberto | Lança mísseis guiados |
+| Guindaste-canhão | porto | Joga 3 cargas explosivas em leque, com aviso |
+| Caranguejo-robô | porto e morro | Anda de lado e atira rajadas |
+| Gaivota-robô | ar | Circula e atira; o chefe também lança gaivotas |
+
+### Objetivos
+
+1. **Escoltar a balsa:** a balsa (200 de vida) espera no cais sul e sai quando o helicóptero chega perto. Atravessa em cerca de 45 segundos por 4 pontos de rota. Quando há uma mina à frente, ela **para e pede ajuda** pelo rádio (espera até 8 s). Emboscadas: 3 lanchas-bomba pelo leste depois do primeiro ponto e 3 gaivotas pelo oeste no terceiro. Se a balsa afundar, a missão fracassa.
+2. **Afundar a patrulha:** 6 aerobarcos-patrulha.
+3. **Resgatar náufragos:** 5 pessoas boiando com boia laranja; levar até a base H com o guincho.
+4. **Chefe — Couraçado Ferrugem:** navio gigante (700 de vida) que entra pelo leste e circula pelo estreito. Ciclo: leque de 5 tiros de canhão → escotilha verde aberta 3,5 s → lança 2 gaivotas → escotilha aberta → leque. Fechado, recebe 15% do dano. Abaixo da metade da vida, o leque tem 7 tiros e ele também lança um míssil.
+5. **Balsa inteira:** a balsa chega com mais da metade da vida (opcional, vale estrela).
+
+### Balanceamento (simulação)
+
+- Sem fazer nada: a balsa afunda.
+- Só destruindo as minas: chega com cerca de 98 de 200 (perde a estrela).
+- Destruindo minas e lanchas: cerca de 134 (ganha a estrela).
+- Defendendo tudo: cerca de 198.
+
 ## 10. Progressão e metajogo
 
 - O progresso, as estrelas e o recorde de cada fase ficam salvos no navegador.
@@ -253,13 +291,13 @@ Feito na versão 0.2.0 (a Fase 1 passa a ser o modelo para as próximas):
 - **Missões e roteiro:** lista de objetivos sempre visível à esquerda com contadores; o nome de cada área aparece na primeira visita (Morro das Antenas, Vila Coqueiral, Farol da Ponta Norte) junto com falas no rádio; o rádio mostra quem fala com cor (Base, Iara, moradores); faixa grande de "objetivo concluído" e de alerta do chefe; moradores agradecem ao subir; dicas de tutorial aparecem na hora certa, uma de cada vez.
 - **Dificuldade:** a base H também recarrega a munição; modo fácil (dano x0,55 e combustível gasto x0,6), na tela inicial e na pausa; barra de vida do Guardião com aviso de núcleo aberto; abaixo da metade da vida ele solta mais mísseis; a tela de derrota dá uma dica.
 
-### 0.3 — Oficina
+### 0.3 — Fase 2: Estreito dos Barcos (feito)
+
+Missão sobre o mar: escoltar uma balsa de moradores, afundar barcos-patrulha e resgatar náufragos. Também trouxe a tela de escolher a fase e o objeto `FASES`, que guarda tudo o que muda de uma fase para outra.
+
+### 0.4 — Oficina
 
 Loja de melhorias com estrelas.
-
-### 0.4 — Fase 2: Estreito dos Barcos
-
-Missão sobre o mar: escoltar uma balsa de moradores, afundar barcos-patrulha e resgatar náufragos.
 
 ### 0.5 — Fase 3: Usina Geotérmica
 
@@ -300,6 +338,8 @@ Fase final na cratera do vulcão, créditos e recordes de todas as fases.
 
 - **0.1 (2 de dezembro de 2026):** primeira versão. Define o conceito, os controles, os recursos, os inimigos, a Fase 1 e o roadmap.
 - **0.3 (2 de dezembro de 2026):** sprites em pixel art gerados por voxels para o helicóptero, os inimigos, o chefe, as construções, os itens, as palmeiras e os moradores.
+- **0.7 (4 de dezembro de 2026):** a Fase 2 foi refeita com ambiente e inimigos só dela (Legião Naval, porto de contêineres, basalto ao pôr do sol) e ficou registrada a regra de que nenhuma fase repete ambiente ou inimigos. Os soldados-robô da Fase 1 ganharam sprite novo e os moradores perderam a caixa preta em volta (erro no contorno do gerador de sprites).
+- **0.6 (4 de dezembro de 2026):** Fase 2 (Estreito dos Barcos) feita na versão 0.3.0 do jogo; a Oficina passou para a 0.4.
 - **0.5 (3 de dezembro de 2026):** jogo 0.2.1 passa a usar o direcional clássico por padrão (cima vai para onde o bico aponta, baixo dá ré, lados giram, Shift + lados voa de lado), como nos jogos de helicóptero dos anos 90; o direcional pela tela continua como opção na tela inicial e na pausa.
 - **0.4 (3 de dezembro de 2026):** registra o polimento da versão 0.2.0 do jogo (seção 16, 0.2).
 - **0.2 (2 de dezembro de 2026):** ajustes feitos ao programar a versão 0.1.0 do jogo. O guincho passou para `L`/`E`, porque `Shift` é o voo lateral. O combustível gasta 0,2 por segundo (antes 0,5, que obrigava paradas demais). Os itens são pegos em 0,8 s. As casas só sofrem dano de explosões. O mini-mapa foi para cima. Os números dos inimigos foram ajustados depois dos primeiros testes.
