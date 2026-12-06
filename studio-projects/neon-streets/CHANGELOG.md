@@ -35,4 +35,4 @@
 - Feedback de dano do jogador e impacto de arremesso sincronizado à aterrissagem.
 - Aproximação por posições distintas com fallback nos limites da arena.
 - Ataque inimigo usa o volume lógico compartilhado, mantendo alcance anterior.
-- 15 condições unitárias e 7 de integração adicionadas; CI a confirmar.
+- 15 condições unitárias e 7 de integração adicionadas; CI aprovada (114/114), aceite manual pendente.
