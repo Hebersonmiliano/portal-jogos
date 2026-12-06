@@ -1,0 +1,58 @@
+extends RefCounted
+# Fixed-tick attack timeline. Each swing owns its hit registry.
+const ATTACKS := [
+	{"startup": 5, "active": 3, "recovery": 10, "damage": 10, "reach": 54.0},
+	{"startup": 6, "active": 3, "recovery": 11, "damage": 12, "reach": 60.0},
+	{"startup": 8, "active": 4, "recovery": 16, "damage": 20, "reach": 72.0}
+]
+var index := -1
+var tick := 0
+var buffered := false
+var hit_ids: Dictionary = {}
+
+func busy() -> bool:
+	return index >= 0
+
+func request() -> void:
+	if not busy():
+		_start(0)
+	elif index < ATTACKS.size() - 1 and tick >= int(ATTACKS[index].startup):
+		buffered = true
+
+func _start(next: int) -> void:
+	index = next
+	tick = 0
+	buffered = false
+	hit_ids.clear()
+
+func cancel() -> void:
+	_start(-1)
+
+func advance() -> void:
+	if not busy():
+		return
+	tick += 1
+	var data: Dictionary = ATTACKS[index]
+	if tick >= int(data.startup) + int(data.active) + int(data.recovery):
+		if buffered and index < ATTACKS.size() - 1:
+			_start(index + 1)
+		else:
+			cancel()
+
+func active() -> bool:
+	if not busy():
+		return false
+	var data: Dictionary = ATTACKS[index]
+	return tick >= int(data.startup) and tick < int(data.startup) + int(data.active)
+
+func can_hit(id: int, offset: Vector2, facing: float, height_difference: float) -> bool:
+	if not active() or hit_ids.has(id):
+		return false
+	var forward := offset.x * facing
+	return forward >= 0.0 and forward <= float(ATTACKS[index].reach) and absf(offset.y) <= 18.0 and absf(height_difference) <= 24.0
+
+func register_hit(id: int) -> int:
+	if not active() or hit_ids.has(id):
+		return 0
+	hit_ids[id] = true
+	return int(ATTACKS[index].damage)
