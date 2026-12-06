@@ -36,3 +36,8 @@
 - Aproximação por posições distintas com fallback nos limites da arena.
 - Ataque inimigo usa o volume lógico compartilhado, mantendo alcance anterior.
 - 15 condições unitárias e 7 de integração adicionadas; CI aprovada (114/114), aceite manual pendente.
+
+## 0.2.4-alpha — pacote de playtest
+- Branch isolada feat/studio-playtest-alpha, cena inicial de combate.
+- Presets Web sem threads e Windows x64, instruções de instalação e checklist.
+- Workflow de regressão, exportação, verificação de arquivos e checksums; execução a confirmar.
