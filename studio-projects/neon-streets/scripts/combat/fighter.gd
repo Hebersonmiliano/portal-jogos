@@ -181,7 +181,7 @@ func visual_frame() -> int:
 		return 34 + clampi(floori(float(18 - grapple_recovery) / 6.0), 0, 2)
 	if combo.busy():
 		var data: Dictionary = Combo.ATTACKS[combo.index]
-		return ActorArt.attack(combo.index, combo.tick, int(data.startup), int(data.active))
+		return ActorArt.attack_detailed(combo.index, combo.tick, int(data.startup), int(data.active), int(data.recovery))
 	return super.visual_frame()
 
 func _draw() -> void:
