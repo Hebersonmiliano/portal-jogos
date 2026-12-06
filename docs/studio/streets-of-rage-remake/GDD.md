@@ -1,6 +1,6 @@
 # Portal Pixel Studio — Game Design Document
 **Projeto:** Streets of Rage Remake (título de trabalho)  
-**Versão:** 0.2.0 | **Data:** 06/12/2026 | **Estado:** Pré-produção  
+**Versão:** 0.3.0 | **Data:** 06/12/2026 | **Estado:** Protótipo M1 — validação pendente  
 **Direção:** Heberson Miliano | **Estúdio:** Portal Pixel Studio
 
 ## 1. Carta de qualidade do estúdio (diretriz permanente)
@@ -20,7 +20,7 @@ Missão: combinar a essência dos clássicos com tecnologia moderna e experiênc
 Projeto inicial: beat 'em up 2D com profundidade simulada, inspirado em Streets of Rage (1991), com Pixel Art HD neon-noir e cooperação local. Windows offline inicialmente, eventual Steam e Web após validação. Godot 4, GDScript, VS Code e Codex. Meta de 1080p/60 FPS em hardware a definir. Três personagens, oito fases. A fase 01 será a vertical slice; expandir somente após aprovação.
 
 ## 3. Direitos, limites e estado real
-Streets of Rage, Axel, Adam, Blaze, Antonio e demais nomes são referências da SEGA, não propriedade do estúdio. Distribuição de remake fiel requer autorizações; alternativa comercial é criar nomes, personagens, cenários, narrativa, áudio e identidade próprios. Não incluir ROM, sprites extraídos, músicas protegidas ou marcas sem autorização. O repositório atual é público: registrar somente documentação, sem segredos ou recursos não autorizados. Projeto de produção em repositório dedicado, preferencialmente privado. Nenhuma ROM foi examinada; imagens geradas na conversa são referências conceituais, não atlases finais. Não há build jogável ou teste comprovado nesta revisão. Valores abaixo são propostas de design, não medições do original.
+Streets of Rage, Axel, Adam, Blaze, Antonio e demais nomes são referências da SEGA, não propriedade do estúdio. Distribuição de remake fiel requer autorizações; alternativa comercial é criar nomes, personagens, cenários, narrativa, áudio e identidade próprios. Não incluir ROM, sprites extraídos, músicas protegidas ou marcas sem autorização. O repositório atual é público: registrar somente documentação, sem segredos ou recursos não autorizados. Projeto de produção em repositório dedicado, preferencialmente privado. Nenhuma ROM foi examinada; imagens geradas na conversa são referências conceituais, não atlases finais. Código-fonte M1 versionado; execução Godot, build exportada e testes de runtime ainda não comprovados. Valores abaixo são propostas de design, não medições do original.
 
 ## 4. Narrativa, público e ciclo de jogo
 Uma cidade dominada por organização criminosa é o palco de uma campanha de resistência. Três arquétipos: equilibrado (referência Axel), pesado (Adam), ágil (Blaze). Ciclo: escolher lutador → explorar → enfrentar ondas → coletar itens → avançar → chefe → resultado. Público: fãs de ação arcade; PT-BR inicialmente. Campanha offline, dificuldade ajustável, vidas, pontuação, continues, finais a especificar. Modo solo e coop local para dois.
@@ -49,7 +49,7 @@ Cidade noturna, vitrines quentes, neon magenta/ciano, asfalto molhado, postes, c
 | 4 Beco | 6000–8000 | 3 | 3 | 1 | Emboscada legível |
 | 5 Confronto | 8000–10000 | 3 | 3 | 2 | Dominar ondas |
 | 6 Arena | 10000–12000 | 0 | 0 | 0 | Derrotar chefe |
-Total: 29 comuns e um chefe. Máximo inicial de quatro inimigos ativos; balancear. Encounter bloqueia câmera, ativa ondas, espera derrota, libera passagem e indicador de avanço. Spawn fora de visão ou sinalizado, nunca em cima do jogador. Checkpoint por setor no modo assistido; vidas/continues no arcade. Duração proposta 8–12 minutos, a testar. Tempo arcade 99 s por setor, desativável. Resultado, vitória, derrota e reinício implementados.
+Total: 29 comuns e um chefe. Máximo inicial de quatro inimigos ativos; balancear. Encounter bloqueia câmera, ativa ondas, espera derrota, libera passagem e indicador de avanço. Spawn fora de visão ou sinalizado, nunca em cima do jogador. Checkpoint por setor no modo assistido; vidas/continues no arcade. Duração proposta 8–12 minutos, a testar. Tempo arcade 99 s por setor, desativável. Resultado, vitória, derrota e reinício previstos para M4.
 
 ## 7. Personagens e controles
 Equilibrado 100 HP, pesado 120 HP, ágil 85 HP; três vidas iniciais. Movimento em oito direções, normalização diagonal, velocidade proposta 300 unidades/s horizontal e 180 profundidade na escala de referência. Salto com altura simulada independente do Y de chão; sombra e ordenação nos pés.
@@ -121,7 +121,7 @@ Definition of Done: critérios funcionais, integração, revisão artística, te
 | Marco | Entrega | Estado |
 |---|---|---|
 | M0 | GDD, identidade, arte conceitual | Documentado |
-| M1 | Projeto Godot, arena cinza, movimento, câmera | Pendente |
+| M1 | Projeto Godot, arena cinza, movimento, câmera | Código versionado; execução pendente |
 | M2 | Combate base, hitboxes, inimigos, HUD | Pendente |
 | M3 | Assets finais do setor 1, animações, áudio | Pendente |
 | M4 | Seis setores, ondas, itens, chefe | Pendente |
@@ -129,7 +129,7 @@ Definition of Done: critérios funcionais, integração, revisão artística, te
 | M6 | Vertical slice exportada e aprovada | Pendente |
 | M7 | Fases 2–8 e elenco completo | Bloqueado por M6 |
 | M8 | Beta, otimização, distribuição | Pendente |
-Próxima entrega concreta: M1, arena jogável com placeholder original; em paralelo normalizar primeiros sprites e separar camadas do cenário aprovado. Não produzir todas as 102 poses antes de validar o pipeline. Separar escopo essencial (combate, movimentação, câmera, encounters, chefe, HUD, áudio) de extras (efeitos avançados, expansão de combos, web, Steam).
+Próxima entrega concreta: validar M1 no Godot e corrigir falhas antes de M2; em paralelo normalizar primeiros sprites e separar camadas do cenário aprovado. Não produzir todas as 102 poses antes de validar o pipeline. Separar escopo essencial (combate, movimentação, câmera, encounters, chefe, HUD, áudio) de extras (efeitos avançados, expansão de combos, web, Steam).
 
 ## 16. Riscos e decisões abertas
 Direitos da SEGA e nome comercial; disponibilidade da marca Portal Pixel Studio; consistência de arte gerada; custo de animações; desempenho de iluminação; coop local e colisões; hardware alvo; versão exata do Godot; licença de cada recurso; balanceamento e dificuldade; repositório dedicado. Mitigar com assets originais/licenciados, revisão por lote, vertical slice, testes e escopo controlado. Não há aprovação formal de orçamento ou prazo; cronograma por marcos, sem promessas não verificadas.
@@ -137,3 +137,9 @@ Direitos da SEGA e nome comercial; disponibilidade da marca Portal Pixel Studio;
 ## 17. Histórico
 - 0.1.0: planejamento inicial, oito fases, primeira fase e direção visual (documento anterior).
 - 0.2.0: identidade Portal Pixel Studio, carta permanente de excelência, especificação consolidada da vertical slice, arte, combate, arquitetura, QA, roadmap e governança. Documento público em branch separada; site publicado não deve ser alterado por esta revisão.
+
+- 0.3.0: código inicial M1 e registro de validação estática.
+
+## 18. Registro técnico M1 — 06/12/2026
+Projeto em studio-projects/neon-streets/, branch feat/studio-m1-arena. Identificador Neon Streets provisório, não marca aprovada. Arena procedural de 2400 unidades, viewport 960×540, renderizador Compatibility, personagem placeholder original, movimento normalizado em oito direções (150×90 unidades/s), limites de circulação, salto com altura independente, sombra, ordenação Y, câmera lateral suavizada e limitada, teclado/gamepad e HUD de instruções. Código modular em três scripts. Nenhum recurso SEGA incluído. Site e main não alterados.
+QA executado: leitura dos nove arquivos gravados e resolução das seis referências res:// (6/6). Cinco condições de teste de movimento foram escritas em GDScript, mas não executadas. Godot não disponível neste ambiente; importação, compilação, controles, salto, câmera, profiling e exportação pendentes. Não declarar 60 FPS medidos. Arte procedural é provisória. Gate M1: executar testes headless e manuais no Godot, corrigir problemas e registrar evidências antes de M2. Combate, inimigos, áudio, coop e fase completa ainda pendentes. Próxima etapa: validação do M1.
