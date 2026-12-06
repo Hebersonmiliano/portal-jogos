@@ -222,3 +222,6 @@ Branch feat/studio-playtest-alpha; versão 0.3.1-alpha. Dois atlas originais SVG
 
 ### Evidência M3.1
 Regressão M3.1 confirmada: execução 47711041305, commit c4d4a5a73412d1311ce5df0dfc4b20a8ac0e6ad3; 157 anteriores + 20 novas = 177/177, sem falhas, importação, smoke, exportação e upload aprovados. Essa execução intermediária ainda usava manifesto 0.3.0-alpha. Workflow revisado 00a9a5f7f70ed7f1c4bbb91f93db10da3a41519f deriva a versão de project.godot, inclui assets no gatilho, cancela execuções obsoletas e tenta captura gráfica; execução 47711171980. Evidência: https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47711041305. Aprovação estética e playtest manual pendentes.
+
+### Distribuição M3.1
+Distribuição 0.3.1-alpha confirmada: execução 47711171980, commit 00a9a5f7f70ed7f1c4bbb91f93db10da3a41519f; regressão, captura em janela virtual, exportação e uploads concluídos com sucesso. Windows: 16012459100 (34.389.078 bytes); Web: 16013651642 (9.908.893 bytes); prévia renderizada e atlas: 16013890893 (543.024 bytes). Disponíveis até 05/01/2027. https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47711171980. Captura gerada, inspeção estética humana e desempenho em hardware real pendentes.
