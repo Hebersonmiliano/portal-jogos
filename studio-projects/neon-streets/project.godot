@@ -1,0 +1,14 @@
+; Portal Pixel Studio — M1
+config_version=5
+[application]
+config/name="Portal Pixel Studio - Neon Streets M1"
+run/main_scene="res://scenes/arena.tscn"
+[display]
+window/size/viewport_width=960
+window/size/viewport_height=540
+window/stretch/mode="canvas_items"
+[physics]
+common/physics_ticks_per_second=60
+[rendering]
+renderer/rendering_method="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
