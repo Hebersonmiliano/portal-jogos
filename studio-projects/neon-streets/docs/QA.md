@@ -70,3 +70,6 @@ CI M3.0 confirmada: execução 47707652964, commit d6f49d00d286859f04e675f9b2058
 
 ### Distribuição M3.0
 Distribuição 0.3.0-alpha confirmada: execução 47707723973, commit c76b427744c389dfa82508e83d601ca240023743; 157/157 verificações aprovadas, exportações e uploads concluídos, sem aviso ObjectDB nos logs consultados. Windows: artefato 16012370415 (34.142.167 bytes); Web: 16012390356 (9.661.954 bytes), ambos disponíveis até 05/01/2027. https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47707723973. Homologação manual, avaliação artística e desempenho gráfico continuam pendentes.
+
+## M3.1 — sprites e captura gráfica
+20 verificações novas: dimensões, pivô, regiões, transparência, conteúdo de 88 células, distinção entre atlas/quadros, temporização, fases de ataque e estados no laboratório. Regressão esperada 177. Captura em janela virtual Xvfb, OpenGL Compatibility por software; exportação de gameplay.png e dos atlas PNG. Validação estrutural não equivale a aprovação estética, fluidez ou desempenho em hardware real. Conferir recorte/contorno e pés em movimento, legibilidade de ataques e identidade do inimigo; aprovação manual pendente.
