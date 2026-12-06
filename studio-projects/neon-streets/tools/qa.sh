@@ -20,4 +20,5 @@ run_check combat --script res://tests/test_combat.gd
 run_check combat_lab --script res://tests/test_combat_lab.gd
 run_check lab_smoke res://scenes/combat_lab.tscn --quit-after 120
 run_check refinement --script res://tests/test_combat_refinement.gd
+run_check impact_lab --script res://tests/test_impact_lab.gd
 echo "M1/M2 headless QA completed"
