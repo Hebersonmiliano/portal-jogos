@@ -213,3 +213,6 @@ Decisão: iniciar camada artística em paralelo ao aceite manual pendente de M1/
 
 ### Evidência M3.0
 CI M3.0 confirmada: execução 47707652964, commit d6f49d00d286859f04e675f9b205890c2be4920d. 157/157 verificações aprovadas (141 anteriores + 16 novas), importação, smoke, exportações e uploads passaram. Nenhum aviso ObjectDB encontrado nos logs consultados. Esta execução ainda usa o manifesto 0.2.5-alpha; distribuição 0.3.0-alpha usa o workflow atualizado no commit c76b427744c389dfa82508e83d601ca240023743, execução 47707723973. https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47707652964. Não comprova aprovação visual, FPS ou experiência manual.
+
+### Distribuição M3.0
+Distribuição 0.3.0-alpha confirmada: execução 47707723973, commit c76b427744c389dfa82508e83d601ca240023743; 157/157 verificações aprovadas, exportações e uploads concluídos, sem aviso ObjectDB nos logs consultados. Windows: artefato 16012370415 (34.142.167 bytes); Web: 16012390356 (9.661.954 bytes), ambos disponíveis até 05/01/2027. https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47707723973. Homologação manual, avaliação artística e desempenho gráfico continuam pendentes.
