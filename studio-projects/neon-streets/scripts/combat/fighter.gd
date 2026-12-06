@@ -168,30 +168,25 @@ func _physics_process(delta: float) -> void:
 	else:
 		super._physics_process(delta)
 
-func _draw() -> void:
-	if recovery_state.down > 0 or health.current <= 0:
-		draw_rect(Rect2(-43, -20, 86, 18), Color("#1c6878"))
-		return
+func visual_frame() -> int:
+	if health.current <= 0 or recovery_state.down > 0:
+		return 39
 	if recovery_state.getup > 0:
-		draw_rect(Rect2(-20, -55, 40, 50), Color("#4ed1c5"))
-		return
-	super._draw()
-	if recovery_state.safe > 0:
+		return ActorArt.getup(recovery_state.getup)
+	if stun_ticks > 0:
+		return 37 if stun_ticks > 9 else 38
+	if grapple.target() != null:
+		return 33
+	if grapple_recovery > 0:
+		return 34 + clampi(floori(float(18 - grapple_recovery) / 6.0), 0, 2)
+	if combo.busy():
+		var data: Dictionary = Combo.ATTACKS[combo.index]
+		return ActorArt.attack(combo.index, combo.tick, int(data.startup), int(data.active))
+	return super.visual_frame()
+
+func _draw() -> void:
+	ActorArt.paint(self, ActorArt.HERO, visual_frame(), facing, height, flash_ticks > 0)
+	if recovery_state.safe > 0 and not recovery_state.locked() and health.current > 0:
 		draw_arc(Vector2(0, -58), 32.0, 0.0, TAU, 24, Color(0.35, 0.9, 1.0, 0.6), 2.0)
 	if combo.active() and combo.index == 5:
 		draw_arc(Vector2(0, -50), 88.0, 0.0, TAU, 32, Color("#67e8f9"), 4.0)
-	elif combo.active():
-		draw_set_transform(Vector2(0, -height), 0.0, Vector2(facing, 1))
-		if combo.index >= 3:
-			draw_rect(Rect2(9, -42, 66, 14), Color("#334b76"))
-			draw_rect(Rect2(67, -43, 15, 16), Color("#d7e1e9"))
-		else:
-			draw_rect(Rect2(18, -74, 36 + combo.index * 8, 12), Color("#f1c292"))
-			draw_rect(Rect2(48 + combo.index * 8, -78, 10, 18), Color("#2ed8c3"))
-		draw_set_transform(Vector2.ZERO)
-	if grapple.target() != null:
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2(facing, 1))
-		draw_rect(Rect2(17, -82, 25, 13), Color("#f1c292"))
-		draw_set_transform(Vector2.ZERO)
-	if flash_ticks > 0:
-		draw_circle(Vector2(0, -62 - height), 7, Color("#fff1d0"))
