@@ -1,6 +1,6 @@
 # Portal Pixel Studio — Game Design Document
 **Projeto:** Streets of Rage Remake (título de trabalho)  
-**Versão:** 0.4.6-alpha | **Data:** 06/12/2026 | **Estado:** Playtest M2.5 experimental — validação manual pendente  
+**Versão:** 0.5.0-alpha | **Data:** 06/12/2026 | **Estado:** Playtest M3.0 experimental — validação manual pendente  
 **Direção:** Heberson Miliano | **Estúdio:** Portal Pixel Studio
 
 ## 1. Carta de qualidade do estúdio (diretriz permanente)
@@ -123,7 +123,7 @@ Definition of Done: critérios funcionais, integração, revisão artística, te
 | M0 | GDD, identidade, arte conceitual | Documentado |
 | M1 | Projeto Godot, arena cinza, movimento, câmera | CI aprovada (14/14); testes manuais pendentes |
 | M2 | Combate base, hitboxes, inimigos, HUD | M2.5 experimental; CI aprovada (141/141), aceite manual pendente |
-| M3 | Assets finais do setor 1, animações, áudio | Pendente |
+| M3 | Assets finais do setor 1, animações, áudio | M3.0 experimental: cenário procedural e HUD; arte final e aprovação pendentes |
 | M4 | Seis setores, ondas, itens, chefe | Pendente |
 | M5 | Coop, acessibilidade, polimento, QA | Pendente |
 | M6 | Vertical slice exportada e aprovada | Pendente |
@@ -207,3 +207,6 @@ CI M2.5 confirmada: execução 47703780203, commit 903ed1e55f21baa75d2d904ad0212
 
 ### Distribuição M2.5
 Pacote oficial 0.2.5-alpha: execução 47703856297, commit 2a98c6b46d5d4d6b96497c31dc563e9bbf1f4ba2. Regressão, exportação e uploads concluídos com sucesso. Windows: 16010446606 (34.135.566 bytes); Web: 16009989098 (9.655.359 bytes). Ambos disponíveis até 05/01/2027. https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47703856297. Playtest manual e validação gráfica/audível ainda pendentes.
+
+## 27. M3.0 — integração visual inicial
+Decisão: iniciar camada artística em paralelo ao aceite manual pendente de M1/M2; não promover para fase completa. Branch feat/studio-playtest-alpha; versão 0.3.0-alpha. Cenário original procedural determinístico (sementes fixas), largura 2400 e altura 540 unidades, três skylines em camadas 0.15/0.35/0.65 e rua/fachadas fixas 1.0. Parallax arredondado para pixels e limitado ao movimento da câmera; desenhos estáticos em CanvasItem sem reconstrução por frame. Paleta noturna, janelas, sinais abstratos, postes/antenas, fachada e asfalto molhado com marcas de reflexo; sem material SEGA. HUD em CanvasLayer, barras de HP e energia limitadas a 0..100%, pontuação e inimigos, estado de opções, vitória/derrota e instruções. Invalidação somente quando estado muda. Nenhuma alteração às colisões, spawns, câmera ou regras de combate. A apresentação ainda é procedural, não sprites HD ou arte final. Personagens, animações e áudio final pendentes. QA: 16 condições adicionais, total esperado 157; CI a confirmar. Validação visual, FPS, controles físicos e playtest pendentes.
