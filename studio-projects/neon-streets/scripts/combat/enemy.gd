@@ -21,9 +21,11 @@ var throw_direction := 1.0
 var throw_damage := 0
 var throw_height := 0.0
 const THROW_TICKS := 24
+const Recovery = preload("res://scripts/combat/recovery.gd")
+var recovery_state = Recovery.new()
 
 func can_be_grabbed() -> bool:
-	return health.current > 0 and not is_instance_valid(held_by) and throw_ticks == 0
+	return health.current > 0 and not recovery_state.protected() and not is_instance_valid(held_by) and throw_ticks == 0
 
 func begin_hold(owner: Node2D) -> bool:
 	if not can_be_grabbed() or not is_instance_valid(owner):
@@ -68,6 +70,8 @@ func _on_defeated() -> void:
 	queue_free()
 
 func receive_hit(amount: int, direction: float) -> void:
+	if recovery_state.protected():
+		return
 	if health.apply_damage(amount):
 		held_by = null
 		throw_ticks = 0
@@ -80,10 +84,19 @@ func receive_hit(amount: int, direction: float) -> void:
 		recovery = 12
 		flash = 8
 		position = Motion.constrain(position + Vector2(direction * 20, 0))
+		if amount >= 28 and health.current > 0:
+			recovery_state.start()
+			stun = 0
+			hitstop_ticks = 0
 
 func _physics_process(delta: float) -> void:
 	if health.current <= 0:
 		return
+	if recovery_state.locked():
+		recovery_state.advance()
+		queue_redraw()
+		return
+	recovery_state.advance()
 	if is_instance_valid(held_by):
 		queue_redraw()
 		return
@@ -124,8 +137,10 @@ func _physics_process(delta: float) -> void:
 		if windup == 0:
 			if Volume.overlaps(offset, facing, 48.0, 18.0, target.height):
 				var hit_point: Vector2 = target.global_position + Vector2(0, -60)
+				var before: int = target.health.current
 				target.receive_hit(8, facing)
-				impact.emit(hit_point, facing, false)
+				if target.health.current < before:
+					impact.emit(hit_point, facing, false)
 			_release_slot()
 			recovery = 40
 	elif recovery > 0:
@@ -143,6 +158,12 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
+	if recovery_state.down > 0:
+		draw_rect(Rect2(-40, -18, 80, 16), Color("#d65d6e"))
+		return
+	if recovery_state.getup > 0:
+		draw_rect(Rect2(-20, -52, 40, 48), Color("#d65d6e"))
+		return
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1, 0.28))
 	draw_circle(Vector2.ZERO, 22, Color(0, 0, 0, 0.45))
 	draw_set_transform(Vector2(0, -throw_height), 0.0, Vector2(facing, 1))
