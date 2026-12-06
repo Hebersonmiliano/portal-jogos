@@ -1,12 +1,14 @@
 extends "res://scripts/arena.gd"
 const Fighter = preload("res://scripts/combat/fighter.gd")
 const Enemy = preload("res://scripts/combat/enemy.gd")
+const ImpactFX = preload("res://scripts/combat/impact_fx.gd")
 const Coordinator = preload("res://scripts/combat/attack_coordinator.gd")
 var coordinator = Coordinator.new(2)
 var score := 0
 var remaining := 0
 var fighter
 var hud_line: Label
+var impact_fx: Node2D
 
 func _ready() -> void:
 	super._ready()
@@ -23,6 +25,10 @@ func _ready() -> void:
 	fighter.add_child(shape)
 	actors.add_child(fighter)
 	player = fighter
+	impact_fx = ImpactFX.new()
+	impact_fx.z_index = 10
+	add_child(impact_fx)
+	fighter.impact.connect(impact_fx.burst)
 	for point in [Vector2(370, 430), Vector2(530, 395), Vector2(670, 475)]:
 		var enemy := Enemy.new()
 		enemy.position = point
@@ -33,7 +39,7 @@ func _ready() -> void:
 		remaining += 1
 	var header := status.get_parent().get_child(0) as Label
 	header.text = "PORTAL PIXEL STUDIO  /  M2 — LABORATÓRIO DE COMBATE"
-	status.text = "WASD/setas: mover | K/A: salto | J/X: combo | U/B: chute | R/Start: reiniciar"
+	status.text = "WASD/setas: mover | K/A: salto | J/X: combo | U/B: chute | ataque no ar: voadora | R/Start: reiniciar"
 	var hud := status.get_parent()
 	hud_line = Label.new()
 	hud_line.position = Vector2(20, 64)
