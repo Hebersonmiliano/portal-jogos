@@ -44,7 +44,6 @@ func throw_grabbed() -> bool:
 		return false
 	grapple.release()
 	grapple_recovery = 18
-	impact.emit(held.global_position + Vector2(0, -60), facing, true)
 	return true
 
 func _exit_tree() -> void:
