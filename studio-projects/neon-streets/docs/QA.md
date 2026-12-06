@@ -52,3 +52,6 @@ Segunda execução 47701953553, commit cd7942f35a2b85743a1ea0b383b8440742ac109b:
 
 ### Artefatos confirmados
 Distribuição confirmada: job playtest 146247768907 concluído com sucesso. Execução 47701953553, commit cd7942f35a2b85743a1ea0b383b8440742ac109b. Artefato Windows NeonStreets-Windows-x64-Playtest ID 16009463450, 34.131.382 bytes; Web NeonStreets-Web-Playtest ID 16008969304, 9.651.154 bytes. Ambos não expirados na consulta, expiram em 05/01/2027. Acesso: https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47701953553 (Artifacts, login GitHub). Regressão e exportação aprovadas; homologação manual, execução visual real e investigação de avisos ObjectDB pendentes. Web ainda não hospedada publicamente. Main preservada.
+
+## M2.5 — especial e recuperação
+15 condições unitárias e 12 de integração; regressão esperada 141. Investigar avisos ObjectDB: liberar placeholder imediatamente e limpar streams/vozes na saída; não tocar áudio no backend headless (roteamento ainda testado). Verificar logs de nova execução antes de declarar ausência de vazamentos. Homologação gráfica, sonora e manual pendente.
