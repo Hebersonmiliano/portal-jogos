@@ -21,3 +21,6 @@ U no teclado ou B no gamepad: chute independente (18 HP, alcance 84 unidades). I
 
 ### M2.2 — Voadora, volumes e impacto
 Durante o salto, J/X ou U/B inicia uma voadora por salto (22 HP, alcance 76 unidades, avanço 180 u/s), com gravidade contínua fora do hitstop e cancelamento ao aterrissar. Ataques do jogador usam volumes lógicos de ataque e corpo separados dos sprites. Efeito de impacto em raios, máximo 12 simultâneos, duração 0,18 s. A opção de efeitos reduzidos existe no componente, ainda sem menu. Arte e balanceamento provisórios.
+
+### M2.3 — Agarramento e arremesso
+E/RB perto de um inimigo à frente: agarrar; E/RB ou J/X durante a retenção: arremessar. Retenção máxima de 1,5 s, com liberação por dano, derrota, expiração ou remoção do alvo. Arremesso com arco de 24 ticks e 28 HP de dano na aterrissagem; recuperação do jogador de 18 ticks. Valores provisórios. O inimigo fixa a direção durante a preparação de ataque. Arte ainda procedural.
