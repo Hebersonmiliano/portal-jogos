@@ -40,4 +40,6 @@
 ## 0.2.4-alpha — pacote de playtest
 - Branch isolada feat/studio-playtest-alpha, cena inicial de combate.
 - Presets Web sem threads e Windows x64, instruções de instalação e checklist.
-- Workflow de regressão, exportação, verificação de arquivos e checksums; execução a confirmar.
+- Workflow de regressão, exportação, verificação de arquivos e checksums; exportação e upload confirmados.
+
+Distribuição confirmada: job playtest 146247768907 concluído com sucesso. Execução 47701953553, commit cd7942f35a2b85743a1ea0b383b8440742ac109b. Artefato Windows NeonStreets-Windows-x64-Playtest ID 16009463450, 34.131.382 bytes; Web NeonStreets-Web-Playtest ID 16008969304, 9.651.154 bytes. Ambos não expirados na consulta, expiram em 05/01/2027. Acesso: https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47701953553 (Artifacts, login GitHub). Regressão e exportação aprovadas; homologação manual, execução visual real e investigação de avisos ObjectDB pendentes. Web ainda não hospedada publicamente. Main preservada.
