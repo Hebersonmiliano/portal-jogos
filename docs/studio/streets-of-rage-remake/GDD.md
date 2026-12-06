@@ -1,6 +1,6 @@
 # Portal Pixel Studio — Game Design Document
 **Projeto:** Streets of Rage Remake (título de trabalho)  
-**Versão:** 0.4.1-alpha | **Data:** 06/12/2026 | **Estado:** M2 experimental — M1 manual pendente  
+**Versão:** 0.4.2-alpha | **Data:** 06/12/2026 | **Estado:** M2 experimental — M1 manual pendente  
 **Direção:** Heberson Miliano | **Estúdio:** Portal Pixel Studio
 
 ## 1. Carta de qualidade do estúdio (diretriz permanente)
@@ -122,7 +122,7 @@ Definition of Done: critérios funcionais, integração, revisão artística, te
 |---|---|---|
 | M0 | GDD, identidade, arte conceitual | Documentado |
 | M1 | Projeto Godot, arena cinza, movimento, câmera | CI aprovada (14/14); testes manuais pendentes |
-| M2 | Combate base, hitboxes, inimigos, HUD | M2.1 experimental; CI aprovada (51/51), aceite manual pendente |
+| M2 | Combate base, hitboxes, inimigos, HUD | M2.2 experimental; 51 verificações anteriores aprovadas, nova CI pendente |
 | M3 | Assets finais do setor 1, animações, áudio | Pendente |
 | M4 | Seis setores, ondas, itens, chefe | Pendente |
 | M5 | Coop, acessibilidade, polimento, QA | Pendente |
@@ -168,3 +168,6 @@ QA: 11 condições unitárias e 7 de integração novas, somadas às 33 anterior
 
 ### Evidência de execução M2.1
 CI confirmada: execução 47698558980, commit 51ea08f43b870421f495a3735fba22c2dd0108a4. Logs Godot headless: M1 movimento 8, M1 arena 6, M2 combate 14, M2 integração 5, refinamento 11, impacto 7; total 51 condições aprovadas, 0 falhas. Importação e smoke tests concluídos. https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47698558980. Aprovação restrita à execução headless; testes manuais e desempenho permanecem pendentes.
+
+## 22. M2.2 — volumes de combate, voadora e efeitos de impacto (06/12/2026)
+Implementação na branch feat/studio-m2-combat-lab, cena experimental combat_lab.tscn. Voadora (índice 4) acionada por ataque ou chute no ar, uma por salto, 4/8/10 ticks, 22 HP, alcance 76 unidades lógicas, avanço horizontal 180 u/s, gravidade mantida fora do hitstop, cancelamento ao pousar. Volumes lógicos independentes de textura: retângulo frontal e tolerância vertical, corpo inimigo com semiextensões 8×5, extensão vertical adicional 24 para voadora; soma dos limites para interseção inclusiva. Preservada API pontual para os testes anteriores. Não são nós Area2D/hurtboxes de motor; ataque inimigo mantém verificação anterior, migração pendente. Efeito procedural por sinal de acerto, raios de impacto quentes (5 ou 8), duração 0,18 s, limite de 12 bursts, descarte do mais antigo. Controle enabled para reduzir efeitos ainda não exposto em menu. Sem novos assets SEGA. Valores provisórios para playtest. Arte final, hitboxes físicas, ataque inimigo por volume, agarramentos, áudio, tremor configurável e posicionamento estratégico pendentes. QA: 13 novas verificações unitárias e 4 de integração; regressão esperada 68. CI do commit 2e6ef3909e82d3f48057003613447373ec82c280 em execução a confirmar. Aceite manual M1/M2, profiling, exportação e aprovação visual pendentes. Main e portal publicados preservados.
