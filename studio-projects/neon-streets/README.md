@@ -24,3 +24,6 @@ Durante o salto, J/X ou U/B inicia uma voadora por salto (22 HP, alcance 76 unid
 
 ### M2.3 — Agarramento e arremesso
 E/RB perto de um inimigo à frente: agarrar; E/RB ou J/X durante a retenção: arremessar. Retenção máxima de 1,5 s, com liberação por dano, derrota, expiração ou remoção do alvo. Arremesso com arco de 24 ticks e 28 HP de dano na aterrissagem; recuperação do jogador de 18 ticks. Valores provisórios. O inimigo fixa a direção durante a preparação de ataque. Arte ainda procedural.
+
+### M2.4 — Feedback audiovisual e aproximação
+F/LB alterna efeitos visuais normais/reduzidos; M alterna áudio ativo/mudo. As preferências são locais à sessão do laboratório, sem persistência. Impactos leves e fortes usam dois sons PCM originais sintetizados por código, até quatro vozes. Tremor horizontal de até 6 unidades, 150 ms, com proteção nos limites da câmera. Três posições de aproximação alternam lateralidade e profundidade, sem teleporte. Áudio e apresentação ainda provisórios.
