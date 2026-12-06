@@ -123,13 +123,13 @@ Definition of Done: critérios funcionais, integração, revisão artística, te
 | M0 | GDD, identidade, arte conceitual | Documentado |
 | M1 | Projeto Godot, arena cinza, movimento, câmera | CI aprovada (14/14); testes manuais pendentes |
 | M2 | Combate base, hitboxes, inimigos, HUD | M2.5 experimental; CI aprovada (141/141), aceite manual pendente |
-| M3 | Assets finais do setor 1, animações, áudio | M3.3 experimental: revisão raster parcial, arte final e aprovação pendentes |
+| M3 | Assets finais do setor 1, animações, áudio | M3.4 experimental: cenário e cobertura raster dos estados; arte final e aprovação pendentes |
 | M4 | Seis setores, ondas, itens, chefe | Pendente |
 | M5 | Coop, acessibilidade, polimento, QA | Pendente |
 | M6 | Vertical slice exportada e aprovada | Pendente |
 | M7 | Fases 2–8 e elenco completo | Bloqueado por M6 |
 | M8 | Beta, otimização, distribuição | Pendente |
-Próxima entrega concreta: validar M1 no Godot e corrigir falhas antes de M2; em paralelo normalizar primeiros sprites e separar camadas do cenário aprovado. Não produzir todas as 102 poses antes de validar o pipeline. Separar escopo essencial (combate, movimentação, câmera, encounters, chefe, HUD, áudio) de extras (efeitos avançados, expansão de combos, web, Steam).
+Próxima entrega concreta: validar manualmente o playtest M3.4 e registrar problemas de controle, FPS, contraste e fluidez. Em paralelo, expandir ciclos raster consistentes, separar camadas do cenário e completar o áudio antes de homologar M3. M1/M2 permanecem com aceite manual pendente; os laboratórios isolados não equivalem a homologação. Separar escopo essencial (combate, movimentação, câmera, encounters, chefe, HUD, áudio) de extras (efeitos avançados, expansão de combos, web, Steam).
 
 ## 16. Riscos e decisões abertas
 Direitos da SEGA e nome comercial; disponibilidade da marca Portal Pixel Studio; consistência de arte gerada; custo de animações; desempenho de iluminação; coop local e colisões; hardware alvo; versão exata do Godot; licença de cada recurso; balanceamento e dificuldade; repositório dedicado. Mitigar com assets originais/licenciados, revisão por lote, vertical slice, testes e escopo controlado. Não há aprovação formal de orçamento ou prazo; cronograma por marcos, sem promessas não verificadas.
