@@ -61,3 +61,6 @@ CI M2.5 confirmada: execução 47703780203, commit 903ed1e55f21baa75d2d904ad0212
 
 ### Distribuição M2.5
 Pacote oficial 0.2.5-alpha: execução 47703856297, commit 2a98c6b46d5d4d6b96497c31dc563e9bbf1f4ba2. Regressão, exportação e uploads concluídos com sucesso. Windows: 16010446606 (34.135.566 bytes); Web: 16009989098 (9.655.359 bytes). Ambos disponíveis até 05/01/2027. https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47703856297. Playtest manual e validação gráfica/audível ainda pendentes.
+
+## M3.0 — cenário e HUD
+16 verificações novas: fatores, limites e posição de parallax, relação de profundidade, rua fixa, proporções das barras, atualização real de HP, energia, pontuação, vitória e modo reduzido. Regressão esperada 157. Testes headless não validam aparência, FPS, qualidade artística ou captura de tela; aprovação manual pendente. Nenhuma alteração em física e geometria de combate.
