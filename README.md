@@ -2,17 +2,18 @@
 
 ## 🎮 EM DESTAQUE — Portal Pixel Studio: Neon Streets
 
-> **Playtest Alpha 0.3.4** — laboratório experimental de combate com cenário noturno raster detalhado, HUD e 16 poses originais de personagens (animação em revisão); não é o jogo final.
+> **Playtest Alpha 0.3.5** — laboratório experimental de combate com cenário raster com profundidade parcial, iluminação, HUD e 16 poses de personagens (animação em revisão); não é o jogo final.
 
 | Acesso rápido | Link |
 |---|---|
-| 🖥️ Baixar jogo Windows x64 (34,9 MB) | [DOWNLOAD WINDOWS](https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47714321170/artifacts/16014463326) |
-| 🌐 Baixar versão Web (10,4 MB) | [DOWNLOAD WEB](https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47714321170/artifacts/16014458156) |
-| 📦 Central de builds e próximas versões | [GitHub Actions — Playtest Builds](https://github.com/Hebersonmiliano/portal-jogos/actions/workflows/portal-pixel-playtest.yml?query=branch%3Afeat%2Fstudio-playtest-alpha) · [Execução confirmada](https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47714321170) |
-| 🎨 Prévia real e atlas PNG | [BAIXAR PRÉVIA](https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47714321170/artifacts/16014617337) |
+| 🖥️ Baixar jogo Windows x64 (34,9 MB) | [DOWNLOAD WINDOWS](https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47716177320/artifacts/16014699899) |
+| 🌐 Baixar versão Web (10,4 MB) | [DOWNLOAD WEB](https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47716177320/artifacts/16015148268) |
+| 📦 Central de builds e próximas versões | [GitHub Actions — Playtest Builds](https://github.com/Hebersonmiliano/portal-jogos/actions/workflows/portal-pixel-playtest.yml?query=branch%3Afeat%2Fstudio-playtest-alpha) · [Execução confirmada](https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47716177320) |
+| 🎨 Prévia real e atlas PNG | [BAIXAR PRÉVIA](https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47716177320/artifacts/16015602328) |
+| 🛠️ Projeto editável Godot | [DOWNLOAD PROJETO](https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47716177304/artifacts/16014764598) |
 | 📘 GDD e instruções | [GDD](https://github.com/Hebersonmiliano/portal-jogos/blob/feat/studio-playtest-alpha/docs/studio/streets-of-rage-remake/GDD.md) · [Como jogar](https://github.com/Hebersonmiliano/portal-jogos/blob/feat/studio-playtest-alpha/studio-projects/neon-streets/docs/PLAYTEST.md) |
 
-**Windows:** entre no GitHub, baixe o ZIP, extraia tudo e abra `NeonStreets.exe`. Não precisa instalar o Godot. Os downloads desta execução expiram em 05/01/2027; consulte a central de builds para novas versões. Web ainda não hospedada. 207 verificações automatizadas aprovadas; playtest manual pendente.
+**Windows:** entre no GitHub, baixe o ZIP, extraia tudo e abra `NeonStreets.exe`. Não precisa instalar o Godot. Os downloads desta execução expiram em 05/01/2027; consulte a central de builds para novas versões. Web ainda não hospedada. 219 verificações automatizadas aprovadas; playtest manual pendente.
 
 ---
 
