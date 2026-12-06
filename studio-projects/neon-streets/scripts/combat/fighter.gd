@@ -1,0 +1,52 @@
+extends "res://scripts/player.gd"
+const Combo = preload("res://scripts/combat/combo.gd")
+const Vitality = preload("res://scripts/combat/vitality.gd")
+var combo = Combo.new()
+var health = Vitality.new(100)
+var stun_ticks := 0
+var flash_ticks := 0
+
+func receive_hit(amount: int, direction: float) -> void:
+	if health.apply_damage(amount):
+		combo.cancel()
+		stun_ticks = 18
+		flash_ticks = 8
+		position = Motion.constrain(position + Vector2(direction * 18, 0))
+
+func _physics_process(delta: float) -> void:
+	flash_ticks = maxi(0, flash_ticks - 1)
+	if health.current <= 0:
+		velocity = Vector2.ZERO
+		queue_redraw()
+		return
+	if stun_ticks > 0:
+		stun_ticks -= 1
+		velocity = Vector2.ZERO
+		var state := Motion.step_jump(Vector2(height, vertical_speed), delta)
+		height = state.x
+		vertical_speed = state.y
+		queue_redraw()
+		return
+	if Input.is_action_just_pressed("attack") and height <= 0.0:
+		combo.request()
+	if combo.busy():
+		velocity = Vector2.ZERO
+		combo.advance()
+		if combo.active():
+			for target in get_tree().get_nodes_in_group("lab_enemy"):
+				if combo.can_hit(target.get_instance_id(), target.position - position, facing, height):
+					var damage: int = combo.register_hit(target.get_instance_id())
+					target.receive_hit(damage, facing)
+		queue_redraw()
+	else:
+		super._physics_process(delta)
+
+func _draw() -> void:
+	super._draw()
+	if combo.active():
+		draw_set_transform(Vector2(0, -height), 0.0, Vector2(facing, 1))
+		draw_rect(Rect2(18, -74, 36 + combo.index * 8, 12), Color("#f1c292"))
+		draw_rect(Rect2(48 + combo.index * 8, -78, 10, 18), Color("#2ed8c3"))
+		draw_set_transform(Vector2.ZERO)
+	if flash_ticks > 0:
+		draw_circle(Vector2(0, -62 - height), 7, Color("#fff1d0"))
