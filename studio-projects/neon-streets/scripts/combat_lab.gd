@@ -1,0 +1,49 @@
+extends "res://scripts/arena.gd"
+const Fighter = preload("res://scripts/combat/fighter.gd")
+const Enemy = preload("res://scripts/combat/enemy.gd")
+var score := 0
+var remaining := 0
+var fighter: CharacterBody2D
+var hud_line: Label
+
+func _ready() -> void:
+	super._ready()
+	_bind("attack", [KEY_J], JOY_BUTTON_X)
+	_bind("restart_lab", [KEY_R], JOY_BUTTON_START)
+	var actors := player.get_parent()
+	var spawn := player.position
+	actors.remove_child(player)
+	player.queue_free()
+	fighter = Fighter.new()
+	fighter.position = spawn
+	actors.add_child(fighter)
+	player = fighter
+	for point in [Vector2(370, 430), Vector2(530, 395), Vector2(670, 475)]:
+		var enemy := Enemy.new()
+		enemy.position = point
+		enemy.target = fighter
+		enemy.defeated.connect(_enemy_defeated)
+		actors.add_child(enemy)
+		remaining += 1
+	status.text = "WASD/setas: mover | K/A: salto | J/X: combo | R/Start: reiniciar"
+	var hud := status.get_parent()
+	hud_line = Label.new()
+	hud_line.position = Vector2(20, 64)
+	hud_line.add_theme_font_size_override("font_size", 18)
+	hud.add_child(hud_line)
+
+func _enemy_defeated() -> void:
+	score += 100
+	remaining -= 1
+
+func _process(delta: float) -> void:
+	super._process(delta)
+	if not is_instance_valid(fighter):
+		return
+	hud_line.text = "HP %d/100   |   PONTOS %06d   |   INIMIGOS %d" % [fighter.health.current, score, remaining]
+	if fighter.health.current <= 0:
+		hud_line.text += "   DERROTA — R para tentar novamente"
+	elif remaining == 0:
+		hud_line.text += "   ARENA LIMPA — R para repetir"
+	if Input.is_action_just_pressed("restart_lab"):
+		get_tree().reload_current_scene()
