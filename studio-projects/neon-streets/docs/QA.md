@@ -79,3 +79,6 @@ Regressão M3.1 confirmada: execução 47711041305, commit c4d4a5a73412d1311ce5d
 
 ### Distribuição M3.1
 Distribuição 0.3.1-alpha confirmada: execução 47711171980, commit 00a9a5f7f70ed7f1c4bbb91f93db10da3a41519f; regressão, captura em janela virtual, exportação e uploads concluídos com sucesso. Windows: 16012459100 (34.389.078 bytes); Web: 16013651642 (9.908.893 bytes); prévia renderizada e atlas: 16013890893 (543.024 bytes). Disponíveis até 05/01/2027. https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47711171980. Captura gerada, inspeção estética humana e desempenho em hardware real pendentes.
+
+## M3.2 — qualidade de sprites
+9 novas verificações: divergência de máscaras alfa >8% entre silhuetas idle, margens transparentes, diferenciação dos 36 novos quadros, socos e chutes distintos, transições nas fases e índice final. Regressão prevista 186 condições; captura gráfica automatizada. Testes não substituem inspeção de anatomia, fluidez e acabamento visual. Sem alteração em dano/alcance/IA.
