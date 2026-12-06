@@ -6,11 +6,15 @@ on:
       - 'studio-projects/neon-streets/project.godot'
       - 'studio-projects/neon-streets/export_presets.cfg'
       - 'studio-projects/neon-streets/scripts/**'
+      - 'studio-projects/neon-streets/assets/**'
       - 'studio-projects/neon-streets/scenes/**'
       - 'studio-projects/neon-streets/tools/**'
       - 'studio-projects/neon-streets/tests/**'
       - '.github/workflows/portal-pixel-playtest.yml'
   workflow_dispatch:
+concurrency:
+  group: playtest-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -42,6 +46,13 @@ jobs:
           cp -a "$RUNNER_TEMP/templates/templates/." "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
       - name: Run all regression checks
         run: bash tools/qa.sh
+      - name: Capture rendered arena and imported atlases
+        run: |
+          set -euo pipefail
+          mkdir -p builds/preview
+          timeout 45s xvfb-run -a -s "-screen 0 1280x720x24" env LIBGL_ALWAYS_SOFTWARE=1 godot --path . --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --resolution 960x540 --script res://tools/capture_playtest.gd 2>&1 | tee "$RUNNER_TEMP/visual.log"
+          if grep -Eq '(^|[[:space:]])(SCRIPT ERROR:|ERROR:|Parse Error:)' "$RUNNER_TEMP/visual.log"; then exit 1; fi
+          for f in gameplay hero-atlas brawler-atlas; do test -s "builds/preview/$f.png"; done
       - name: Export Web and Windows playtest
         run: |
           set -euo pipefail
@@ -60,9 +71,11 @@ jobs:
           assert Path("builds/windows/NeonStreets.exe").read_bytes()[:2] == b"MZ"
           print("Export structure and binary signatures verified")
           PY
+          version=$(sed -n 's/^config\/version="\([^"]*\)"$/\1/p' project.godot)
+          test -n "$version"
           for target in web windows; do
             cp docs/PLAYTEST.md "builds/$target/LEIA-ME.md"
-            printf 'Commit: %s\nGodot: 4.4.1.stable\nBuild: 0.3.0-alpha\n' "$GITHUB_SHA" > "builds/$target/BUILD.txt"
+            printf 'Commit: %s\nGodot: 4.4.1.stable\nBuild: %s\n' "$GITHUB_SHA" "$version" > "builds/$target/BUILD.txt"
             (cd "builds/$target" && find . -maxdepth 1 -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt)
           done
       - name: Upload Windows package
@@ -77,5 +90,12 @@ jobs:
         with:
           name: NeonStreets-Web-Playtest
           path: studio-projects/neon-streets/builds/web/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload rendered preview and atlases
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: NeonStreets-Rendered-Preview
+          path: studio-projects/neon-streets/builds/preview/
           if-no-files-found: error
           retention-days: 30
