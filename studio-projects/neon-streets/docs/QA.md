@@ -4,6 +4,9 @@ Date: 2026-12-06. Runtime target: Godot 4.4.1 stable (validation target, not yet
 - Scene integration: six conditions covering floating motion, horizontal movement, independent depth, boundary and camera targets.
 - Smoke: import and start main scene headlessly.
 - Manual: keyboard and physical gamepad, diagonal movement, jump/landing, sprite sorting, camera smoothness, different aspect ratios, 30-minute soak and profiling.
-- No Godot binary in current environment; outbound DNS lookup failed when attempting download. No runtime tests passed or failed yet. Review of source is not runtime evidence.
+- No local Godot binary; outbound DNS lookup failed. Remote headless runtime validation succeeded through GitHub Actions.
 - CI workflow or local execution must complete, and manual tests must be recorded before M1 approval. M2 remains gated.
 - Run with Git Bash/Linux: GODOT_BIN=/path/to/godot bash tools/qa.sh. On Windows use commands in README.
+
+## Evidência de execução
+Evidência CI: execução 47697365307, commit 2b1ce286b2725519e82cd37a142d5874785b29e6, Godot 4.4.1.stable.official.49a5bc7b6 em Ubuntu. Logs confirmam importação, 8 verificações unitárias com 0 falhas, 6 de integração com 0 falhas e smoke test concluído. URL: https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47697365307. Aviso não bloqueante: checkout usa Node 20, migrado pelo runner para Node 24; revisar dependência CI antes da próxima entrega. Testes manuais, gráficos, gamepad físico, exportação Windows e profiling ainda pendentes.
