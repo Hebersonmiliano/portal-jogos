@@ -3,7 +3,8 @@ extends RefCounted
 const ATTACKS := [
 	{"startup": 5, "active": 3, "recovery": 10, "damage": 10, "reach": 54.0},
 	{"startup": 6, "active": 3, "recovery": 11, "damage": 12, "reach": 60.0},
-	{"startup": 8, "active": 4, "recovery": 16, "damage": 20, "reach": 72.0}
+	{"startup": 8, "active": 4, "recovery": 16, "damage": 20, "reach": 72.0},
+	{"startup": 9, "active": 4, "recovery": 16, "damage": 18, "reach": 84.0}
 ]
 var index := -1
 var tick := 0
@@ -16,8 +17,12 @@ func busy() -> bool:
 func request() -> void:
 	if not busy():
 		_start(0)
-	elif index < ATTACKS.size() - 1 and tick >= int(ATTACKS[index].startup):
+	elif index < 2 and tick >= int(ATTACKS[index].startup):
 		buffered = true
+
+func request_kick() -> void:
+	if not busy():
+		_start(3)
 
 func _start(next: int) -> void:
 	index = next
@@ -34,7 +39,7 @@ func advance() -> void:
 	tick += 1
 	var data: Dictionary = ATTACKS[index]
 	if tick >= int(data.startup) + int(data.active) + int(data.recovery):
-		if buffered and index < ATTACKS.size() - 1:
+		if buffered and index < 2:
 			_start(index + 1)
 		else:
 			cancel()
