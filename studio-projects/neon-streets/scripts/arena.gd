@@ -1,5 +1,6 @@
 extends Node2D
 const Player = preload("res://scripts/player.gd")
+var stage_camera: Camera2D
 var player: CharacterBody2D
 var status: Label
 
@@ -16,7 +17,8 @@ func _ready() -> void:
 	shape.shape = capsule
 	player.add_child(shape)
 	actors.add_child(player)
-	var camera := Camera2D.new()
+	stage_camera = Camera2D.new()
+	var camera := stage_camera
 	camera.limit_left = 0
 	camera.limit_right = 2400
 	camera.limit_top = 0
@@ -26,6 +28,7 @@ func _ready() -> void:
 	add_child(camera)
 	camera.position = Vector2(480, 270)
 	camera.make_current()
+	camera.reset_smoothing()
 	var hud := CanvasLayer.new()
 	add_child(hud)
 	var header := Label.new()
@@ -40,9 +43,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	if is_instance_valid(player):
-		var camera := get_viewport().get_camera_2d()
-		if camera:
-			camera.position.x = clampf(player.position.x, 480.0, 1920.0)
+		stage_camera.position.x = clampf(player.position.x, 480.0, 1920.0)
 
 func _register_inputs() -> void:
 	_bind("move_left", [KEY_A, KEY_LEFT], JOY_BUTTON_DPAD_LEFT, JOY_AXIS_LEFT_X, -1.0)
