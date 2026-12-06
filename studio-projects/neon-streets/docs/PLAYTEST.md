@@ -1,0 +1,25 @@
+# Portal Pixel Studio — Playtest 0.2.4-alpha
+Versão experimental da arena de combate M2.4, não demo final da primeira fase. Arte e áudio procedurais temporários.
+
+## Windows
+Extraia o ZIP por completo. Execute NeonStreets.exe mantendo NeonStreets.pck na mesma pasta. Windows x64; executável não assinado. Não precisa instalar o editor Godot.
+
+## Web (computador)
+Extraia o ZIP, abra um terminal na pasta que contém index.html e execute:
+```
+py -m http.server 8000 --bind 127.0.0.1
+```
+Se necessário substitua py por python ou python3. Abra http://127.0.0.1:8000 no Chrome/Edge com WebGL 2.0. Clique no canvas. Ctrl+C encerra o servidor. Não abra o HTML por file://. Exportação sem threads para reduzir exigências de hospedagem.
+
+## Controles
+WASD/setas: mover; J: socos; K/espaço: salto; U: chute; J/U no ar: voadora; E: agarrar e E/J: arremessar; F: reduzir efeitos; M: silenciar; R: reiniciar. Controle: direcional/analógico, X, A, B, RB, LB e Start. M requer teclado.
+
+## Checklist de playtest (não homologado)
+- [ ] Abre direto no laboratório de combate.
+- [ ] Move em oito direções e pula sem sair da faixa.
+- [ ] Socos, chutes, voadora, agarramentos e arremessos respondem.
+- [ ] Derrota três adversários, soma 300 pontos e reinicia.
+- [ ] Efeitos e áudio respeitam F/M.
+- [ ] Registra FPS, hardware, versão e problemas, incluindo captura e passos para reproduzir.
+- [ ] Testa derrota, teclado e controle físico.
+Registre os resultados em uma issue ou devolva o checklist ao responsável. Os testes headless não comprovam funcionamento visual no navegador ou Windows.
