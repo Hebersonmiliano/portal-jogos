@@ -3,7 +3,7 @@ const Fighter = preload("res://scripts/combat/fighter.gd")
 const Enemy = preload("res://scripts/combat/enemy.gd")
 var score := 0
 var remaining := 0
-var fighter: CharacterBody2D
+var fighter
 var hud_line: Label
 
 func _ready() -> void:
@@ -12,10 +12,12 @@ func _ready() -> void:
 	_bind("restart_lab", [KEY_R], JOY_BUTTON_START)
 	var actors := player.get_parent()
 	var spawn := player.position
+	var shape := player.get_child(0).duplicate()
 	actors.remove_child(player)
 	player.queue_free()
 	fighter = Fighter.new()
 	fighter.position = spawn
+	fighter.add_child(shape)
 	actors.add_child(fighter)
 	player = fighter
 	for point in [Vector2(370, 430), Vector2(530, 395), Vector2(670, 475)]:
@@ -25,6 +27,8 @@ func _ready() -> void:
 		enemy.defeated.connect(_enemy_defeated)
 		actors.add_child(enemy)
 		remaining += 1
+	var header := status.get_parent().get_child(0) as Label
+	header.text = "PORTAL PIXEL STUDIO  /  M2 — LABORATÓRIO DE COMBATE"
 	status.text = "WASD/setas: mover | K/A: salto | J/X: combo | R/Start: reiniciar"
 	var hud := status.get_parent()
 	hud_line = Label.new()
