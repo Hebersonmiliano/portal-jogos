@@ -1,5 +1,20 @@
 # Portal Pixel (nome provisório)
 
+## 🎮 EM DESTAQUE — Portal Pixel Studio: Neon Streets
+
+> **Playtest Alpha 0.2.4** — laboratório experimental de combate. Gráficos provisórios; não é o jogo final.
+
+| Acesso rápido | Link |
+|---|---|
+| 🖥️ Baixar jogo Windows x64 (34,1 MB) | [DOWNLOAD WINDOWS](https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47701953553/artifacts/16009463450) |
+| 🌐 Baixar versão Web (9,7 MB) | [DOWNLOAD WEB](https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47701953553/artifacts/16008969304) |
+| 📦 Central de builds e próximas versões | [GitHub Actions — Playtest Builds](https://github.com/Hebersonmiliano/portal-jogos/actions/workflows/portal-pixel-playtest.yml?query=branch%3Afeat%2Fstudio-playtest-alpha) · [Execução confirmada](https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47701953553) |
+| 📘 GDD e instruções | [GDD](https://github.com/Hebersonmiliano/portal-jogos/blob/feat/studio-playtest-alpha/docs/studio/streets-of-rage-remake/GDD.md) · [Como jogar](https://github.com/Hebersonmiliano/portal-jogos/blob/feat/studio-playtest-alpha/studio-projects/neon-streets/docs/PLAYTEST.md) |
+
+**Windows:** entre no GitHub, baixe o ZIP, extraia tudo e abra `NeonStreets.exe`. Não precisa instalar o Godot. Os downloads desta execução expiram em 05/01/2027; consulte a central de builds para novas versões. Web ainda não hospedada. 114 verificações automatizadas aprovadas; playtest manual pendente.
+
+---
+
 Site de jogos estático: HTML, CSS e JavaScript puros, sem instalação e sem build.
 Abra `index.html` com dois cliques para testar.
 
