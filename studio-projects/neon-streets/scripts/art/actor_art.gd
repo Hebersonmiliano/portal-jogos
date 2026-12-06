@@ -4,7 +4,7 @@ const HERO = preload("res://assets/characters/hero.svg")
 const BRAWLER = preload("res://assets/characters/brawler.svg")
 const CELL := 192
 const COLS := 8
-const COUNT := 44
+const COUNT := 62
 const PIVOT := Vector2(96, 168)
 
 static func region(frame: int) -> Rect2:
@@ -20,6 +20,15 @@ static func walk(ticks: int) -> int:
 static func attack(index: int, tick: int, startup: int, active: int) -> int:
 	var phase := 0 if tick < startup else (1 if tick < startup + active else 2)
 	return 15 + clampi(index, 0, 5) * 3 + phase
+
+# Preserve keyframe IDs, insert a pose within each phase without moving damage ticks.
+static func attack_detailed(index: int, tick: int, startup: int, active: int, recovery: int) -> int:
+	var base := 44 + clampi(index, 0, 5) * 3
+	if tick < startup:
+		return base if tick >= maxi(1, floori(float(startup) / 2.0)) else attack(index, tick, startup, active)
+	if tick < startup + active:
+		return base + 1 if tick >= startup + maxi(1, floori(float(active) / 2.0)) else attack(index, tick, startup, active)
+	return base + 2 if tick >= startup + active + maxi(1, floori(float(recovery) / 2.0)) else attack(index, tick, startup, active)
 
 static func getup(remaining: int) -> int:
 	return 40 + clampi(floori(float(18 - remaining) / 6.0), 0, 2)
