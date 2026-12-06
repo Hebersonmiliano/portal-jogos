@@ -28,3 +28,6 @@ CI confirmada: execução 47698558980, commit 51ea08f43b870421f495a3735fba22c2dd
 
 ### Evidência M2.2
 CI confirmada: execução 47699118124, commit 2e6ef3909e82d3f48057003613447373ec82c280. Godot headless: 51 verificações anteriores + 13 unitárias de voadora, volume e efeitos + 4 de integração = 68 aprovadas, 0 falhas. Importação e smoke tests concluídos. Evidência: https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47699118124. Validação gráfica/manual, desempenho e exportação ainda pendentes.
+
+## M2.3 — agarramento e arremesso
+11 condições unitárias (geometria, elegibilidade, retenção, expiração, referência fraca) e 13 de integração (seleção, cancelamento de preparação e reserva, suspensão da IA, lançamento, arco, aterrissagem, dano único e liberação por dano/timeout). Regressão esperada: 92 verificações. CI a confirmar. Manual: testar E/RB e J/X durante retenção, leitura visual, controles, ritmo, limites do mapa e interação de múltiplos inimigos. M1/M2 continuam experimentais; homologação gráfica, física de controle, profiling e exportação Windows pendentes.
