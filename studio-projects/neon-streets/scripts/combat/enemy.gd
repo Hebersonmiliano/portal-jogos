@@ -1,5 +1,8 @@
 extends Node2D
 const Motion = preload("res://scripts/movement.gd")
+const ActorArt = preload("res://scripts/art/actor_art.gd")
+var art_ticks := 0
+var art_moving := false
 const Vitality = preload("res://scripts/combat/vitality.gd")
 const Formation = preload("res://scripts/combat/formation.gd")
 const Volume = preload("res://scripts/combat/combat_volume.gd")
@@ -60,6 +63,7 @@ func _exit_tree() -> void:
 	_release_slot()
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_to_group("lab_enemy")
 	health.defeated.connect(_on_defeated)
 
@@ -90,6 +94,7 @@ func receive_hit(amount: int, direction: float) -> void:
 			hitstop_ticks = 0
 
 func _physics_process(delta: float) -> void:
+	art_moving = false
 	if health.current <= 0:
 		return
 	if recovery_state.locked():
@@ -126,6 +131,7 @@ func _physics_process(delta: float) -> void:
 		windup = 0
 		queue_redraw()
 		return
+	art_ticks += 1
 	flash = maxi(0, flash - 1)
 	var offset: Vector2 = target.position - position
 	if absf(offset.x) > 1.0 and windup == 0:
@@ -155,26 +161,34 @@ func _physics_process(delta: float) -> void:
 			if formation_slot >= 0:
 				approach = Formation.approach_velocity(position, Formation.approach_point(target.position, formation_slot))
 			position = Motion.constrain(position + approach * delta)
+			art_moving = approach.length_squared() > 1.0
 	queue_redraw()
 
-func _draw() -> void:
-	if recovery_state.down > 0:
-		draw_rect(Rect2(-40, -18, 80, 16), Color("#d65d6e"))
-		return
+func visual_frame() -> int:
+	if health.current <= 0 or recovery_state.down > 0:
+		return 39
 	if recovery_state.getup > 0:
-		draw_rect(Rect2(-20, -52, 40, 48), Color("#d65d6e"))
-		return
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1, 0.28))
-	draw_circle(Vector2.ZERO, 22, Color(0, 0, 0, 0.45))
-	draw_set_transform(Vector2(0, -throw_height), 0.0, Vector2(facing, 1))
-	draw_rect(Rect2(-16, -43, 13, 43), Color("#3d314e"))
-	draw_rect(Rect2(3, -43, 13, 43), Color("#3d314e"))
-	draw_rect(Rect2(-22, -83, 44, 43), Color("#d65d6e") if flash == 0 else Color("#fff1d0"))
-	draw_rect(Rect2(-12, -108, 24, 26), Color("#bc8e68"))
-	draw_rect(Rect2(-13, -112, 26, 10), Color("#61396a"))
-	draw_rect(Rect2(17, -74, 26 if windup > 0 else 12, 14), Color("#e2ab80"))
-	draw_set_transform(Vector2(0, -throw_height))
-	draw_rect(Rect2(-24, -123, 48, 5), Color("#331d34"))
-	draw_rect(Rect2(-24, -123, 48.0 * health.current / health.maximum, 5), Color("#f28088"))
+		return ActorArt.getup(recovery_state.getup)
+	if throw_ticks > 0:
+		return 43
+	if is_instance_valid(held_by) or stun > 0:
+		return 37 if stun > 8 else 38
 	if windup > 0:
-		draw_circle(Vector2(0, -135), 5, Color("#ffce66"))
+		return 15
+	if recovery > 34:
+		return 16
+	if recovery > 0:
+		return 17
+	return ActorArt.walk(art_ticks) if art_moving else ActorArt.idle(art_ticks)
+
+func _draw() -> void:
+	ActorArt.paint(self, ActorArt.BRAWLER, visual_frame(), facing, throw_height, flash > 0)
+	var bar_y := -123.0 - throw_height
+	if recovery_state.down > 0:
+		bar_y = -42.0
+	elif recovery_state.getup > 0:
+		bar_y = -90.0
+	draw_rect(Rect2(-24, bar_y, 48, 5), Color("#331d34"))
+	draw_rect(Rect2(-24, bar_y, 48.0 * health.current / health.maximum, 5), Color("#f28088"))
+	if windup > 0:
+		draw_circle(Vector2(0, bar_y - 12), 5, Color("#ffce66"))
