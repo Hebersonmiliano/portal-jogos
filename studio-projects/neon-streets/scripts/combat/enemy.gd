@@ -3,7 +3,7 @@ const Motion = preload("res://scripts/movement.gd")
 const Vitality = preload("res://scripts/combat/vitality.gd")
 signal defeated
 var health = Vitality.new(40)
-var target: Node2D
+var target
 var stun := 0
 var windup := 0
 var recovery := 0
@@ -31,7 +31,7 @@ func _physics_process(delta: float) -> void:
 	if health.current <= 0 or not is_instance_valid(target):
 		return
 	flash = maxi(0, flash - 1)
-	var offset := target.position - position
+	var offset: Vector2 = target.position - position
 	if absf(offset.x) > 1.0:
 		facing = signf(offset.x)
 	if stun > 0:
