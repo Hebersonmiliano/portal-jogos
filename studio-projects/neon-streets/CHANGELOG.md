@@ -65,4 +65,7 @@ Distribuição 0.3.0-alpha confirmada: execução 47707723973, commit c76b427744
 - Atlas autorais de herói e brigão; 88 células com poses de movimentação e combate.
 - Integração de sprites orientada pelos estados, pivô fixo e filtro nearest.
 - Gerador editável, teste de atlas/integração e captura gráfica da arena.
-- 20 verificações adicionais previstas; CI a confirmar.
+- 20 verificações adicionais aprovadas (177/177).
+
+### Distribuição M3.1
+Distribuição 0.3.1-alpha confirmada: execução 47711171980, commit 00a9a5f7f70ed7f1c4bbb91f93db10da3a41519f; regressão, captura em janela virtual, exportação e uploads concluídos com sucesso. Windows: 16012459100 (34.389.078 bytes); Web: 16013651642 (9.908.893 bytes); prévia renderizada e atlas: 16013890893 (543.024 bytes). Disponíveis até 05/01/2027. https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47711171980. Captura gerada, inspeção estética humana e desempenho em hardware real pendentes.
