@@ -13,9 +13,21 @@ var aerial_used := false
 const Grapple = preload("res://scripts/combat/grapple.gd")
 var grapple = Grapple.new()
 var grapple_recovery := 0
+const Energy = preload("res://scripts/combat/energy.gd")
+const Recovery = preload("res://scripts/combat/recovery.gd")
+var energy = Energy.new()
+var recovery_state = Recovery.new()
+
+func try_special() -> bool:
+	if health.current <= 0 or recovery_state.locked() or stun_ticks > 0 or hitstop_ticks > 0 or grapple_recovery > 0 or combo.busy() or grapple.target() != null or height > 0.0 or vertical_speed > 0.0:
+		return false
+	if not energy.spend():
+		return false
+	combo.request_special()
+	return true
 
 func try_grab() -> bool:
-	if not is_inside_tree() or health.current <= 0 or stun_ticks > 0 or hitstop_ticks > 0 or combo.busy() or grapple_recovery > 0 or grapple.target() != null or vertical_speed > 0.0:
+	if not is_inside_tree() or health.current <= 0 or recovery_state.locked() or stun_ticks > 0 or hitstop_ticks > 0 or combo.busy() or grapple_recovery > 0 or grapple.target() != null or vertical_speed > 0.0:
 		return false
 	var best = null
 	var best_distance := INF
@@ -50,6 +62,8 @@ func _exit_tree() -> void:
 	release_grab()
 
 func receive_hit(amount: int, direction: float) -> void:
+	if recovery_state.protected():
+		return
 	if health.apply_damage(amount):
 		release_grab()
 		combo.cancel()
@@ -57,6 +71,11 @@ func receive_hit(amount: int, direction: float) -> void:
 		stun_ticks = 18
 		flash_ticks = 8
 		position = Motion.constrain(position + Vector2(direction * 18, 0))
+		if amount >= 20 and health.current > 0:
+			recovery_state.start()
+			stun_ticks = 0
+			height = 0.0
+			vertical_speed = 0.0
 
 func _physics_process(delta: float) -> void:
 	flash_ticks = maxi(0, flash_ticks - 1)
@@ -65,6 +84,12 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 		queue_redraw()
 		return
+	if recovery_state.locked():
+		recovery_state.advance()
+		velocity = Vector2.ZERO
+		queue_redraw()
+		return
+	recovery_state.advance()
 	if hitstop_ticks > 0:
 		if Input.is_action_just_pressed("attack"):
 			combo.request()
@@ -103,7 +128,9 @@ func _physics_process(delta: float) -> void:
 		return
 	if height <= 0.0 and vertical_speed <= 0.0:
 		aerial_used = false
-	if (Input.is_action_just_pressed("attack") or Input.is_action_just_pressed("kick")) and height > 0.0 and not aerial_used and not combo.busy():
+	if Input.is_action_just_pressed("special") and try_special():
+		pass
+	elif (Input.is_action_just_pressed("attack") or Input.is_action_just_pressed("kick")) and height > 0.0 and not aerial_used and not combo.busy():
 		combo.request_aerial()
 		aerial_used = true
 	elif Input.is_action_just_pressed("attack") and height <= 0.0 and vertical_speed <= 0.0:
@@ -126,19 +153,34 @@ func _physics_process(delta: float) -> void:
 		combo.advance()
 		if combo.active():
 			for target in get_tree().get_nodes_in_group("lab_enemy"):
-				if target.throw_ticks == 0 and not is_instance_valid(target.held_by) and combo.can_hit(target.get_instance_id(), target.position - position, facing, height, Volume.BODY_HALF, Volume.BODY_HEIGHT if combo.index == 4 else 0.0):
+				if target.throw_ticks == 0 and not target.recovery_state.protected() and not is_instance_valid(target.held_by) and combo.can_hit(target.get_instance_id(), target.position - position, facing, height, Volume.BODY_HALF, Volume.BODY_HEIGHT if combo.index == 4 else 0.0):
 					var damage: int = combo.register_hit(target.get_instance_id())
 					var impact_point: Vector2 = target.global_position + Vector2(0, -60)
-					target.receive_hit(damage, facing)
-					impact.emit(impact_point, facing, combo.index >= 2)
+					var hit_direction := facing
+					if combo.index == 5:
+						hit_direction = -1.0 if target.position.x < position.x else 1.0
+					target.receive_hit(damage, hit_direction)
+					if combo.index != 5:
+						energy.reward()
+					impact.emit(impact_point, hit_direction, combo.index >= 2)
 					hitstop_ticks = HITSTOP_TICKS
 		queue_redraw()
 	else:
 		super._physics_process(delta)
 
 func _draw() -> void:
+	if recovery_state.down > 0 or health.current <= 0:
+		draw_rect(Rect2(-43, -20, 86, 18), Color("#1c6878"))
+		return
+	if recovery_state.getup > 0:
+		draw_rect(Rect2(-20, -55, 40, 50), Color("#4ed1c5"))
+		return
 	super._draw()
-	if combo.active():
+	if recovery_state.safe > 0:
+		draw_arc(Vector2(0, -58), 32.0, 0.0, TAU, 24, Color(0.35, 0.9, 1.0, 0.6), 2.0)
+	if combo.active() and combo.index == 5:
+		draw_arc(Vector2(0, -50), 88.0, 0.0, TAU, 32, Color("#67e8f9"), 4.0)
+	elif combo.active():
 		draw_set_transform(Vector2(0, -height), 0.0, Vector2(facing, 1))
 		if combo.index >= 3:
 			draw_rect(Rect2(9, -42, 66, 14), Color("#334b76"))
