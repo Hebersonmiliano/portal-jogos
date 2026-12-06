@@ -1,6 +1,6 @@
 # Portal Pixel Studio — Game Design Document
 **Projeto:** Streets of Rage Remake (título de trabalho)  
-**Versão:** 0.3.0 | **Data:** 06/12/2026 | **Estado:** Protótipo M1 — validação pendente  
+**Versão:** 0.3.1 | **Data:** 06/12/2026 | **Estado:** Protótipo M1 — validação pendente  
 **Direção:** Heberson Miliano | **Estúdio:** Portal Pixel Studio
 
 ## 1. Carta de qualidade do estúdio (diretriz permanente)
@@ -121,7 +121,7 @@ Definition of Done: critérios funcionais, integração, revisão artística, te
 | Marco | Entrega | Estado |
 |---|---|---|
 | M0 | GDD, identidade, arte conceitual | Documentado |
-| M1 | Projeto Godot, arena cinza, movimento, câmera | Código versionado; execução pendente |
+| M1 | Projeto Godot, arena cinza, movimento, câmera | Refinado; CI e testes manuais pendentes |
 | M2 | Combate base, hitboxes, inimigos, HUD | Pendente |
 | M3 | Assets finais do setor 1, animações, áudio | Pendente |
 | M4 | Seis setores, ondas, itens, chefe | Pendente |
@@ -143,3 +143,9 @@ Direitos da SEGA e nome comercial; disponibilidade da marca Portal Pixel Studio;
 ## 18. Registro técnico M1 — 06/12/2026
 Projeto em studio-projects/neon-streets/, branch feat/studio-m1-arena. Identificador Neon Streets provisório, não marca aprovada. Arena procedural de 2400 unidades, viewport 960×540, renderizador Compatibility, personagem placeholder original, movimento normalizado em oito direções (150×90 unidades/s), limites de circulação, salto com altura independente, sombra, ordenação Y, câmera lateral suavizada e limitada, teclado/gamepad e HUD de instruções. Código modular em três scripts. Nenhum recurso SEGA incluído. Site e main não alterados.
 QA executado: leitura dos nove arquivos gravados e resolução das seis referências res:// (6/6). Cinco condições de teste de movimento foram escritas em GDScript, mas não executadas. Godot não disponível neste ambiente; importação, compilação, controles, salto, câmera, profiling e exportação pendentes. Não declarar 60 FPS medidos. Arte procedural é provisória. Gate M1: executar testes headless e manuais no Godot, corrigir problemas e registrar evidências antes de M2. Combate, inimigos, áudio, coop e fase completa ainda pendentes. Próxima etapa: validação do M1.
+
+## 19. Revisão M1.1 — qualidade e automação (06/12/2026)
+Implementação: CharacterBody2D em modo flutuante, física de salto extraída para Motion.step_jump, viewport lógico 960×540 com proporção preservada e filtro nearest, referência persistente de câmera e reset inicial de suavização. Nenhuma arte final incorporada. Godot 4.4.1 stable escolhido como alvo reproduzível de validação (não versão homologada). 
+QA: oito condições unitárias e seis de integração escritas, além de importação e smoke test headless, runner tools/qa.sh com falha por código de saída/erros registrados. Workflow .github/workflows/portal-pixel-m1-qa.yml criado na branch de desenvolvimento, com permissão somente de leitura e escopo restrito. Verificação estática confirmada por releitura de 13 arquivos, nove referências res:// resolvidas. O ambiente não possui Godot, e tentativa de baixar o executável falhou por DNS; nenhuma execução do motor confirmada. Primeira consulta do workflow não retornou execução. Não presumir sucesso. Teste manual de controle, câmera, salto, proporções, profiling e estabilidade pendente. M2 continua bloqueado até M1 aprovado. Nenhuma alteração na main ou portal publicado.
+Documentos: README, CHANGELOG e docs/QA.md dentro do projeto. Próximo gate: consultar GitHub Actions, corrigir falhas, executar teste manual e registrar resultados. Não avançar para combate antes da aprovação.
+- 0.3.1: revisão técnica M1, testes ampliados e configuração CI.
