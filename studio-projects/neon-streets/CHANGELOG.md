@@ -56,4 +56,7 @@ Pacote oficial 0.2.5-alpha: execução 47703856297, commit 2a98c6b46d5d4d6b96497
 ## 0.3.0-alpha — M3.0
 - Cenário urbano noturno original, parallax em três camadas e rua ancorada à arena.
 - Fachadas iluminadas, reflexos estáticos e HUD gráfico.
-- 16 verificações de lógica e integração adicionadas; CI a confirmar.
+- 16 verificações de lógica e integração adicionadas; CI aprovada.
+
+### Distribuição M3.0
+Distribuição 0.3.0-alpha confirmada: execução 47707723973, commit c76b427744c389dfa82508e83d601ca240023743; 157/157 verificações aprovadas, exportações e uploads concluídos, sem aviso ObjectDB nos logs consultados. Windows: artefato 16012370415 (34.142.167 bytes); Web: 16012390356 (9.661.954 bytes), ambos disponíveis até 05/01/2027. https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47707723973. Homologação manual, avaliação artística e desempenho gráfico continuam pendentes.
