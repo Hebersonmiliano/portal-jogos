@@ -5,3 +5,8 @@
 - Fixed logical viewport scaling and initialized camera smoothing.
 - Added unit and scene integration tests and a QA runner.
 - Headless CI passed: 14/14 checks. Manual verification pending; not an approved release.
+
+## 0.2.0-alpha — M2 combat lab (2026-12-06)
+- Branch experimental, cena separada, combo de três golpes e registro de acertos por alvo.
+- Vida, dano, interrupção, knockback, três inimigos com aproximação, sinal de ataque e recuperação, pontuação e reinício.
+- 14 condições unitárias e 5 de integração de combate adicionadas. Validação manual e CI desta revisão ainda pendentes.
