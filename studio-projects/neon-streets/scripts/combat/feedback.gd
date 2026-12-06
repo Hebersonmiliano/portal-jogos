@@ -41,6 +41,15 @@ func _ready() -> void:
 		add_child(voice)
 		voices.append(voice)
 
+func _exit_tree() -> void:
+	for voice in voices:
+		if is_instance_valid(voice):
+			voice.stop()
+			voice.stream = null
+	voices.clear()
+	light_sound = null
+	heavy_sound = null
+
 func set_reduced(value: bool) -> void:
 	reduced = value
 	if is_instance_valid(effects):
@@ -69,7 +78,9 @@ func on_impact(_point: Vector2, _direction: float, heavy: bool) -> void:
 	for voice in voices:
 		if not voice.playing:
 			voice.stream = heavy_sound if heavy else light_sound
-			voice.play()
+			# Dummy audio backend cannot validate playback; avoid orphan voices in headless tests.
+			if DisplayServer.get_name() != "headless":
+				voice.play()
 			break
 
 func step_shake(delta: float, center_x: float) -> float:
