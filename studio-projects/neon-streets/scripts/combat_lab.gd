@@ -1,6 +1,8 @@
 extends "res://scripts/arena.gd"
 const Fighter = preload("res://scripts/combat/fighter.gd")
 const Enemy = preload("res://scripts/combat/enemy.gd")
+const Coordinator = preload("res://scripts/combat/attack_coordinator.gd")
+var coordinator = Coordinator.new(2)
 var score := 0
 var remaining := 0
 var fighter
@@ -9,6 +11,7 @@ var hud_line: Label
 func _ready() -> void:
 	super._ready()
 	_bind("attack", [KEY_J], JOY_BUTTON_X)
+	_bind("kick", [KEY_U], JOY_BUTTON_B)
 	_bind("restart_lab", [KEY_R], JOY_BUTTON_START)
 	var actors := player.get_parent()
 	var spawn := player.position
@@ -24,12 +27,13 @@ func _ready() -> void:
 		var enemy := Enemy.new()
 		enemy.position = point
 		enemy.target = fighter
+		enemy.coordinator = coordinator
 		enemy.defeated.connect(_enemy_defeated)
 		actors.add_child(enemy)
 		remaining += 1
 	var header := status.get_parent().get_child(0) as Label
 	header.text = "PORTAL PIXEL STUDIO  /  M2 — LABORATÓRIO DE COMBATE"
-	status.text = "WASD/setas: mover | K/A: salto | J/X: combo | R/Start: reiniciar"
+	status.text = "WASD/setas: mover | K/A: salto | J/X: combo | U/B: chute | R/Start: reiniciar"
 	var hud := status.get_parent()
 	hud_line = Label.new()
 	hud_line.position = Vector2(20, 64)
