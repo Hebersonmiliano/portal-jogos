@@ -27,4 +27,4 @@
 - Agarramento de alvo elegível e arremesso com deslocamento, arco e dano na aterrissagem.
 - Liberação de reserva de ataque ao agarrar e proteção de transições por interrupção, timeout e saída.
 - Direção de ataque inimigo fixa durante a preparação.
-- 11 condições unitárias e 13 de integração adicionadas. CI a confirmar.
+- 11 condições unitárias e 13 de integração adicionadas. CI aprovada (92/92); aceite manual pendente.
