@@ -16,3 +16,9 @@
 - Hitstop local de três ticks, sem modificar Engine.time_scale.
 - Coordenador de reservas de ataque: limite de dois inimigos, liberação por impacto, execução, derrota ou saída da cena.
 - 11 verificações unitárias e 7 verificações de integração adicionadas. CI headless aprovada (51/51); aceite manual pendente.
+
+## 0.2.2-alpha — M2.2 (2026-12-06)
+- Voadora com movimento e gravidade, limite de uma tentativa por salto.
+- Volumes lógicos independentes para os ataques do jogador e corpo dos inimigos.
+- Feedback procedural de impacto com limite de recursos.
+- 13 condições unitárias e 4 de integração adicionadas; CI a confirmar.
