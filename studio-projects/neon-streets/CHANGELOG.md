@@ -10,3 +10,9 @@
 - Branch experimental, cena separada, combo de três golpes e registro de acertos por alvo.
 - Vida, dano, interrupção, knockback, três inimigos com aproximação, sinal de ataque e recuperação, pontuação e reinício.
 - 14 condições unitárias e 5 de integração de combate adicionadas. CI headless aprovada (33/33); validação manual pendente.
+
+## 0.2.1-alpha — M2.1 (2026-12-06)
+- Chute independente com timeline e alcance próprios, sem encadear socos.
+- Hitstop local de três ticks, sem modificar Engine.time_scale.
+- Coordenador de reservas de ataque: limite de dois inimigos, liberação por impacto, execução, derrota ou saída da cena.
+- 11 verificações unitárias e 7 verificações de integração adicionadas. CI pendente de confirmação.
