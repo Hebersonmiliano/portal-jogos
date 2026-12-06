@@ -16,10 +16,10 @@ func check(value: bool, message: String) -> void:
 		print("PASS: " + message)
 
 func _run() -> void:
-	check(Art.HERO.get_size() == Vector2(1536, 1152) and Art.BRAWLER.get_size() == Vector2(1536, 1152), "atlas dimensions")
+	check(Art.HERO.get_size() == Vector2(1536, 1536) and Art.BRAWLER.get_size() == Vector2(1536, 1536), "atlas dimensions")
 	check(Art.PIVOT == Vector2(96, 168), "fixed foot pivot")
-	check(Art.region(0) == Rect2(0, 0, 192, 192) and Art.region(43) == Rect2(576, 960, 192, 192), "first and last atlas region")
-	check(Art.region(-1) == Art.region(0) and Art.region(44) == Art.region(43), "frame bounds")
+	check(Art.region(0) == Rect2(0, 0, 192, 192) and Art.region(61) == Rect2(960, 1344, 192, 192), "first and last atlas region")
+	check(Art.region(-1) == Art.region(0) and Art.region(62) == Art.region(61), "frame bounds")
 	var hero := Art.HERO.get_image()
 	var brawler := Art.BRAWLER.get_image()
 	check(hero != null and brawler != null and hero.get_pixel(0, 0).a == 0 and brawler.get_pixel(0, 0).a == 0, "transparent backgrounds")
@@ -30,7 +30,7 @@ func _run() -> void:
 			var used := cell.get_used_rect()
 			if used.size.x < 10 or used.size.y < 10 or used.position.x < 0 or used.position.y < 0 or used.end.x > Art.CELL or used.end.y > Art.CELL:
 				valid = false
-	check(valid, "all 88 sprite cells contain visible artwork")
+	check(valid, "all 124 sprite cells contain visible artwork")
 	check(hero.get_data() != brawler.get_data(), "distinct character art")
 	check(hero.get_region(Rect2i(Art.region(4))).get_data() != hero.get_region(Rect2i(Art.region(8))).get_data(), "walk frames differ")
 	check(Art.idle(40) == 0 and Art.walk(40) == 4, "loop timing")
@@ -62,7 +62,7 @@ func _run() -> void:
 	fighter.recovery_state.start()
 	check(fighter.visual_frame() == 39, "player knockdown pose")
 	var enemy = enemies[0]
-	enemy.windup = 10
+	enemy.windup = 20
 	check(enemy.visual_frame() == 15, "enemy telegraph pose")
 	enemy.windup = 0
 	enemy.recovery = 39
