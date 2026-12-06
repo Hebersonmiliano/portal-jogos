@@ -49,3 +49,6 @@ Primeira execução 47701788419: regressão headless aprovada (114/114), exporta
 
 ### Resultado da correção P0.1
 Segunda execução 47701953553, commit cd7942f35a2b85743a1ea0b383b8440742ac109b: etapas de instalação, regressão (114 condições), exportação Web e Windows e verificação estrutural concluídas com sucesso. Upload dos artefatos ainda em andamento na consulta. https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47701953553. Testes de execução manual Windows/navegador e investigação dos avisos ObjectDB permanecem pendentes.
+
+### Artefatos confirmados
+Distribuição confirmada: job playtest 146247768907 concluído com sucesso. Execução 47701953553, commit cd7942f35a2b85743a1ea0b383b8440742ac109b. Artefato Windows NeonStreets-Windows-x64-Playtest ID 16009463450, 34.131.382 bytes; Web NeonStreets-Web-Playtest ID 16008969304, 9.651.154 bytes. Ambos não expirados na consulta, expiram em 05/01/2027. Acesso: https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47701953553 (Artifacts, login GitHub). Regressão e exportação aprovadas; homologação manual, execução visual real e investigação de avisos ObjectDB pendentes. Web ainda não hospedada publicamente. Main preservada.
