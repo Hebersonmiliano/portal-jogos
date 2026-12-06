@@ -1,0 +1,81 @@
+name: Portal Pixel Studio Playtest Builds
+on:
+  push:
+    branches: ['feat/studio-playtest-alpha']
+    paths:
+      - 'studio-projects/neon-streets/project.godot'
+      - 'studio-projects/neon-streets/export_presets.cfg'
+      - 'studio-projects/neon-streets/scripts/**'
+      - 'studio-projects/neon-streets/scenes/**'
+      - 'studio-projects/neon-streets/tools/**'
+      - 'studio-projects/neon-streets/tests/**'
+      - '.github/workflows/portal-pixel-playtest.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  playtest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: studio-projects/neon-streets
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install Godot and matching export templates
+        run: |
+          set -euo pipefail
+          base=https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable
+          mkdir -p "$RUNNER_TEMP/godot"
+          curl --fail --location --retry 2 --max-time 180 "$base/Godot_v4.4.1-stable_linux.x86_64.zip" -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          mv "$RUNNER_TEMP/godot/Godot_v4.4.1-stable_linux.x86_64" "$RUNNER_TEMP/godot/godot"
+          chmod +x "$RUNNER_TEMP/godot/godot"
+          "$RUNNER_TEMP/godot/godot" --version
+          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+          curl --fail --location --retry 2 --max-time 300 "$base/Godot_v4.4.1-stable_export_templates.tpz" -o "$RUNNER_TEMP/templates.tpz"
+          mkdir -p "$RUNNER_TEMP/templates" "$HOME/.local/share/godot/export_templates/4.4.1.stable"
+          unzip -q "$RUNNER_TEMP/templates.tpz" -d "$RUNNER_TEMP/templates"
+          cp -a "$RUNNER_TEMP/templates/templates/." "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
+      - name: Run all regression checks
+        run: bash tools/qa.sh
+      - name: Export Web and Windows playtest
+        run: |
+          set -euo pipefail
+          mkdir -p builds/web builds/windows
+          godot --headless --path . --export-release "Web Playtest" builds/web/index.html 2>&1 | tee "$RUNNER_TEMP/web-export.log"
+          godot --headless --path . --export-release "Windows Playtest" builds/windows/NeonStreets.exe 2>&1 | tee "$RUNNER_TEMP/windows-export.log"
+          if grep -Eq '(^|[[:space:]])(SCRIPT ERROR:|ERROR:|Parse Error:)' "$RUNNER_TEMP/web-export.log" "$RUNNER_TEMP/windows-export.log"; then
+            exit 1
+          fi
+          for path in builds/web/index.html builds/web/index.js builds/web/index.wasm builds/web/index.pck builds/windows/NeonStreets.exe builds/windows/NeonStreets.pck; do
+            test -s "$path"
+          done
+          python3 - <<'PY'
+          from pathlib import Path
+          assert Path("builds/web/index.wasm").read_bytes()[:4] == b"\x00asm"
+          assert Path("builds/windows/NeonStreets.exe").read_bytes()[:2] == b"MZ"
+          print("Export structure and binary signatures verified")
+          PY
+          for target in web windows; do
+            cp docs/PLAYTEST.md "builds/$target/LEIA-ME.md"
+            printf 'Commit: %s\nGodot: 4.4.1.stable\nBuild: 0.2.4-alpha\n' "$GITHUB_SHA" > "builds/$target/BUILD.txt"
+            (cd "builds/$target" && find . -maxdepth 1 -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt)
+          done
+      - name: Upload Windows package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: NeonStreets-Windows-x64-Playtest
+          path: studio-projects/neon-streets/builds/windows/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload Web package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: NeonStreets-Web-Playtest
+          path: studio-projects/neon-streets/builds/web/
+          if-no-files-found: error
+          retention-days: 30
