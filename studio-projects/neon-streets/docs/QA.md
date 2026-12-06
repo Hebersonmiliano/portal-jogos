@@ -13,3 +13,6 @@ Evidência CI: execução 47697365307, commit 2b1ce286b2725519e82cd37a142d587478
 
 ## M2 — laboratório experimental
 14 condições unitárias de combo, alcance, profundidade, altura, deduplicação e vida; 5 condições de integração de spawn, golpe real, interrupção, pontuação e remoção de derrotados; smoke test da nova cena. CI em feat/studio-m2-combat-lab. Não confundir testes escritos com aprovados. Manual: ritmo, sensação do golpe, leitura do ataque inimigo, controles físicos, derrota/vitória e reinício. M1 manual ainda pendente. Não autorizar merge até gates satisfeitos.
+
+### Resultado confirmado M2
+CI confirmada: execução 47697876253, commit 512fb40edf0a36aaab976eb5d85932160199f98b. Godot headless: 8 verificações de movimento, 6 de integração M1, 14 de combate, 5 de integração M2; 33/33, zero falhas. Importação e smoke tests concluídos. Evidência: https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47697876253. Testes gráficos/manuais, desempenho, controles físicos e exportação Windows continuam pendentes.
