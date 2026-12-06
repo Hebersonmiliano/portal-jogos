@@ -27,7 +27,7 @@ func _physics_process(delta: float) -> void:
 		vertical_speed = state.y
 		queue_redraw()
 		return
-	if Input.is_action_just_pressed("attack") and height <= 0.0:
+	if Input.is_action_just_pressed("attack") and height <= 0.0 and vertical_speed <= 0.0:
 		combo.request()
 	if combo.busy():
 		velocity = Vector2.ZERO
