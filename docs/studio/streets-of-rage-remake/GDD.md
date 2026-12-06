@@ -1,6 +1,6 @@
 # Portal Pixel Studio — Game Design Document
 **Projeto:** Streets of Rage Remake (título de trabalho)  
-**Versão:** 0.5.1-alpha | **Data:** 06/12/2026 | **Estado:** Playtest M3.1 experimental — validação manual pendente  
+**Versão:** 0.5.2-alpha | **Data:** 06/12/2026 | **Estado:** Playtest M3.2 experimental — validação manual pendente  
 **Direção:** Heberson Miliano | **Estúdio:** Portal Pixel Studio
 
 ## 1. Carta de qualidade do estúdio (diretriz permanente)
@@ -123,7 +123,7 @@ Definition of Done: critérios funcionais, integração, revisão artística, te
 | M0 | GDD, identidade, arte conceitual | Documentado |
 | M1 | Projeto Godot, arena cinza, movimento, câmera | CI aprovada (14/14); testes manuais pendentes |
 | M2 | Combate base, hitboxes, inimigos, HUD | M2.5 experimental; CI aprovada (141/141), aceite manual pendente |
-| M3 | Assets finais do setor 1, animações, áudio | M3.1 experimental: cenário, HUD e atlas autorais; arte final e aprovação pendentes |
+| M3 | Assets finais do setor 1, animações, áudio | M3.2 experimental: sprites refinados, arte final e aprovação pendentes |
 | M4 | Seis setores, ondas, itens, chefe | Pendente |
 | M5 | Coop, acessibilidade, polimento, QA | Pendente |
 | M6 | Vertical slice exportada e aprovada | Pendente |
@@ -225,3 +225,6 @@ Regressão M3.1 confirmada: execução 47711041305, commit c4d4a5a73412d1311ce5d
 
 ### Distribuição M3.1
 Distribuição 0.3.1-alpha confirmada: execução 47711171980, commit 00a9a5f7f70ed7f1c4bbb91f93db10da3a41519f; regressão, captura em janela virtual, exportação e uploads concluídos com sucesso. Windows: 16012459100 (34.389.078 bytes); Web: 16013651642 (9.908.893 bytes); prévia renderizada e atlas: 16013890893 (543.024 bytes). Disponíveis até 05/01/2027. https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47711171980. Captura gerada, inspeção estética humana e desempenho em hardware real pendentes.
+
+## 29. M3.2 — silhueta, vestuário e animação intermediária
+Branch feat/studio-playtest-alpha, versão 0.3.2-alpha. Revisão de atlas vetoriais rasterizados: 62 quadros/atlas (124 células ocupadas), 1536×1536, 8×8, pivô 96×168 preservado. Brigão tem ombros e membros mais largos, postura compacta, braços expostos, colete com rebites e cabelo próprio; herói com jaqueta, costuras e bolso. Poses distintas para segundo soco, finalizador e voadora. IDs antigos 0–43 preservados; 44–61: três poses intermediárias por ataque, escolhidas na segunda metade de startup/active/recovery. Tempos e volumes de combate inalterados. Indicador do inimigo reposicionado acima da silhueta. Testes de máscara alfa, transparência e quadros intermediários; regressão prevista 186. Não representa o atlas final de pixel art HD desenhado à mão; falta avaliação estética de movimento e hardware real. Arte e áudio final, fase completa e homologação permanecem pendentes.
