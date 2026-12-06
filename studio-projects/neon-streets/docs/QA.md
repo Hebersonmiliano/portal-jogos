@@ -34,3 +34,6 @@ CI confirmada: execução 47699118124, commit 2e6ef3909e82d3f48057003613447373ec
 
 ### Evidência M2.3
 CI confirmada: execução 47699532755, commit ae4f15600a891d9185b63967faa3d7d2c6eb3c53. Godot headless: 68 verificações anteriores + 11 unitárias de agarramento + 13 de integração = 92 aprovadas, 0 falhas. Importação e smoke tests concluídos. Evidência: https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47699532755. Validação gráfica/manual, desempenho e exportação Windows ainda pendentes.
+
+## M2.4 — feedback audiovisual e formação
+15 condições unitárias (formato/duração de PCM, diferenciação de sons, tremor limitado e expiração, modo reduzido, formação e fallback, normalização) e 7 de integração (pool de vozes, slots distintos, sinal de impacto, limpeza e redução, roteamento de áudio e mute). Regressão esperada: 114 verificações. CI a confirmar no commit b8c12e02736d54a4cdcadd606f659632690b52d1. Testes headless não comprovam qualidade audível, aparência, sensação de câmera, desempenho gráfico ou controles físicos. Teste manual com áudio ativo, alternância F/LB e M, impactos simultâneos, esquiva e combate junto às bordas. Sem aprovação de arte final ou release.
