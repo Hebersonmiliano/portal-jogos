@@ -15,9 +15,9 @@ var grapple = Grapple.new()
 var grapple_recovery := 0
 
 func try_grab() -> bool:
-	if health.current <= 0 or stun_ticks > 0 or hitstop_ticks > 0 or combo.busy() or grapple_recovery > 0 or grapple.target() != null or vertical_speed > 0.0:
+	if not is_inside_tree() or health.current <= 0 or stun_ticks > 0 or hitstop_ticks > 0 or combo.busy() or grapple_recovery > 0 or grapple.target() != null or vertical_speed > 0.0:
 		return false
-	var best: Node2D = null
+	var best = null
 	var best_distance := INF
 	for enemy in get_tree().get_nodes_in_group("lab_enemy"):
 		var offset: Vector2 = enemy.position - position
