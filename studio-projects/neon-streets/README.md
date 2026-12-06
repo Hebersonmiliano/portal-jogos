@@ -38,3 +38,6 @@ L/Y ativa ataque especial bilateral, 30 HP, custo 50/100 de energia; golpes norm
 
 ### Distribuição M2.5
 Pacote oficial 0.2.5-alpha: execução 47703856297, commit 2a98c6b46d5d4d6b96497c31dc563e9bbf1f4ba2. Regressão, exportação e uploads concluídos com sucesso. Windows: 16010446606 (34.135.566 bytes); Web: 16009989098 (9.655.359 bytes). Ambos disponíveis até 05/01/2027. https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47703856297. Playtest manual e validação gráfica/audível ainda pendentes.
+
+### M3.0 — primeira integração artística
+Cenário original determinístico em três planos de skyline com fatores 0.15/0.35/0.65 e rua fixa, fachadas, sinalização abstrata e reflexos de asfalto. HUD em CanvasLayer com vida, energia, pontuação, adversários, opções e resultado. Atualização apenas quando os valores mudam. Personagens e áudio ainda provisórios; nenhuma alegação de sprites HD definitivos. Playtest 0.3.0-alpha condicionado à CI.
