@@ -1,0 +1,139 @@
+# Portal Pixel Studio — Game Design Document
+**Projeto:** Streets of Rage Remake (título de trabalho)  
+**Versão:** 0.2.0 | **Data:** 06/12/2026 | **Estado:** Pré-produção  
+**Direção:** Heberson Miliano | **Estúdio:** Portal Pixel Studio
+
+## 1. Carta de qualidade do estúdio (diretriz permanente)
+**PROFISSIONALISMO MÁXIMO E ALTA QUALIDADE NO DESENVOLVIMENTO DE JOGOS.**
+Adotar padrão de desenvolvimento de estúdio independente. Cada recurso deverá contribuir para a identidade visual, a qualidade do combate e a imersão do jogador. O objetivo é uma obra memorável, não apenas um jogo funcional. Qualidade acima de quantidade. Nenhum avanço de fase sem critérios de aceite atendidos e evidências registradas. Nenhuma imagem conceitual será declarada asset final sem validação; nenhum desempenho será anunciado sem medição. Aplicar esta diretriz a todos os projetos futuros do Portal Pixel Studio.
+- Identidade: consistência de paleta, silhueta, proporções, iluminação, tipografia e áudio.
+- Jogabilidade: resposta rápida, previsibilidade, legibilidade, equilíbrio e acessibilidade.
+- Imersão: narrativa ambiental, ritmo, feedback audiovisual e coesão.
+- Engenharia: código modular, versionado, revisado, testado e documentado.
+- Produção: conceito, protótipo, revisão, integração, QA, refinamento, aprovação e versionamento.
+- Não sacrificar estabilidade para aumentar escopo. Registrar decisões, riscos e resultados reais.
+
+## 2. Estúdio e visão
+Portal Pixel Studio é o nome escolhido para o estúdio independente. Portal Pixel permanece como plataforma de jogos e divulgação: https://hebersonmiliano.github.io/portal-jogos/.
+Slogan proposto: Clássicos reinventados. Experiências inesquecíveis.
+Missão: combinar a essência dos clássicos com tecnologia moderna e experiências originais. Valores: criatividade, originalidade, excelência, inovação, respeito ao jogador. Disponibilidade de marca ainda não verificada.
+Projeto inicial: beat 'em up 2D com profundidade simulada, inspirado em Streets of Rage (1991), com Pixel Art HD neon-noir e cooperação local. Windows offline inicialmente, eventual Steam e Web após validação. Godot 4, GDScript, VS Code e Codex. Meta de 1080p/60 FPS em hardware a definir. Três personagens, oito fases. A fase 01 será a vertical slice; expandir somente após aprovação.
+
+## 3. Direitos, limites e estado real
+Streets of Rage, Axel, Adam, Blaze, Antonio e demais nomes são referências da SEGA, não propriedade do estúdio. Distribuição de remake fiel requer autorizações; alternativa comercial é criar nomes, personagens, cenários, narrativa, áudio e identidade próprios. Não incluir ROM, sprites extraídos, músicas protegidas ou marcas sem autorização. O repositório atual é público: registrar somente documentação, sem segredos ou recursos não autorizados. Projeto de produção em repositório dedicado, preferencialmente privado. Nenhuma ROM foi examinada; imagens geradas na conversa são referências conceituais, não atlases finais. Não há build jogável ou teste comprovado nesta revisão. Valores abaixo são propostas de design, não medições do original.
+
+## 4. Narrativa, público e ciclo de jogo
+Uma cidade dominada por organização criminosa é o palco de uma campanha de resistência. Três arquétipos: equilibrado (referência Axel), pesado (Adam), ágil (Blaze). Ciclo: escolher lutador → explorar → enfrentar ondas → coletar itens → avançar → chefe → resultado. Público: fãs de ação arcade; PT-BR inicialmente. Campanha offline, dificuldade ajustável, vidas, pontuação, continues, finais a especificar. Modo solo e coop local para dois.
+
+## 5. Mapa de campanha
+| Fase | Ambiente | Diferencial |
+|---|---|---|
+| 1 | Ruas da cidade | Tutorial integrado, ondas, chefe com projétil |
+| 2 | Bairro degradado | Espaços estreitos e inimigos rápidos |
+| 3 | Praia | Parallax marítimo, adversário pesado |
+| 4 | Ponte | Perigos ambientais sinalizados |
+| 5 | Navio | Convés e dupla de chefes |
+| 6 | Fábrica | Esteiras, máquinas e obstáculos |
+| 7 | Elevador | Ondas em plataforma móvel |
+| 8 | Quartel-general | Reencontros e confronto final |
+Fases 2–8 são planejamento, não mapas prontos. Cada fase deverá ganhar ficha de produção com mapa, encounters, chefes, áudio, arte e testes após aprovação da primeira.
+
+## 6. Vertical slice — Fase 01: Ruas da Cidade
+Cidade noturna, vitrines quentes, neon magenta/ciano, asfalto molhado, postes, cercas, cabine telefônica, vegetação e prédios. Perspectiva belt-scrolling; faixa de circulação delimitada e coerente com arte. Comprimento inicial: 12.000 unidades de referência em 1080p (6.000 se escala lógica 2×); ajustar após playtest.
+
+| Setor | Intervalo X de referência | Brigões | Ágeis | Armados | Objetivo |
+|---|---:|---:|---:|---:|---|
+| 1 Entrada | 0–2000 | 3 | 0 | 0 | Aprender movimento e ataque |
+| 2 Comércio | 2000–4000 | 3 | 2 | 0 | Priorizar alvos |
+| 3 Rua principal | 4000–6000 | 3 | 1 | 2 | Introduzir armas |
+| 4 Beco | 6000–8000 | 3 | 3 | 1 | Emboscada legível |
+| 5 Confronto | 8000–10000 | 3 | 3 | 2 | Dominar ondas |
+| 6 Arena | 10000–12000 | 0 | 0 | 0 | Derrotar chefe |
+Total: 29 comuns e um chefe. Máximo inicial de quatro inimigos ativos; balancear. Encounter bloqueia câmera, ativa ondas, espera derrota, libera passagem e indicador de avanço. Spawn fora de visão ou sinalizado, nunca em cima do jogador. Checkpoint por setor no modo assistido; vidas/continues no arcade. Duração proposta 8–12 minutos, a testar. Tempo arcade 99 s por setor, desativável. Resultado, vitória, derrota e reinício implementados.
+
+## 7. Personagens e controles
+Equilibrado 100 HP, pesado 120 HP, ágil 85 HP; três vidas iniciais. Movimento em oito direções, normalização diagonal, velocidade proposta 300 unidades/s horizontal e 180 profundidade na escala de referência. Salto com altura simulada independente do Y de chão; sombra e ordenação nos pés.
+InputMap por jogador, remapeável: mover, atacar, pular, especial, correr, interagir, pausa. P1 WASD, J ataque, K salto, L especial, Shift corrida, E interação. Gamepad direcional/analógico, X ataque, A salto, Y especial, RB corrida (rótulos conforme dispositivo). P2 gamepad independente. Desconexão pausa e permite reconectar. Não duplicar comandos em dois personagens.
+
+## 8. Combate
+FSM: idle, walk, run, jump, attack, aerial_attack, grab, throw, special, hitstun, knockdown, getup, defeat, victory. Prioridade derrota > dano > ações permitidas. AttackData define startup/active/recovery, dano, alcance, altura, tolerância de profundidade, knockback, hitstun e cancelamento.
+| Ataque | Startup/ativo/recuperação (ticks 60 Hz) | Dano |
+|---|---|---:|
+| Soco 1 | 5/3/10 | 10 |
+| Soco 2 | 6/3/11 | 12 |
+| Finalizador | 8/4/16 | 20 |
+| Chute | 9/4/16 | 18 |
+Valores provisórios. Buffer de entrada 6 ticks; combos só em janelas permitidas. Hitbox e hurtbox independentes da textura, filtros de equipe/altura e identificador de ataque com deduplicação por alvo. Agarramento exige distância e estado elegível; liberar alvo ao concluir ou interromper. Ataque aéreo, traseiro e especial limitado; especial policial original apenas referência, alternativa original a definir. Hitstop 3–6 quadros, tremor e partículas moderados e desativáveis. Invulnerabilidade breve após levantar. Friendly fire desligado por padrão. Armas coletáveis com durabilidade, alimentos com limite de HP, props destrutíveis com loot. Feedback legível e responsivo.
+
+## 9. IA, chefes e pontuação
+FSM inimigo: spawn, approach, align, telegraph, attack, recover, hit, knockdown, dead. Coordenador distribui posições e tokens (dois atacantes simultâneos inicialmente), evitando sobreposição. Brigão 40 HP, ágil 60 HP, armado 80 HP. Pontuação proposta 100/200/300. IA não lê entradas futuras; golpes sinalizados e oportunidades claras.
+Chefe 01 (referência Antonio): 500 HP; golpe próximo, projétil retornável, agressividade em três patamares (>70%, 35–70%, <35%). Projetil com duração finita, limpar ao concluir encounter. Pontuação proposta 10.000. Bônus por tempo/vida no resultado. Ajustar tudo por playtest; separar lógica de arte.
+
+## 10. Bíblia de arte e animação
+Pixel Art HD neon-noir, silhueta legível, contraste quente/frio, reflexos, profundidade, partículas controladas. Paleta proposta: #10204C azul, #E83CE8 magenta, #28B9FF ciano, #FFB341 âmbar, #111522 sombra. Canvas lógico sugerido 960×540 com escala 2× para 1080p, filtro nearest; sprites em células iniciais 192×192 lógicas, altura visível 110–130 px, pivô de chão consistente. Ajustar escala após testes; não forçar deformações. Camadas: céu/cidade 0,15; prédios 0,35; estruturas 0,65; rua/fachadas 1,0; foreground independente. Objetos interativos jamais incorporados ao fundo. Panoramas com continuidade e faixa jogável consistente. Iluminação e reflexos com orçamento de GPU.
+| Animação | Quadros planejados |
+|---|---:|
+| Idle | 6 |
+| Walk | 8 |
+| Run | 8 |
+| Soco 1/2/3 | 4/4/6 |
+| Chute | 6 |
+| Salto | 6 |
+| Voadora | 6 |
+| Agarrar | 4 |
+| Arremessar | 8 |
+| Dano | 4 |
+| Cair | 6 |
+| Levantar | 6 |
+| Especial | 12 |
+| Vitória | 8 |
+| Total | 102 |
+Orçamento, não frames prontos. Pipeline: pose mestre, frames individuais, revisão de anatomia, roupa, iluminação, paleta, pivô; atlas PNG RGBA uniforme, metadados de animação/eventos, teste em movimento e aprovação. Checkerboard desenhado não é transparência. Efeitos separados do corpo. Flip horizontal somente quando assimetria permitir. Nome de asset: hero_balanced_idle_01.png; preservar fontes editáveis. Rejeitar halos, deformações, mudanças de roupa e deslocamento involuntário de pés. Priorizar idle, walk, punch, hit, fall. Referências conceituais existentes: gameplay noturno, painéis, panoramas e ficha do lutador, não anexados nesta revisão.
+
+## 11. Interface, áudio e acessibilidade
+Menu, seleção, opções, pausa, HUD P1/P2, barra chefe, resultado e créditos. HUD retrato, HP, vidas, score, tempo opcional, setor. Safe area, contraste, legibilidade, navegação por teclado/gamepad, remapeamento, redução de tremor/flashes, opções de áudio e indicadores não dependentes só de cor. Música eletrônica original com loops contínuos, transições para chefe; SFX distintos para impacto, dano, item, UI. Buses Master/Music/SFX/Ambience, sem clipping. Não reutilizar trilha protegida.
+
+## 12. Arquitetura Godot 4
+Fixar versão exata após validação; Compatibility inicialmente. Estrutura proposta para o projeto dedicado:
+- project.godot, README.md, CHANGELOG.md, .gitignore
+- assets/{concept,source,characters,enemies,bosses,stages,props,ui,audio,fx}/
+- scenes/{boot,menus,actors,combat,stages,props,ui}/
+- scripts/{actors,states,combat,ai,stage,services,ui}/
+- resources/{characters,attacks,enemies,encounters,stages}/
+- shaders/, tests/, docs/{GDD.md,ART_BIBLE.md,ASSET_REGISTER.md,QA.md,decisions/}
+
+Player/Enemy CharacterBody2D com visual filho, AnimationPlayer/AnimatedSprite2D, Area2D hit/hurt, colisão de chão. Stage Node2D com camadas parallax, Y-sort, StageDirector, EncounterDirector, SpawnPoints, Camera2D e CanvasLayer HUD. Resources tipados CharacterData, AttackData, EnemyData, EncounterData, StageData. Signals health_changed, defeated, encounter_cleared, score_changed. Serviços mínimos GameSession, AudioService, SaveService; evitar globais desnecessários. Física fixa 60 Hz, timers de gameplay em ticks, pausa consistente. Câmera coop segue centro dos dois, bloqueio de arena, limites suaves, sem jogador fora de tela. Save local versionado user://, escrita temporária e substituição segura, recuperação de erros; não salvar no meio de golpes. Exportar Windows e testar sem editor.
+
+## 13. QA e critérios de aceite
+- Vertical slice: atravessar seis setores, vencer chefe, mostrar resultado e reiniciar; solo/coop, sem crash, softlock, inimigo inacessível ou dano duplicado.
+- Meta 60 FPS/16,67 ms por quadro na máquina de referência ainda a definir. Registrar profiler, média, 1% low, picos, memória, hardware e teste de 30 min. Não declarar resultado antecipadamente.
+- Testar profundidade, altura, cancelamento, combo, agarramento, dano simultâneo, morte, pausa, desconexão, troca de foco, 720p/1080p/4K e efeitos reduzidos.
+- Automatizar testes de dano, estados, pontuação, encounters e save; smoke test headless, importação e exportação Windows. Registrar logs e evidências.
+- Playtest com pelo menos cinco participantes; observar clareza, responsividade, ritmo e satisfação. Meta proposta 4/5 concluem dificuldade normal sem ajuda; revisar feedback.
+- P0 crash/perda de progresso; P1 bloqueio funcional; P2 defeito importante; P3 cosmético. Não liberar com P0/P1 abertos; P2 exige aceite explícito.
+- Revisão artística: consistência com referência, silhueta, contraste, legibilidade, estabilidade de animações e perspectiva. Revisão sonora: volume, loops, mixagem, feedback. Avaliar diversão e impacto além da estética.
+
+## 14. Processo de estúdio e GitHub
+GDD é fonte oficial viva. Atualizar especificações antes de alterar comportamento relevante. Issues com contexto, critérios de aceite e evidência. Branch por tarefa, commits pequenos convencionais (feat, fix, docs, art, test, perf), PR com revisão e checklist. Não sobrescrever recursos aprovados sem registrar decisão. Ignorar .godot/, builds temporários e segredos; Git LFS para binários grandes quando configurado. Inventário por asset: ID, caminho, autor/origem, licença, data, estado, versão, restrições, teste e aprovação. Estados: conceito → em produção → revisão → integrado → validado. ADR registra contexto, decisão, alternativas e consequências. QA e changelog por versão.
+Definition of Done: critérios funcionais, integração, revisão artística, teste, desempenho adequado, acessibilidade aplicável, licença registrada, documentação atualizada e commit rastreável. Codex deve ler GDD antes de implementar, preservar código existente, produzir mudanças verificáveis e relatar falhas. Não criar imagens conceituais repetidas no lugar de assets utilizáveis ou de código. Não declarar sucesso sem validação.
+
+## 15. Roadmap e backlog
+| Marco | Entrega | Estado |
+|---|---|---|
+| M0 | GDD, identidade, arte conceitual | Documentado |
+| M1 | Projeto Godot, arena cinza, movimento, câmera | Pendente |
+| M2 | Combate base, hitboxes, inimigos, HUD | Pendente |
+| M3 | Assets finais do setor 1, animações, áudio | Pendente |
+| M4 | Seis setores, ondas, itens, chefe | Pendente |
+| M5 | Coop, acessibilidade, polimento, QA | Pendente |
+| M6 | Vertical slice exportada e aprovada | Pendente |
+| M7 | Fases 2–8 e elenco completo | Bloqueado por M6 |
+| M8 | Beta, otimização, distribuição | Pendente |
+Próxima entrega concreta: M1, arena jogável com placeholder original; em paralelo normalizar primeiros sprites e separar camadas do cenário aprovado. Não produzir todas as 102 poses antes de validar o pipeline. Separar escopo essencial (combate, movimentação, câmera, encounters, chefe, HUD, áudio) de extras (efeitos avançados, expansão de combos, web, Steam).
+
+## 16. Riscos e decisões abertas
+Direitos da SEGA e nome comercial; disponibilidade da marca Portal Pixel Studio; consistência de arte gerada; custo de animações; desempenho de iluminação; coop local e colisões; hardware alvo; versão exata do Godot; licença de cada recurso; balanceamento e dificuldade; repositório dedicado. Mitigar com assets originais/licenciados, revisão por lote, vertical slice, testes e escopo controlado. Não há aprovação formal de orçamento ou prazo; cronograma por marcos, sem promessas não verificadas.
+
+## 17. Histórico
+- 0.1.0: planejamento inicial, oito fases, primeira fase e direção visual (documento anterior).
+- 0.2.0: identidade Portal Pixel Studio, carta permanente de excelência, especificação consolidada da vertical slice, arte, combate, arquitetura, QA, roadmap e governança. Documento público em branch separada; site publicado não deve ser alterado por esta revisão.
