@@ -1,5 +1,6 @@
 extends RefCounted
 # Imported SVG atlases rasterized by Godot, nearest filtering at 1:1 logical size.
+const City = preload("res://scripts/art/night_city.gd")
 const PRODUCTION = preload("res://assets/characters/raster-m34.png")
 const RASTER = preload("res://assets/characters/raster-preview.png")
 const RASTER_CELL := 96
@@ -102,11 +103,37 @@ static func production_region(frame: int) -> Rect2:
 	var f := clampi(frame, 0, 15)
 	return Rect2((f % 4) * RASTER_CELL, floori(float(f) / 4.0) * RASTER_CELL, RASTER_CELL, RASTER_CELL)
 
+# Visual-only subpixel-free motion. Down/getup and hits retain the original pivot.
+static func pose_offset(frame: int) -> Vector2:
+	if frame >= 0 and frame < 4:
+		return Vector2(0, [0.0, -1.0, -2.0, -1.0][frame])
+	if frame >= 4 and frame <= 11:
+		return Vector2(0, [0.0, -2.0, -3.0, -1.0, 0.0, -2.0, -3.0, -1.0][frame - 4])
+	return Vector2.ZERO
+
+static func pose_scale(frame: int) -> Vector2:
+	if frame >= 0 and frame < 4:
+		return Vector2(1.0, [1.0, 1.008, 1.016, 1.008][frame])
+	return Vector2.ONE
+
 static func paint(actor: Node2D, texture: Texture2D, frame: int, facing: float, elevation: float, flash: bool = false) -> void:
-	actor.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1, 0.28))
-	actor.draw_circle(Vector2.ZERO, 23, Color(0, 0, 0, 0.46))
-	actor.draw_set_transform(Vector2(0, -roundf(elevation)), 0.0, Vector2(facing, 1))
-	var tint := Color(1.25, 1.12, 1.12) if flash else Color.WHITE
+	# Shadow stays attached to the physics plane, shrinking with height.
+	var shadow_scale := clampf(1.0 - elevation / 250.0, 0.55, 1.0)
+	actor.draw_set_transform(Vector2.ZERO, 0.0, Vector2(shadow_scale, 0.28 * shadow_scale))
+	actor.draw_circle(Vector2.ZERO, 26, Color(0.015, 0.02, 0.035, 0.58))
+	actor.draw_circle(Vector2.ZERO, 17, Color(0.005, 0.01, 0.02, 0.28))
 	var raster := production_frame(frame, texture == BRAWLER)
-	actor.draw_texture_rect_region(PRODUCTION, Rect2(-PIVOT, Vector2(CELL, CELL)), production_region(raster), tint)
+	var motion := pose_offset(frame)
+	var scale := pose_scale(frame)
+	actor.draw_set_transform(Vector2(0, -roundf(elevation)) + motion, 0.0, Vector2(facing * scale.x, scale.y))
+	var tint := City.light_tint(actor.global_position.x)
+	if flash:
+		tint = tint * Color(1.25, 1.12, 1.12)
+	# Use one cached atlas texture. Draw a dark silhouette outline from the same cell
+	# via four one-pixel logical offsets; the final full-color pass hides its interior.
+	var dest := Rect2(-PIVOT, Vector2(CELL, CELL))
+	var src := production_region(raster)
+	for offset in [Vector2(-2, 0), Vector2(2, 0), Vector2(0, -2), Vector2(0, 2)]:
+		actor.draw_texture_rect_region(PRODUCTION, Rect2(dest.position + offset, dest.size), src, Color(0.14, 0.13, 0.20, 0.82))
+	actor.draw_texture_rect_region(PRODUCTION, dest, src, tint)
 	actor.draw_set_transform(Vector2.ZERO)

@@ -102,6 +102,7 @@ func _process(delta: float) -> void:
 		hud_line.text += "   ARENA LIMPA — R para repetir"
 	if Input.is_action_just_pressed("reduce_fx"):
 		feedback.set_reduced(not feedback.reduced)
+		city.set_reduced(feedback.reduced)
 		_update_feedback_label()
 	if Input.is_action_just_pressed("mute_fx"):
 		feedback.set_muted(not feedback.muted)

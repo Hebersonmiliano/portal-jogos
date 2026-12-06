@@ -92,3 +92,9 @@ Versão 0.3.4-alpha. Atlas de 16 poses 384×384, 96×96 por célula, pivô 48×8
 
 ### Distribuição M3.4
 Distribuição 0.3.4-alpha confirmada: execução 47714321170, commit b8e196d889e35e7c7431a89134faa862e0db823b. 207/207 verificações aprovadas (196 anteriores + 11 novas), captura gráfica, exportações e uploads concluídos. Windows: 16014463326 (34.890.595 bytes); Web: 16014458156 (10.410.401 bytes); prévia: 16014617337 (1.701.326 bytes). https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47714321170. ZIP Windows baixado, CRC sem erros, manifesto confirma 0.3.4-alpha, SHA256 3b73cf9829c47f661e53d928042b92516f9fc5157d335e801fd5e8703b6ed8fc. Captura real inspecionada: cenário raster detalhado, personagens raster e HUD renderizados. Contraste entre lutadores e reflexos intensos merece revisão. Cenário composto único: parallax independente antigo oculto; 16 poses compartilhadas não equivalem a ciclos completos. Playtest manual, animação contínua, áudio final e desempenho em hardware real pendentes.
+
+## 0.3.5-alpha — M3.5
+- Profundidade parcial do skyline por máscara e câmera, cenário com gradação de cor e chão fixo.
+- Leitura de lutadores por silhueta, luz localizada e sombra com elevação.
+- Variação visual de guarda e caminhada a partir das poses existentes, sem novos desenhos.
+- Capturas em dois pontos, 12 verificações novas previstas; CI a confirmar.

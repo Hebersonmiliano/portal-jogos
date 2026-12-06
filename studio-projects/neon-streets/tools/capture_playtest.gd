@@ -35,7 +35,21 @@ func _run() -> void:
 		push_error("Production art export failed")
 		quit(1)
 		return
-	print("Rendered gameplay and M3.4 production art saved")
+	# Second screenshot at a different camera position demonstrates real parallax.
+	lab.fighter.position = Vector2(1650, 430)
+	lab.stage_camera.position = Vector2(1650, 270)
+	lab.stage_camera.reset_smoothing()
+	lab.city.update_parallax(1650)
+	lab.fighter.queue_redraw()
+	for i in range(5):
+		await process_frame
+		await RenderingServer.frame_post_draw
+	var second := root.get_texture().get_image()
+	if second == null or second.save_png("res://builds/preview/gameplay-east.png") != OK:
+		push_error("Second capture failed")
+		quit(1)
+		return
+	print("Rendered gameplay and M3.5 production art saved at two camera positions")
 	lab.queue_free()
 	await process_frame
 	quit(0)

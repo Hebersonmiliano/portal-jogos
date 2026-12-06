@@ -34,4 +34,5 @@ run_check sprites --script res://tests/test_sprites.gd
 run_check sprite_refinement --script res://tests/test_sprite_refinement.gd
 run_check raster --script res://tests/test_raster.gd
 run_check m34_art --script res://tests/test_m34_art.gd
+run_check m35_art --script res://tests/test_m35_art.gd
 echo "M1/M2/M3 headless QA completed"
