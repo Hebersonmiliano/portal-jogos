@@ -10,3 +10,6 @@ Date: 2026-12-06. Runtime target: Godot 4.4.1 stable (validation target, not yet
 
 ## Evidência de execução
 Evidência CI: execução 47697365307, commit 2b1ce286b2725519e82cd37a142d5874785b29e6, Godot 4.4.1.stable.official.49a5bc7b6 em Ubuntu. Logs confirmam importação, 8 verificações unitárias com 0 falhas, 6 de integração com 0 falhas e smoke test concluído. URL: https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47697365307. Aviso não bloqueante: checkout usa Node 20, migrado pelo runner para Node 24; revisar dependência CI antes da próxima entrega. Testes manuais, gráficos, gamepad físico, exportação Windows e profiling ainda pendentes.
+
+## M2 — laboratório experimental
+14 condições unitárias de combo, alcance, profundidade, altura, deduplicação e vida; 5 condições de integração de spawn, golpe real, interrupção, pontuação e remoção de derrotados; smoke test da nova cena. CI em feat/studio-m2-combat-lab. Não confundir testes escritos com aprovados. Manual: ritmo, sensação do golpe, leitura do ataque inimigo, controles físicos, derrota/vitória e reinício. M1 manual ainda pendente. Não autorizar merge até gates satisfeitos.
