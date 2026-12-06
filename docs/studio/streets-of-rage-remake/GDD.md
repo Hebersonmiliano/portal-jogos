@@ -1,6 +1,6 @@
 # Portal Pixel Studio — Game Design Document
 **Projeto:** Streets of Rage Remake (título de trabalho)  
-**Versão:** 0.4.5-alpha | **Data:** 06/12/2026 | **Estado:** Playtest M2.4 experimental — validação manual pendente  
+**Versão:** 0.4.6-alpha | **Data:** 06/12/2026 | **Estado:** Playtest M2.5 experimental — validação manual pendente  
 **Direção:** Heberson Miliano | **Estúdio:** Portal Pixel Studio
 
 ## 1. Carta de qualidade do estúdio (diretriz permanente)
@@ -122,7 +122,7 @@ Definition of Done: critérios funcionais, integração, revisão artística, te
 |---|---|---|
 | M0 | GDD, identidade, arte conceitual | Documentado |
 | M1 | Projeto Godot, arena cinza, movimento, câmera | CI aprovada (14/14); testes manuais pendentes |
-| M2 | Combate base, hitboxes, inimigos, HUD | M2.4 experimental; CI aprovada (114/114), aceite manual pendente |
+| M2 | Combate base, hitboxes, inimigos, HUD | M2.5 experimental; nova CI a confirmar, aceite manual pendente |
 | M3 | Assets finais do setor 1, animações, áudio | Pendente |
 | M4 | Seis setores, ondas, itens, chefe | Pendente |
 | M5 | Coop, acessibilidade, polimento, QA | Pendente |
@@ -198,3 +198,6 @@ Segunda execução 47701953553, commit cd7942f35a2b85743a1ea0b383b8440742ac109b:
 
 ### Entrega de playtest confirmada
 Distribuição confirmada: job playtest 146247768907 concluído com sucesso. Execução 47701953553, commit cd7942f35a2b85743a1ea0b383b8440742ac109b. Artefato Windows NeonStreets-Windows-x64-Playtest ID 16009463450, 34.131.382 bytes; Web NeonStreets-Web-Playtest ID 16008969304, 9.651.154 bytes. Ambos não expirados na consulta, expiram em 05/01/2027. Acesso: https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47701953553 (Artifacts, login GitHub). Regressão e exportação aprovadas; homologação manual, execução visual real e investigação de avisos ObjectDB pendentes. Web ainda não hospedada publicamente. Main preservada.
+
+## 26. M2.5 — especial, queda, recuperação e estabilidade
+Branch feat/studio-playtest-alpha. Especial original L/Y, bilateral, alcance 100 e profundidade 36 unidades lógicas, 8/6/24 ticks, 30 HP, custo 50 de energia (máximo 100), restauração 8 por alvo em golpe normal; especial não restaura energia. Estado de queda 30 ticks, levantar 18, proteção 24 após levantar; proteção também durante queda/levantada, sem dano ou agarramento. Jogador cai com dano >=20 e inimigo >=28, se sobreviver; brigão atual causa 8, queda do jogador validada por dano direto em teste, não por inimigo pesado no laboratório. Representação procedural, HUD energia. Liberação imediata do placeholder e limpeza de áudio no encerramento; backend headless não inicia playback, ainda testa roteamento. Avisos ObjectDB anteriores registrados, resolução a confirmar. QA: 15+12 novas condições, total esperado 141. Exportações Windows/Web 0.2.5-alpha condicionadas à regressão. Versões anteriores preservadas. Arte final, áudio real, controles físicos e profiling ainda pendentes. M2 não homologado.
