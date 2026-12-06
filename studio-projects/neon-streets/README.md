@@ -56,3 +56,6 @@ Atlas de 62 quadros por personagem, 1536×1536, 8×8 células, 2 vazias; pivô 9
 
 ### Distribuição M3.2
 Distribuição 0.3.2-alpha confirmada: execução 47712271356, commit 1a62a09461c60839cb683f0d57d7d0521d8745a7. 186/186 verificações aprovadas (177 anteriores + 9 novas), captura gráfica, exportações e uploads concluídos. Windows: artefato 16014157020 (34.667.590 bytes), Web: 16013559044 (10.187.409 bytes), prévia e atlas PNG: 16014200656 (865.739 bytes), disponíveis até 05/01/2027. https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47712271356. Comparação visual das capturas M3.1 e M3.2: silhuetas e vestuário distinguíveis, porém acabamento geométrico ainda distante da referência pixel art HD. É um avanço técnico, não aprovação artística. Revisão animada, FPS em hardware real e playtest manual pendentes.
+
+### M3.3 — revisão raster de oito poses
+Arte original gerada para Neon Streets, recortada, removido fundo, normalizada em atlas PNG 384×192 com 8 células 96×96, 32 cores + transparência, pivô (48,84), desenhada a 2×. Quatro poses de herói e quatro de brigão. Guarda, caminhada de duas poses, golpes normais e reação do inimigo usam raster; especial, salto, agarramento, arremesso, queda e levantamento conservam o atlas anterior quando não há pose equivalente. Arte ainda híbrida e não homologada, sem alterações de combate. Versão 0.3.3-alpha.

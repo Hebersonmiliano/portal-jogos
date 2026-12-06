@@ -26,7 +26,11 @@ func _run() -> void:
 		push_error("PNG write failed")
 		quit(1)
 		return
-	print("Rendered gameplay capture and both imported sprite atlases saved")
+	if Art.RASTER.get_image().save_png("res://builds/preview/raster-preview.png") != OK:
+		push_error("Raster atlas write failed")
+		quit(1)
+		return
+	print("Rendered gameplay capture and three imported sprite atlases saved")
 	lab.queue_free()
 	await process_frame
 	quit(0)

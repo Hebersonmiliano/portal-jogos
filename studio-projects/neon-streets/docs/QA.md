@@ -85,3 +85,6 @@ Distribuição 0.3.1-alpha confirmada: execução 47711171980, commit 00a9a5f7f7
 
 ### Distribuição M3.2
 Distribuição 0.3.2-alpha confirmada: execução 47712271356, commit 1a62a09461c60839cb683f0d57d7d0521d8745a7. 186/186 verificações aprovadas (177 anteriores + 9 novas), captura gráfica, exportações e uploads concluídos. Windows: artefato 16014157020 (34.667.590 bytes), Web: 16013559044 (10.187.409 bytes), prévia e atlas PNG: 16014200656 (865.739 bytes), disponíveis até 05/01/2027. https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47712271356. Comparação visual das capturas M3.1 e M3.2: silhuetas e vestuário distinguíveis, porém acabamento geométrico ainda distante da referência pixel art HD. É um avanço técnico, não aprovação artística. Revisão animada, FPS em hardware real e playtest manual pendentes.
+
+## M3.3 — revisão raster inicial
+10 novas verificações: dimensão, transparência, conteúdo, margens, alinhamento inferior, mapeamento de guarda, caminhada, golpes, reação e fallback. Regressão esperada 196. Revisão estética e animação contínua ainda pendentes; a captura não substitui playtest manual. O PNG de produção tem SHA256 b79deb35f8f9b3d334006a8862e1740da29f784c972d306dcaa5336fad0691b5.

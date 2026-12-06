@@ -1,6 +1,6 @@
 # Portal Pixel Studio — Game Design Document
 **Projeto:** Streets of Rage Remake (título de trabalho)  
-**Versão:** 0.5.2-alpha | **Data:** 06/12/2026 | **Estado:** Playtest M3.2 experimental — validação manual pendente  
+**Versão:** 0.5.3-alpha | **Data:** 06/12/2026 | **Estado:** Playtest M3.3 experimental — validação manual pendente  
 **Direção:** Heberson Miliano | **Estúdio:** Portal Pixel Studio
 
 ## 1. Carta de qualidade do estúdio (diretriz permanente)
@@ -123,7 +123,7 @@ Definition of Done: critérios funcionais, integração, revisão artística, te
 | M0 | GDD, identidade, arte conceitual | Documentado |
 | M1 | Projeto Godot, arena cinza, movimento, câmera | CI aprovada (14/14); testes manuais pendentes |
 | M2 | Combate base, hitboxes, inimigos, HUD | M2.5 experimental; CI aprovada (141/141), aceite manual pendente |
-| M3 | Assets finais do setor 1, animações, áudio | M3.2 experimental: sprites refinados, arte final e aprovação pendentes |
+| M3 | Assets finais do setor 1, animações, áudio | M3.3 experimental: revisão raster parcial, arte final e aprovação pendentes |
 | M4 | Seis setores, ondas, itens, chefe | Pendente |
 | M5 | Coop, acessibilidade, polimento, QA | Pendente |
 | M6 | Vertical slice exportada e aprovada | Pendente |
@@ -231,3 +231,6 @@ Branch feat/studio-playtest-alpha, versão 0.3.2-alpha. Revisão de atlas vetori
 
 ### Distribuição M3.2
 Distribuição 0.3.2-alpha confirmada: execução 47712271356, commit 1a62a09461c60839cb683f0d57d7d0521d8745a7. 186/186 verificações aprovadas (177 anteriores + 9 novas), captura gráfica, exportações e uploads concluídos. Windows: artefato 16014157020 (34.667.590 bytes), Web: 16013559044 (10.187.409 bytes), prévia e atlas PNG: 16014200656 (865.739 bytes), disponíveis até 05/01/2027. https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47712271356. Comparação visual das capturas M3.1 e M3.2: silhuetas e vestuário distinguíveis, porém acabamento geométrico ainda distante da referência pixel art HD. É um avanço técnico, não aprovação artística. Revisão animada, FPS em hardware real e playtest manual pendentes.
+
+## 30. M3.3 — primeira revisão raster de produção
+Branch feat/studio-playtest-alpha; versão 0.3.3-alpha. Nova arte original gerada por IA, oito poses em grade 4×2, recorte individual e remoção de fundo por máscara de componente principal, redimensionamento, paleta de 32 cores + transparência, alinhamento manual de pivô. Atlas PNG 384×192, células 96×96, pivô (48,84), renderizado 2× no espaço lógico, nearest. Herói guarda, passo, soco, chute; brigão guarda, passo, soco, reação. Quadros antigos preservados para ações sem correspondência; caminhada raster alterna duas poses e golpes normais compartilham poses de impacto, não equivalendo a animação completa. Especial, salto, queda, levantamento, agarramento, arremesso continuam provisórios no atlas anterior. Sem alteração de dano, volumes, IA ou tempos de ataque. Captura gráfica inclui raster; QA 10 novas condições, regressão esperada 196. Arte original não significa aprovação comercial ou exclusividade jurídica. Limitações: consistência entre poses geradas, falta de todos os frames raster, transições entre estilos, visual de cenário e áudio ainda provisórios; aprovação humana e desempenho pendentes.
