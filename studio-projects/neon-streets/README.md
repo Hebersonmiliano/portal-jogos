@@ -44,3 +44,6 @@ Cenário original determinístico em três planos de skyline com fatores 0.15/0.
 
 ### Distribuição M3.0
 Distribuição 0.3.0-alpha confirmada: execução 47707723973, commit c76b427744c389dfa82508e83d601ca240023743; 157/157 verificações aprovadas, exportações e uploads concluídos, sem aviso ObjectDB nos logs consultados. Windows: artefato 16012370415 (34.142.167 bytes); Web: 16012390356 (9.661.954 bytes), ambos disponíveis até 05/01/2027. https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47707723973. Homologação manual, avaliação artística e desempenho gráfico continuam pendentes.
+
+### M3.1 — sprites e poses de combate
+Dois atlas SVG autorais, rasterizados no import do Godot, com 44 células cada (192×192, 8 colunas, 6 linhas, pivô 96×168), transparência e filtro nearest. Quatro idle, oito walk, três jump, seis ataques com três fases, grab, três throw, duas hit, down, três getup e thrown. Mapeamento por estado real e timeline do combo, sem mover colisões. Gerador editável Node.js em tools/generate_character_atlases.mjs. O brigão compartilha estrutura anatômica e poses, com paleta/vestuário distintos; não é pixel art final desenhada à mão, e não há aprovação visual ainda. Playtest 0.3.1-alpha condicionado à CI.
