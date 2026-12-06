@@ -122,7 +122,7 @@ Definition of Done: critérios funcionais, integração, revisão artística, te
 |---|---|---|
 | M0 | GDD, identidade, arte conceitual | Documentado |
 | M1 | Projeto Godot, arena cinza, movimento, câmera | CI aprovada (14/14); testes manuais pendentes |
-| M2 | Combate base, hitboxes, inimigos, HUD | Laboratório experimental implementado; QA pendente |
+| M2 | Combate base, hitboxes, inimigos, HUD | Laboratório experimental; CI aprovada (33/33), aceite manual pendente |
 | M3 | Assets finais do setor 1, animações, áudio | Pendente |
 | M4 | Seis setores, ondas, itens, chefe | Pendente |
 | M5 | Coop, acessibilidade, polimento, QA | Pendente |
@@ -157,4 +157,7 @@ M1 permanece condicionado ao aceite manual. M2 não iniciado.
 ## 20. M2.0 — Laboratório de combate experimental
 Decisão: desenvolver M2 em branch feat/studio-m2-combat-lab, derivada da M1, sem integrar na main nem substituir a cena principal. Mantém o gate de aprovação manual M1; o laboratório permite testar hipóteses sem alterar a base aprovada em CI. Cena scenes/combat_lab.tscn, F6 no editor.
 Implementado: combo de três golpes com startup/ativo/recuperação em ticks conforme tabela GDD (10/12/20 HP); alcance 54/60/72 unidades lógicas, tolerância de profundidade 18 e altura 24, ataque frontal e registro de alvo por golpe; vida limitada, dano idempotente após derrota, interrupção e deslocamento de impacto. Janela de encadeamento simplificada após startup até final da recuperação (buffer exato de seis ticks continua pendente). Três inimigos de 40 HP, aproximação, preparação visual de 22 ticks, golpe de 8 HP, recuperação de 40 ticks, dano e remoção. HUD de HP, pontuação (100 por inimigo), contador, vitória/derrota e reinício. Teclas J/R e botões X/Start, além dos controles M1. Arte procedural e efeitos de impacto simples; não são sprites finais. Detecção por coordenadas nesta versão, não hitbox/hurtbox Area2D; sem ataque aéreo, chute, agarramento, hitstop, coordenação multi-inimigo ou chefe. Sem direitos SEGA incorporados.
-QA: 14 novas condições unitárias, 5 de integração, regressão M1 e smoke da cena. Workflow restrito à branch. Status de execução a confirmar; testes manuais e desempenho gráfico pendentes. Não promover a M3 antes de validar M1 e concluir M2. Próxima entrega: validar CI, ajustar sensação de combate e implementar hitboxes, chutes e controle de múltiplos inimigos. Versão GDD 0.4.0-alpha; não é lançamento comercial.
+QA: 14 novas condições unitárias, 5 de integração, regressão M1 e smoke da cena. Workflow restrito à branch. Execução confirmada conforme evidência abaixo; testes manuais e desempenho gráfico pendentes. Não promover a M3 antes de validar M1 e concluir M2. Próxima entrega: validar CI, ajustar sensação de combate e implementar hitboxes, chutes e controle de múltiplos inimigos. Versão GDD 0.4.0-alpha; não é lançamento comercial.
+
+### Evidência de execução M2.0
+CI confirmada: execução 47697876253, commit 512fb40edf0a36aaab976eb5d85932160199f98b. Godot headless: 8 verificações de movimento, 6 de integração M1, 14 de combate, 5 de integração M2; 33/33, zero falhas. Importação e smoke tests concluídos. Evidência: https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47697876253. Testes gráficos/manuais, desempenho, controles físicos e exportação Windows continuam pendentes.
