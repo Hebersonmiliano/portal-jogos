@@ -17,6 +17,7 @@ func _ready() -> void:
 	super._ready()
 	_bind("attack", [KEY_J], JOY_BUTTON_X)
 	_bind("kick", [KEY_U], JOY_BUTTON_B)
+	_bind("special", [KEY_L], JOY_BUTTON_Y)
 	_bind("grab", [KEY_E], JOY_BUTTON_RIGHT_SHOULDER)
 	_bind("restart_lab", [KEY_R], JOY_BUTTON_START)
 	_bind("reduce_fx", [KEY_F], JOY_BUTTON_LEFT_SHOULDER)
@@ -28,8 +29,7 @@ func _ready() -> void:
 	var actors := player.get_parent()
 	var spawn := player.position
 	var shape := player.get_child(0).duplicate()
-	actors.remove_child(player)
-	player.queue_free()
+	player.free()
 	fighter = Fighter.new()
 	fighter.position = spawn
 	fighter.add_child(shape)
@@ -59,7 +59,7 @@ func _ready() -> void:
 		remaining += 1
 	var header := status.get_parent().get_child(0) as Label
 	header.text = "PORTAL PIXEL STUDIO  /  M2 — LABORATÓRIO DE COMBATE"
-	status.text = "WASD/setas: mover | K/A: salto | J/X: soco | U/B: chute | E/RB: agarrar/arremessar | R/Start: reiniciar"
+	status.text = "WASD/setas: mover | K/A: salto | J/X: soco | U/B: chute | L/Y: especial | E/RB: agarrar | R/Start: reiniciar"
 	var hud := status.get_parent()
 	hud_line = Label.new()
 	hud_line.position = Vector2(20, 64)
@@ -81,7 +81,7 @@ func _process(delta: float) -> void:
 	super._process(delta)
 	if not is_instance_valid(fighter):
 		return
-	hud_line.text = "HP %d/100   |   PONTOS %06d   |   INIMIGOS %d" % [fighter.health.current, score, remaining]
+	hud_line.text = "HP %d/100   |   ENERGIA %d/100   |   PONTOS %06d   |   INIMIGOS %d" % [fighter.health.current, fighter.energy.current, score, remaining]
 	if fighter.health.current <= 0:
 		hud_line.text += "   DERROTA — R para tentar novamente"
 	elif remaining == 0:
