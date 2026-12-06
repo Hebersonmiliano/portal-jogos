@@ -31,4 +31,5 @@ run_check special --script res://tests/test_special.gd
 run_check special_lab --script res://tests/test_special_lab.gd
 run_check art --script res://tests/test_art.gd
 run_check sprites --script res://tests/test_sprites.gd
+run_check sprite_refinement --script res://tests/test_sprite_refinement.gd
 echo "M1/M2/M3 headless QA completed"
