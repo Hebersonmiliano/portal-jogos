@@ -1,6 +1,6 @@
 # Portal Pixel Studio — Game Design Document
 **Projeto:** Streets of Rage Remake (título de trabalho)  
-**Versão:** 0.3.1 | **Data:** 06/12/2026 | **Estado:** Protótipo M1 — validação pendente  
+**Versão:** 0.3.1 | **Data:** 06/12/2026 | **Estado:** M1 — CI aprovada, validação manual pendente  
 **Direção:** Heberson Miliano | **Estúdio:** Portal Pixel Studio
 
 ## 1. Carta de qualidade do estúdio (diretriz permanente)
@@ -20,7 +20,7 @@ Missão: combinar a essência dos clássicos com tecnologia moderna e experiênc
 Projeto inicial: beat 'em up 2D com profundidade simulada, inspirado em Streets of Rage (1991), com Pixel Art HD neon-noir e cooperação local. Windows offline inicialmente, eventual Steam e Web após validação. Godot 4, GDScript, VS Code e Codex. Meta de 1080p/60 FPS em hardware a definir. Três personagens, oito fases. A fase 01 será a vertical slice; expandir somente após aprovação.
 
 ## 3. Direitos, limites e estado real
-Streets of Rage, Axel, Adam, Blaze, Antonio e demais nomes são referências da SEGA, não propriedade do estúdio. Distribuição de remake fiel requer autorizações; alternativa comercial é criar nomes, personagens, cenários, narrativa, áudio e identidade próprios. Não incluir ROM, sprites extraídos, músicas protegidas ou marcas sem autorização. O repositório atual é público: registrar somente documentação, sem segredos ou recursos não autorizados. Projeto de produção em repositório dedicado, preferencialmente privado. Nenhuma ROM foi examinada; imagens geradas na conversa são referências conceituais, não atlases finais. Código-fonte M1 versionado; execução Godot, build exportada e testes de runtime ainda não comprovados. Valores abaixo são propostas de design, não medições do original.
+Streets of Rage, Axel, Adam, Blaze, Antonio e demais nomes são referências da SEGA, não propriedade do estúdio. Distribuição de remake fiel requer autorizações; alternativa comercial é criar nomes, personagens, cenários, narrativa, áudio e identidade próprios. Não incluir ROM, sprites extraídos, músicas protegidas ou marcas sem autorização. O repositório atual é público: registrar somente documentação, sem segredos ou recursos não autorizados. Projeto de produção em repositório dedicado, preferencialmente privado. Nenhuma ROM foi examinada; imagens geradas na conversa são referências conceituais, não atlases finais. Código-fonte M1 versionado e execução headless comprovada; build exportada e testes gráficos/manuais pendentes. Valores abaixo são propostas de design, não medições do original.
 
 ## 4. Narrativa, público e ciclo de jogo
 Uma cidade dominada por organização criminosa é o palco de uma campanha de resistência. Três arquétipos: equilibrado (referência Axel), pesado (Adam), ágil (Blaze). Ciclo: escolher lutador → explorar → enfrentar ondas → coletar itens → avançar → chefe → resultado. Público: fãs de ação arcade; PT-BR inicialmente. Campanha offline, dificuldade ajustável, vidas, pontuação, continues, finais a especificar. Modo solo e coop local para dois.
@@ -121,7 +121,7 @@ Definition of Done: critérios funcionais, integração, revisão artística, te
 | Marco | Entrega | Estado |
 |---|---|---|
 | M0 | GDD, identidade, arte conceitual | Documentado |
-| M1 | Projeto Godot, arena cinza, movimento, câmera | Refinado; CI e testes manuais pendentes |
+| M1 | Projeto Godot, arena cinza, movimento, câmera | CI aprovada (14/14); testes manuais pendentes |
 | M2 | Combate base, hitboxes, inimigos, HUD | Pendente |
 | M3 | Assets finais do setor 1, animações, áudio | Pendente |
 | M4 | Seis setores, ondas, itens, chefe | Pendente |
@@ -146,6 +146,10 @@ QA executado: leitura dos nove arquivos gravados e resolução das seis referên
 
 ## 19. Revisão M1.1 — qualidade e automação (06/12/2026)
 Implementação: CharacterBody2D em modo flutuante, física de salto extraída para Motion.step_jump, viewport lógico 960×540 com proporção preservada e filtro nearest, referência persistente de câmera e reset inicial de suavização. Nenhuma arte final incorporada. Godot 4.4.1 stable escolhido como alvo reproduzível de validação (não versão homologada). 
-QA: oito condições unitárias e seis de integração escritas, além de importação e smoke test headless, runner tools/qa.sh com falha por código de saída/erros registrados. Workflow .github/workflows/portal-pixel-m1-qa.yml criado na branch de desenvolvimento, com permissão somente de leitura e escopo restrito. Verificação estática confirmada por releitura de 13 arquivos, nove referências res:// resolvidas. O ambiente não possui Godot, e tentativa de baixar o executável falhou por DNS; nenhuma execução do motor confirmada. Primeira consulta do workflow não retornou execução. Não presumir sucesso. Teste manual de controle, câmera, salto, proporções, profiling e estabilidade pendente. M2 continua bloqueado até M1 aprovado. Nenhuma alteração na main ou portal publicado.
-Documentos: README, CHANGELOG e docs/QA.md dentro do projeto. Próximo gate: consultar GitHub Actions, corrigir falhas, executar teste manual e registrar resultados. Não avançar para combate antes da aprovação.
+QA: oito condições unitárias e seis de integração escritas, além de importação e smoke test headless, runner tools/qa.sh com falha por código de saída/erros registrados. Workflow .github/workflows/portal-pixel-m1-qa.yml criado na branch de desenvolvimento, com permissão somente de leitura e escopo restrito. Verificação estática confirmada por releitura de 13 arquivos, nove referências res:// resolvidas. O ambiente não possui Godot, e tentativa de baixar o executável falhou por DNS; nenhuma execução do motor confirmada. Primeira consulta não retornou execução; consulta posterior confirmou aprovação, conforme evidência abaixo. Teste manual de controle, câmera, salto, proporções, profiling e estabilidade pendente. M2 continua bloqueado até M1 aprovado. Nenhuma alteração na main ou portal publicado.
+Documentos: README, CHANGELOG e docs/QA.md dentro do projeto. Próximo gate: executar teste manual e registrar resultados; CI headless aprovada. Não avançar para combate antes da aprovação.
 - 0.3.1: revisão técnica M1, testes ampliados e configuração CI.
+
+### Evidência confirmada de CI — M1.1
+Evidência CI: execução 47697365307, commit 2b1ce286b2725519e82cd37a142d5874785b29e6, Godot 4.4.1.stable.official.49a5bc7b6 em Ubuntu. Logs confirmam importação, 8 verificações unitárias com 0 falhas, 6 de integração com 0 falhas e smoke test concluído. URL: https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47697365307. Aviso não bloqueante: checkout usa Node 20, migrado pelo runner para Node 24; revisar dependência CI antes da próxima entrega. Testes manuais, gráficos, gamepad físico, exportação Windows e profiling ainda pendentes.
+M1 permanece condicionado ao aceite manual. M2 não iniciado.
