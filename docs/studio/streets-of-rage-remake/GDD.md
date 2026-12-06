@@ -1,6 +1,6 @@
 # Portal Pixel Studio — Game Design Document
 **Projeto:** Streets of Rage Remake (título de trabalho)  
-**Versão:** 0.4.4-alpha | **Data:** 06/12/2026 | **Estado:** M2 experimental — M1 manual pendente  
+**Versão:** 0.4.5-alpha | **Data:** 06/12/2026 | **Estado:** Playtest M2.4 experimental — validação manual pendente  
 **Direção:** Heberson Miliano | **Estúdio:** Portal Pixel Studio
 
 ## 1. Carta de qualidade do estúdio (diretriz permanente)
@@ -186,3 +186,6 @@ Implementação experimental na branch feat/studio-m2-combat-lab. Dois sons orig
 
 ### Evidência de execução M2.4
 CI confirmada: execução 47700834310, commit b8c12e02736d54a4cdcadd606f659632690b52d1. Godot headless: 92 verificações anteriores + 15 unitárias de feedback e formação + 7 de integração = 114 aprovadas, 0 falhas. Job concluído com sucesso; importação e smoke tests incluídos. Evidência: https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47700834310. Qualidade audível, aparência, sensação de câmera, controles físicos, desempenho e exportação Windows ainda pendentes.
+
+## 25. P0 — distribuição antecipada do playtest (06/12/2026)
+Decisão: priorizar participação do diretor no playtest antes de expandir M2.5. Branch feat/studio-playtest-alpha derivada de feat/studio-m2-combat-lab, sem merge na main nem alteração do Portal Pixel publicado. Cena inicial combat_lab.tscn apenas nesta branch; export_presets.cfg para Web sem threads/extensões e Windows x64 não assinado, Godot 4.4.1. Workflow .github/workflows/portal-pixel-playtest.yml instala templates compatíveis, roda a suíte de 114 verificações, exporta HTML/JS/WASM/PCK e EXE/PCK, verifica presença e cabeçalhos de binários e publica dois artefatos temporários de 30 dias, com manifesto do commit e SHA256. Status de execução a confirmar. docs/PLAYTEST.md documenta comandos, controles, checklist de teste manual e feedback. Web requer servidor HTTP local, não URL pública; Windows não requer editor. Nenhum build foi homologado em navegador ou Windows. Arte e áudio provisórios. Não confundir playtest de três adversários com primeira fase completa. M2.5, M3 e demais marcos permanecem pendentes. Próximo gate: validar downloads, executar playtest manual, registrar problemas e retomar M2.5. Main e portal preservados.
