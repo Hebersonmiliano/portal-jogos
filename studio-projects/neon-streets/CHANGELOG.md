@@ -52,3 +52,8 @@ Distribuição confirmada: job playtest 146247768907 concluído com sucesso. Exe
 
 ### Distribuição M2.5
 Pacote oficial 0.2.5-alpha: execução 47703856297, commit 2a98c6b46d5d4d6b96497c31dc563e9bbf1f4ba2. Regressão, exportação e uploads concluídos com sucesso. Windows: 16010446606 (34.135.566 bytes); Web: 16009989098 (9.655.359 bytes). Ambos disponíveis até 05/01/2027. https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47703856297. Playtest manual e validação gráfica/audível ainda pendentes.
+
+## 0.3.0-alpha — M3.0
+- Cenário urbano noturno original, parallax em três camadas e rua ancorada à arena.
+- Fachadas iluminadas, reflexos estáticos e HUD gráfico.
+- 16 verificações de lógica e integração adicionadas; CI a confirmar.
