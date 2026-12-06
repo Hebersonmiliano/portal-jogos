@@ -1,7 +1,7 @@
-name: Portal Pixel Studio M1 QA
+name: Portal Pixel Studio M2 Lab QA
 on:
   push:
-    branches: ['feat/studio-m1-arena']
+    branches: ['feat/studio-m1-arena', 'feat/studio-m2-combat-lab']
     paths:
       - 'studio-projects/neon-streets/**'
       - '.github/workflows/portal-pixel-m1-qa.yml'
@@ -29,6 +29,6 @@ jobs:
           chmod +x "$RUNNER_TEMP/godot/godot"
           "$RUNNER_TEMP/godot/godot" --version
           echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
-      - name: Run M1 quality gate
+      - name: Run movement and combat quality gate
         working-directory: studio-projects/neon-streets
         run: bash tools/qa.sh
