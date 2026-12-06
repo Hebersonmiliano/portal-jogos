@@ -122,7 +122,7 @@ Definition of Done: critérios funcionais, integração, revisão artística, te
 |---|---|---|
 | M0 | GDD, identidade, arte conceitual | Documentado |
 | M1 | Projeto Godot, arena cinza, movimento, câmera | CI aprovada (14/14); testes manuais pendentes |
-| M2 | Combate base, hitboxes, inimigos, HUD | M2.5 experimental; nova CI a confirmar, aceite manual pendente |
+| M2 | Combate base, hitboxes, inimigos, HUD | M2.5 experimental; CI aprovada (141/141), aceite manual pendente |
 | M3 | Assets finais do setor 1, animações, áudio | Pendente |
 | M4 | Seis setores, ondas, itens, chefe | Pendente |
 | M5 | Coop, acessibilidade, polimento, QA | Pendente |
@@ -201,3 +201,6 @@ Distribuição confirmada: job playtest 146247768907 concluído com sucesso. Exe
 
 ## 26. M2.5 — especial, queda, recuperação e estabilidade
 Branch feat/studio-playtest-alpha. Especial original L/Y, bilateral, alcance 100 e profundidade 36 unidades lógicas, 8/6/24 ticks, 30 HP, custo 50 de energia (máximo 100), restauração 8 por alvo em golpe normal; especial não restaura energia. Estado de queda 30 ticks, levantar 18, proteção 24 após levantar; proteção também durante queda/levantada, sem dano ou agarramento. Jogador cai com dano >=20 e inimigo >=28, se sobreviver; brigão atual causa 8, queda do jogador validada por dano direto em teste, não por inimigo pesado no laboratório. Representação procedural, HUD energia. Liberação imediata do placeholder e limpeza de áudio no encerramento; backend headless não inicia playback, ainda testa roteamento. Avisos ObjectDB anteriores registrados, resolução a confirmar. QA: 15+12 novas condições, total esperado 141. Exportações Windows/Web 0.2.5-alpha condicionadas à regressão. Versões anteriores preservadas. Arte final, áudio real, controles físicos e profiling ainda pendentes. M2 não homologado.
+
+### Evidência M2.5
+CI M2.5 confirmada: execução 47703780203, commit 903ed1e55f21baa75d2d904ad02120d361b46fa7, job 146253520154 concluído com sucesso. 114 verificações anteriores + 15 unitárias + 12 integração = 141/141, zero falhas. Nenhum aviso ObjectDB encontrado nos logs desta execução; ajustes de teardown e backend dummy eliminam o sintoma observado, sem comprovar ausência de vazamentos em execução gráfica. Exportações e uploads passaram; manifesto desta execução ainda trazia 0.2.4-alpha, portanto não é o pacote oficial 0.2.5-alpha. O workflow corrigido no commit 2a98c6b46d5d4d6b96497c31dc563e9bbf1f4ba2 gera a versão com manifesto correto, execução 47703856297. https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47703780203
