@@ -27,3 +27,6 @@ E/RB perto de um inimigo à frente: agarrar; E/RB ou J/X durante a retenção: a
 
 ### M2.4 — Feedback audiovisual e aproximação
 F/LB alterna efeitos visuais normais/reduzidos; M alterna áudio ativo/mudo. As preferências são locais à sessão do laboratório, sem persistência. Impactos leves e fortes usam dois sons PCM originais sintetizados por código, até quatro vozes. Tremor horizontal de até 6 unidades, 150 ms, com proteção nos limites da câmera. Três posições de aproximação alternam lateralidade e profundidade, sem teleporte. Áudio e apresentação ainda provisórios.
+
+## Playtest 0.2.4-alpha — distribuição experimental
+Nesta branch F5 abre a cena de combate. Presets Web Playtest e Windows Playtest para Godot 4.4.1. O workflow Portal Pixel Studio Playtest Builds executa QA e exporta pacotes baixáveis no GitHub Actions; os arquivos de build não são commitados na main. Consulte docs/PLAYTEST.md para execução, controles e checklist. Web sem threads, servidor HTTP local; Windows x64 sem assinatura. Ainda não há URL pública do jogo nem homologação manual.
