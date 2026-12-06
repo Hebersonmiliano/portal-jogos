@@ -1,6 +1,10 @@
 extends Node2D
 const Motion = preload("res://scripts/movement.gd")
 const Vitality = preload("res://scripts/combat/vitality.gd")
+const Formation = preload("res://scripts/combat/formation.gd")
+const Volume = preload("res://scripts/combat/combat_volume.gd")
+signal impact(point: Vector2, direction: float, heavy: bool)
+var formation_slot := -1
 signal defeated
 var health = Vitality.new(40)
 var target
@@ -91,7 +95,10 @@ func _physics_process(delta: float) -> void:
 			var damage := throw_damage
 			throw_damage = 0
 			throw_height = 0.0
+			var landing_point := global_position + Vector2(0, -12)
 			receive_hit(damage, throw_direction)
+			if damage > 0:
+				impact.emit(landing_point, throw_direction, true)
 		queue_redraw()
 		return
 	if not is_instance_valid(target):
@@ -115,8 +122,10 @@ func _physics_process(delta: float) -> void:
 	elif windup > 0:
 		windup -= 1
 		if windup == 0:
-			if offset.x * facing >= 0.0 and absf(offset.x) <= 48.0 and absf(offset.y) <= 18.0 and target.height <= 24.0:
+			if Volume.overlaps(offset, facing, 48.0, 18.0, target.height):
+				var hit_point: Vector2 = target.global_position + Vector2(0, -60)
 				target.receive_hit(8, facing)
+				impact.emit(hit_point, facing, false)
 			_release_slot()
 			recovery = 40
 	elif recovery > 0:
@@ -127,7 +136,10 @@ func _physics_process(delta: float) -> void:
 				windup = 22
 		else:
 			var move := Vector2(signf(offset.x) if absf(offset.x) > 36.0 else 0.0, signf(offset.y) if absf(offset.y) > 8.0 else 0.0)
-			position = Motion.constrain(position + move.limit_length() * Vector2(72, 54) * delta)
+			var approach := move.limit_length() * Vector2(72, 54)
+			if formation_slot >= 0:
+				approach = Formation.approach_velocity(position, Formation.approach_point(target.position, formation_slot))
+			position = Motion.constrain(position + approach * delta)
 	queue_redraw()
 
 func _draw() -> void:
