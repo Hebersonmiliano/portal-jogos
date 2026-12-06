@@ -60,3 +60,9 @@ Pacote oficial 0.2.5-alpha: execução 47703856297, commit 2a98c6b46d5d4d6b96497
 
 ### Distribuição M3.0
 Distribuição 0.3.0-alpha confirmada: execução 47707723973, commit c76b427744c389dfa82508e83d601ca240023743; 157/157 verificações aprovadas, exportações e uploads concluídos, sem aviso ObjectDB nos logs consultados. Windows: artefato 16012370415 (34.142.167 bytes); Web: 16012390356 (9.661.954 bytes), ambos disponíveis até 05/01/2027. https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47707723973. Homologação manual, avaliação artística e desempenho gráfico continuam pendentes.
+
+## 0.3.1-alpha — M3.1
+- Atlas autorais de herói e brigão; 88 células com poses de movimentação e combate.
+- Integração de sprites orientada pelos estados, pivô fixo e filtro nearest.
+- Gerador editável, teste de atlas/integração e captura gráfica da arena.
+- 20 verificações adicionais previstas; CI a confirmar.
