@@ -12,3 +12,6 @@ godot --headless --path . --quit-after 120
 Ajuste o executável para sua instalação. Teste manual: movimento diagonal, limites de chão, salto sem deslocamento do ponto de apoio, câmera nos extremos, controle. Execução headless confirmada no GitHub Actions: 14/14 verificações aprovadas; testes manuais pendentes. Alvo de validação: Godot 4.4.1 stable. Em Git Bash/Linux, use GODOT_BIN=/caminho/godot bash tools/qa.sh. CI isolada em .github/workflows/portal-pixel-m1-qa.yml, na raiz do repositório; consulte o status no GitHub Actions. Consulte o GDD em docs/studio/streets-of-rage-remake/GDD.md na raiz do repositório.
 
 Evidência: https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47697365307
+
+## Laboratório M2 experimental
+Abra scenes/combat_lab.tscn no editor e pressione F6 (F5 continua na arena M1), ou execute godot --path . res://scenes/combat_lab.tscn. J/X: cadeia de três golpes; K/A: salto; R/Start: reiniciar. Três brigões, HUD de vida, pontos, vitória e derrota. Ataques terrestres, alcance e profundidade por coordenadas, não Area2D nesta iteração. Janela de encadeamento a partir do startup até o fim da recuperação. Arte procedural provisória. M1 manual ainda não aprovado; não integrar esta branch como versão final. Testes: bash tools/qa.sh (inclui regressão M1, combate e laboratório).
