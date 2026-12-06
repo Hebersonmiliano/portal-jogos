@@ -1,6 +1,6 @@
 # Portal Pixel Studio — Game Design Document
 **Projeto:** Streets of Rage Remake (título de trabalho)  
-**Versão:** 0.4.2-alpha | **Data:** 06/12/2026 | **Estado:** M2 experimental — M1 manual pendente  
+**Versão:** 0.4.3-alpha | **Data:** 06/12/2026 | **Estado:** M2 experimental — M1 manual pendente  
 **Direção:** Heberson Miliano | **Estúdio:** Portal Pixel Studio
 
 ## 1. Carta de qualidade do estúdio (diretriz permanente)
@@ -122,7 +122,7 @@ Definition of Done: critérios funcionais, integração, revisão artística, te
 |---|---|---|
 | M0 | GDD, identidade, arte conceitual | Documentado |
 | M1 | Projeto Godot, arena cinza, movimento, câmera | CI aprovada (14/14); testes manuais pendentes |
-| M2 | Combate base, hitboxes, inimigos, HUD | M2.2 experimental; CI aprovada (68/68), aceite manual pendente |
+| M2 | Combate base, hitboxes, inimigos, HUD | M2.3 experimental; nova CI pendente, 68 verificações anteriores aprovadas |
 | M3 | Assets finais do setor 1, animações, áudio | Pendente |
 | M4 | Seis setores, ondas, itens, chefe | Pendente |
 | M5 | Coop, acessibilidade, polimento, QA | Pendente |
@@ -174,3 +174,6 @@ Implementação na branch feat/studio-m2-combat-lab, cena experimental combat_la
 
 ### Evidência de execução M2.2
 CI confirmada: execução 47699118124, commit 2e6ef3909e82d3f48057003613447373ec82c280. Godot headless: 51 verificações anteriores + 13 unitárias de voadora, volume e efeitos + 4 de integração = 68 aprovadas, 0 falhas. Importação e smoke tests concluídos. Evidência: https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47699118124. Validação gráfica/manual, desempenho e exportação ainda pendentes.
+
+## 23. M2.3 — agarramentos e arremessos (06/12/2026)
+Laboratório experimental na branch feat/studio-m2-combat-lab; entrada principal M1 preservada. Agarramento E/RB, alvo mais próximo à frente, alcance 42, profundidade 12, somente no solo, sem ataque, stun, hitstop ou recuperação. Retenção de 90 ticks, referência fraca, IA suspensa e reserva de ataque liberada. E/RB ou J/X durante a retenção lança alvo; recuperação do atacante 18 ticks, voo de 24 ticks, velocidade horizontal 260 u/s, arco visual máximo 48 unidades e 28 HP de dano na aterrissagem, sem dano duplicado. Alvo em voo não recebe ataques normais do jogador; limites de movimentação preservados. Retenção encerrada por dano ao jogador/alvo, expiração, remoção, derrota ou saída da cena. Inimigo não muda orientação durante preparação, evitando golpes que acompanhem instantaneamente o jogador para trás. Representação gráfica procedural, sem animações finais. QA: 11 condições unitárias e 13 de integração; regressão esperada 92. CI do commit ae4f15600a891d9185b63967faa3d7d2c6eb3c53 a confirmar. Pendências: posicionamento estratégico de grupo, áudio, tremor configurável, menu de acessibilidade, migração completa de volumes, arte final, validação manual e desempenho. Não avançar para M3 antes do aceite de M1/M2. Main e site publicados preservados.
