@@ -21,4 +21,4 @@
 - Voadora com movimento e gravidade, limite de uma tentativa por salto.
 - Volumes lógicos independentes para os ataques do jogador e corpo dos inimigos.
 - Feedback procedural de impacto com limite de recursos.
-- 13 condições unitárias e 4 de integração adicionadas; CI a confirmar.
+- 13 condições unitárias e 4 de integração adicionadas; CI aprovada (68/68). Aceite manual pendente.
