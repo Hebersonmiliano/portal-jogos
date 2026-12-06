@@ -1,0 +1,31 @@
+name: Portal Pixel — Godot editor project
+on:
+  push:
+    branches: [feat/studio-playtest-alpha]
+    paths:
+      - studio-projects/neon-streets/**
+      - .github/workflows/portal-pixel-editor-package.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Verify and package tracked source
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/editor/NeonStreets"
+          git archive HEAD:studio-projects/neon-streets | tar -x -C "$RUNNER_TEMP/editor/NeonStreets"
+          test -s "$RUNNER_TEMP/editor/NeonStreets/project.godot"
+          test -s "$RUNNER_TEMP/editor/NeonStreets/scenes/combat_lab.tscn"
+          test -d "$RUNNER_TEMP/editor/NeonStreets/assets"
+          printf 'Source commit: %s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/editor/NeonStreets/SOURCE-COMMIT.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: NeonStreets-Godot-Project
+          path: ${{ runner.temp }}/editor/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 30
