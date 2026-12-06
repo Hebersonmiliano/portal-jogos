@@ -174,16 +174,16 @@ func visual_frame() -> int:
 	if is_instance_valid(held_by) or stun > 0:
 		return 37 if stun > 8 else 38
 	if windup > 0:
-		return 15
+		return 15 if windup > 11 else 44
 	if recovery > 34:
-		return 16
+		return 16 if recovery >= 38 else 45
 	if recovery > 0:
-		return 17
+		return 17 if recovery > 17 else 46
 	return ActorArt.walk(art_ticks) if art_moving else ActorArt.idle(art_ticks)
 
 func _draw() -> void:
 	ActorArt.paint(self, ActorArt.BRAWLER, visual_frame(), facing, throw_height, flash > 0)
-	var bar_y := -123.0 - throw_height
+	var bar_y := -142.0 - throw_height
 	if recovery_state.down > 0:
 		bar_y = -42.0
 	elif recovery_state.getup > 0:
