@@ -50,3 +50,6 @@ Dois atlas SVG autorais, rasterizados no import do Godot, com 44 células cada (
 
 ### Distribuição M3.1
 Distribuição 0.3.1-alpha confirmada: execução 47711171980, commit 00a9a5f7f70ed7f1c4bbb91f93db10da3a41519f; regressão, captura em janela virtual, exportação e uploads concluídos com sucesso. Windows: 16012459100 (34.389.078 bytes); Web: 16013651642 (9.908.893 bytes); prévia renderizada e atlas: 16013890893 (543.024 bytes). Disponíveis até 05/01/2027. https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47711171980. Captura gerada, inspeção estética humana e desempenho em hardware real pendentes.
+
+### M3.2 — revisão de silhueta e animação
+Atlas de 62 quadros por personagem, 1536×1536, 8×8 células, 2 vazias; pivô 96×168 preservado. Brigão mais largo, postura compacta, braços expostos, colete com rebites e cabelo próprio. Herói com costuras, bolso e acabamento de jaqueta. Segundo soco, finalizador e voadora têm poses diferenciadas. Três transições adicionais por ataque (18 por atlas), selecionadas por ticks de preparação, atividade e recuperação sem alterar colisões. Produção vetorial rasterizada de primeira revisão, não pixel art final desenhada à mão. Validação estética manual pendente.
