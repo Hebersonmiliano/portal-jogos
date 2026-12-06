@@ -22,3 +22,6 @@ CI confirmada: execução 47697876253, commit 512fb40edf0a36aaab976eb5d859321601
 
 ### Evidência M2.1
 CI confirmada: execução 47698558980, commit 51ea08f43b870421f495a3735fba22c2dd0108a4. Logs Godot headless: M1 movimento 8, M1 arena 6, M2 combate 14, M2 integração 5, refinamento 11, impacto 7; total 51 condições aprovadas, 0 falhas. Importação e smoke tests concluídos. https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47698558980. Aprovação restrita à execução headless; testes manuais e desempenho permanecem pendentes.
+
+## M2.2 — volumes, voadora e efeitos
+13 condições unitárias (geometria, alcance/altura, timeline, deduplicação, orçamento e expiração dos efeitos) e 4 de integração (avanço/gravidade, dano, sinal de impacto e aterrissagem). Total esperado 68 condições, incluindo as 51 anteriores. Execução a confirmar. Validação visual e manual ainda pendente. Testar J/U durante salto, direção e altura, efeito de impacto, transições, controles físicos e desempenho.
