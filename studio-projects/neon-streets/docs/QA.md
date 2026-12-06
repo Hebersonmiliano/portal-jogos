@@ -40,3 +40,6 @@ CI confirmada: execução 47699532755, commit ae4f15600a891d9185b63967faa3d7d2c6
 
 ### Evidência M2.4
 CI confirmada: execução 47700834310, commit b8c12e02736d54a4cdcadd606f659632690b52d1. Godot headless: 92 verificações anteriores + 15 unitárias de feedback e formação + 7 de integração = 114 aprovadas, 0 falhas. Job concluído com sucesso; importação e smoke tests incluídos. Evidência: https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47700834310. Qualidade audível, aparência, sensação de câmera, controles físicos, desempenho e exportação Windows ainda pendentes.
+
+## Gate de distribuição experimental
+Regressão de 114 verificações, importação e smoke headless, exportações Web/Windows 4.4.1, existência de HTML/JS/WASM/PCK e EXE/PCK, assinaturas WASM/PE, manifesto e checksums. A execução é confirmada apenas após consulta do workflow e dos artefatos. Teste de navegador/Windows real, qualidade audiovisual, gamepad e desempenho continuam pendentes. Consulte docs/PLAYTEST.md.
