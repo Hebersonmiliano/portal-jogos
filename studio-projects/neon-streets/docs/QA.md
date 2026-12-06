@@ -55,3 +55,6 @@ Distribuição confirmada: job playtest 146247768907 concluído com sucesso. Exe
 
 ## M2.5 — especial e recuperação
 15 condições unitárias e 12 de integração; regressão esperada 141. Investigar avisos ObjectDB: liberar placeholder imediatamente e limpar streams/vozes na saída; não tocar áudio no backend headless (roteamento ainda testado). Verificar logs de nova execução antes de declarar ausência de vazamentos. Homologação gráfica, sonora e manual pendente.
+
+### Evidência M2.5
+CI M2.5 confirmada: execução 47703780203, commit 903ed1e55f21baa75d2d904ad02120d361b46fa7, job 146253520154 concluído com sucesso. 114 verificações anteriores + 15 unitárias + 12 integração = 141/141, zero falhas. Nenhum aviso ObjectDB encontrado nos logs desta execução; ajustes de teardown e backend dummy eliminam o sintoma observado, sem comprovar ausência de vazamentos em execução gráfica. Exportações e uploads passaram; manifesto desta execução ainda trazia 0.2.4-alpha, portanto não é o pacote oficial 0.2.5-alpha. O workflow corrigido no commit 2a98c6b46d5d4d6b96497c31dc563e9bbf1f4ba2 gera a versão com manifesto correto, execução 47703856297. https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47703780203
