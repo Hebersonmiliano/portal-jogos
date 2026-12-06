@@ -1,5 +1,5 @@
-# Portal Pixel Studio — Playtest 0.3.3-alpha
-Versão experimental da arena de combate M3.3, não demo final da primeira fase. Cenário urbano noturno e HUD em primeira integração artística procedural; sprites originais animados de primeira revisão; áudio e aprovação artística ainda pendentes.
+# Portal Pixel Studio — Playtest 0.3.4-alpha
+Versão experimental da arena de combate M3.4, não demo final da primeira fase. Cenário urbano noturno e HUD em primeira integração artística procedural; sprites originais animados de primeira revisão; áudio e aprovação artística ainda pendentes.
 
 ## Windows
 Extraia o ZIP por completo. Execute NeonStreets.exe mantendo NeonStreets.pck na mesma pasta. Windows x64; executável não assinado. Não precisa instalar o editor Godot.
@@ -33,3 +33,6 @@ Registre os resultados em uma issue ou devolva o checklist ao responsável. Os t
 - [ ] Compare a silhueta do herói e brigão, os seis ataques com poses intermediárias e a leitura do indicador de vida do inimigo.
 
 - [ ] Observe a revisão raster em guarda, caminhada de duas poses, soco, chute e reação do brigão. Ações sem arte raster correspondente ainda usam atlas vetorial anterior; não é uma animação final homogênea.
+
+### M3.4
+Cenário raster único, sem parallax independente visível; 16 poses raster abrangem todos os estados, com poses compartilhadas. Verifique caminhada, saltos, queda e retorno, leitura do personagem e contraste no asfalto. Não é fase completa.

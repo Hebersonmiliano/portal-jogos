@@ -52,7 +52,7 @@ jobs:
           mkdir -p builds/preview
           timeout 45s xvfb-run -a -s "-screen 0 1280x720x24" env LIBGL_ALWAYS_SOFTWARE=1 godot --path . --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --resolution 960x540 --script res://tools/capture_playtest.gd 2>&1 | tee "$RUNNER_TEMP/visual.log"
           if grep -Eq '(^|[[:space:]])(SCRIPT ERROR:|ERROR:|Parse Error:)' "$RUNNER_TEMP/visual.log"; then exit 1; fi
-          for f in gameplay hero-atlas brawler-atlas raster-preview; do test -s "builds/preview/$f.png"; done
+          for f in gameplay hero-atlas brawler-atlas raster-preview raster-m34 neon-street-m34; do test -s "builds/preview/$f.png"; done
       - name: Export Web and Windows playtest
         run: |
           set -euo pipefail

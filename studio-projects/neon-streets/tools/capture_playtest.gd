@@ -1,6 +1,7 @@
 extends SceneTree
 const Lab = preload("res://scenes/combat_lab.tscn")
 const Art = preload("res://scripts/art/actor_art.gd")
+const City = preload("res://scripts/art/night_city.gd")
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -30,7 +31,11 @@ func _run() -> void:
 		push_error("Raster atlas write failed")
 		quit(1)
 		return
-	print("Rendered gameplay capture and three imported sprite atlases saved")
+	if Art.PRODUCTION.get_image().save_png("res://builds/preview/raster-m34.png") != OK or City.CITY_TEXTURE.get_image().save_png("res://builds/preview/neon-street-m34.png") != OK:
+		push_error("Production art export failed")
+		quit(1)
+		return
+	print("Rendered gameplay and M3.4 production art saved")
 	lab.queue_free()
 	await process_frame
 	quit(0)

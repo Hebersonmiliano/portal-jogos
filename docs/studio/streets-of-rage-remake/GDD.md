@@ -1,6 +1,6 @@
 # Portal Pixel Studio — Game Design Document
 **Projeto:** Streets of Rage Remake (título de trabalho)  
-**Versão:** 0.5.3-alpha | **Data:** 06/12/2026 | **Estado:** Playtest M3.3 experimental — validação manual pendente  
+**Versão:** 0.5.4-alpha | **Data:** 06/12/2026 | **Estado:** Playtest M3.4 experimental — validação manual pendente  
 **Direção:** Heberson Miliano | **Estúdio:** Portal Pixel Studio
 
 ## 1. Carta de qualidade do estúdio (diretriz permanente)
@@ -237,3 +237,6 @@ Branch feat/studio-playtest-alpha; versão 0.3.3-alpha. Nova arte original gerad
 
 ### Distribuição M3.3
 Distribuição 0.3.3-alpha confirmada: execução 47713126653, commit 31dbf3edca0d1104d1846c052ec67f021ad17b30. 196/196 verificações aprovadas (186 anteriores + 10 novas), captura gráfica 960×540, exportações e uploads concluídos. Windows: 16014221687 (34.679.712 bytes), Web: 16014715277 (10.199.518 bytes), prévia: 16014740515 (891.276 bytes), disponíveis até 05/01/2027. https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47713126653. Captura baixada e inspecionada: herói e três brigões renderizados com o novo atlas; cenário ainda geométrico, ações sem raster mantêm fallback, caminhada de duas poses e golpes compartilhados não satisfazem animação final. Aprovação estética, avaliação animada, playtest manual e FPS em hardware real pendentes. Proveniência: docs/ART_M33.md.
+
+## M3.4 — cenário raster e continuidade de personagens
+Versão 0.3.4-alpha. Atlas de 16 poses 384×384, 96×96 por célula, pivô 48×84, 2×, seleção raster para todos os estados; quadros compartilhados e ciclos ainda incompletos. Rua única 1200×270 render 2400×540, sem parallax visível independente; antigos skylines mantidos ocultos. Física, IA, dano, limites e tempo de ataques preservados. Fonte e hashes em docs/ART_M34.md. 11 novas verificações, total esperado 207; captura e exportações a confirmar. Aceite visual, áudio final e desempenho em hardware real pendentes.

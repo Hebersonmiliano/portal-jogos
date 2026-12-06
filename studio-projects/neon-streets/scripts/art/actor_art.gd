@@ -1,5 +1,6 @@
 extends RefCounted
 # Imported SVG atlases rasterized by Godot, nearest filtering at 1:1 logical size.
+const PRODUCTION = preload("res://assets/characters/raster-m34.png")
 const RASTER = preload("res://assets/characters/raster-preview.png")
 const RASTER_CELL := 96
 const HERO = preload("res://assets/characters/hero.svg")
@@ -64,14 +65,48 @@ static func raster_region(frame: int) -> Rect2:
 	var f := clampi(frame, 0, 7)
 	return Rect2((f % 4) * RASTER_CELL, floori(float(f) / 4.0) * RASTER_CELL, RASTER_CELL, RASTER_CELL)
 
+# M3.4: complete state coverage using 16 raster key poses, not 16 full animations.
+static func production_frame(frame: int, enemy: bool) -> int:
+	var f := clampi(frame, 0, COUNT - 1)
+	if f < 4:
+		return 4 if enemy else 0
+	if f <= 11:
+		if enemy:
+			return 12 if f % 4 >= 2 else 5
+		return 1 if f % 4 >= 1 and f % 4 <= 2 else 0
+	if f <= 14:
+		return 13 if enemy else 8
+	if f == 33:
+		return 7 if enemy else 2
+	if f >= 34 and f <= 36:
+		return 13 if enemy else (2 if f < 36 else 0)
+	if f == 37 or f == 38:
+		return (7 if f == 37 else 13) if enemy else 9
+	if f == 39:
+		return 14 if enemy else 10
+	if f >= 40 and f <= 42:
+		return (15 if f < 42 else 4) if enemy else (11 if f < 42 else 0)
+	if f == 43:
+		return 13 if enemy else 8
+	var attack_index := floori(float(f - 15) / 3.0) if f < 33 else floori(float(f - 44) / 3.0)
+	var phase := (f - 15) % 3 if f < 33 else (f - 44) % 3
+	if enemy:
+		return 6 if phase == 1 else 4
+	if attack_index == 4:
+		return 3 if phase == 1 else 8
+	if phase == 1:
+		return 3 if attack_index == 3 else 2
+	return 0
+
+static func production_region(frame: int) -> Rect2:
+	var f := clampi(frame, 0, 15)
+	return Rect2((f % 4) * RASTER_CELL, floori(float(f) / 4.0) * RASTER_CELL, RASTER_CELL, RASTER_CELL)
+
 static func paint(actor: Node2D, texture: Texture2D, frame: int, facing: float, elevation: float, flash: bool = false) -> void:
 	actor.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1, 0.28))
 	actor.draw_circle(Vector2.ZERO, 23, Color(0, 0, 0, 0.46))
 	actor.draw_set_transform(Vector2(0, -roundf(elevation)), 0.0, Vector2(facing, 1))
 	var tint := Color(1.25, 1.12, 1.12) if flash else Color.WHITE
-	var raster := raster_frame(frame, texture == BRAWLER)
-	if raster >= 0:
-		actor.draw_texture_rect_region(RASTER, Rect2(-PIVOT, Vector2(CELL, CELL)), raster_region(raster), tint)
-	else:
-		actor.draw_texture_rect_region(texture, Rect2(-PIVOT, Vector2(CELL, CELL)), region(frame), tint)
+	var raster := production_frame(frame, texture == BRAWLER)
+	actor.draw_texture_rect_region(PRODUCTION, Rect2(-PIVOT, Vector2(CELL, CELL)), production_region(raster), tint)
 	actor.draw_set_transform(Vector2.ZERO)
