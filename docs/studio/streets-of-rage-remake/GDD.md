@@ -1,6 +1,6 @@
 # Portal Pixel Studio — Game Design Document
 **Projeto:** Streets of Rage Remake (título de trabalho)  
-**Versão:** 0.5.0-alpha | **Data:** 06/12/2026 | **Estado:** Playtest M3.0 experimental — validação manual pendente  
+**Versão:** 0.5.1-alpha | **Data:** 06/12/2026 | **Estado:** Playtest M3.1 experimental — validação manual pendente  
 **Direção:** Heberson Miliano | **Estúdio:** Portal Pixel Studio
 
 ## 1. Carta de qualidade do estúdio (diretriz permanente)
@@ -123,7 +123,7 @@ Definition of Done: critérios funcionais, integração, revisão artística, te
 | M0 | GDD, identidade, arte conceitual | Documentado |
 | M1 | Projeto Godot, arena cinza, movimento, câmera | CI aprovada (14/14); testes manuais pendentes |
 | M2 | Combate base, hitboxes, inimigos, HUD | M2.5 experimental; CI aprovada (141/141), aceite manual pendente |
-| M3 | Assets finais do setor 1, animações, áudio | M3.0 experimental: cenário procedural e HUD; arte final e aprovação pendentes |
+| M3 | Assets finais do setor 1, animações, áudio | M3.1 experimental: cenário, HUD e atlas autorais; arte final e aprovação pendentes |
 | M4 | Seis setores, ondas, itens, chefe | Pendente |
 | M5 | Coop, acessibilidade, polimento, QA | Pendente |
 | M6 | Vertical slice exportada e aprovada | Pendente |
@@ -216,3 +216,6 @@ CI M3.0 confirmada: execução 47707652964, commit d6f49d00d286859f04e675f9b2058
 
 ### Distribuição M3.0
 Distribuição 0.3.0-alpha confirmada: execução 47707723973, commit c76b427744c389dfa82508e83d601ca240023743; 157/157 verificações aprovadas, exportações e uploads concluídos, sem aviso ObjectDB nos logs consultados. Windows: artefato 16012370415 (34.142.167 bytes); Web: 16012390356 (9.661.954 bytes), ambos disponíveis até 05/01/2027. https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47707723973. Homologação manual, avaliação artística e desempenho gráfico continuam pendentes.
+
+## 28. M3.1 — atlas autorais e animação por estado
+Branch feat/studio-playtest-alpha; versão 0.3.1-alpha. Dois atlas originais SVG rasterizados no import Godot, 1536×1152, 8×6 células de 192×192 (44 ocupadas por personagem, quatro vazias), grade de autoria 96×96 escalada 2×, pivô (96,168), transparência, nearest. Preserva o padrão de células 192 do GDD; substitui sugestão anterior de 128 para acomodar golpes extensos. Gerador editável tools/generate_character_atlases.mjs, sem dependência externa, poses articuladas e preenchimentos angulares com contornos, sombras, luz, roupa e paleta. Herói em petróleo/ciano, brigão em vinho/âmbar, estrutura de poses compartilhada; identidade/silhueta do brigão deve ser diferenciada em revisão. Frames 0–3 idle, 4–11 walk, 12–14 jump, 15–32 ataques 0–5 com 3 fases cada, 33 grab, 34–36 throw, 37–38 hit, 39 down, 40–42 getup, 43 thrown. Ataque sincronizado pelo tick real, hitstop preservado, espelhamento horizontal por transformação, altura independente do chão; efeitos e barras separados. Sem alteração de dano, alcance, IA ou geometria. Sprite ilustrado vetorial com aspecto pixelado, não atlas final pintado à mão; três poses de ataque são uma primeira iteração e não os 102 frames finais planejados. QA 20 novas condições, regressão esperada 177; tentativa de captura gráfica automatizada com Xvfb e atlas PNG. Aceite manual, revisão de anatomia/poses, áudio, FPS e aprovação artística pendentes. Não promover a M3 final sem playtest.
