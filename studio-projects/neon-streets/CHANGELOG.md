@@ -22,3 +22,9 @@
 - Volumes lógicos independentes para os ataques do jogador e corpo dos inimigos.
 - Feedback procedural de impacto com limite de recursos.
 - 13 condições unitárias e 4 de integração adicionadas; CI aprovada (68/68). Aceite manual pendente.
+
+## 0.2.3-alpha — M2.3 (2026-12-06)
+- Agarramento de alvo elegível e arremesso com deslocamento, arco e dano na aterrissagem.
+- Liberação de reserva de ataque ao agarrar e proteção de transições por interrupção, timeout e saída.
+- Direção de ataque inimigo fixa durante a preparação.
+- 11 condições unitárias e 13 de integração adicionadas. CI a confirmar.
