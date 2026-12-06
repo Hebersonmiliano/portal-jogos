@@ -29,4 +29,5 @@ run_check feedback --script res://tests/test_feedback.gd
 run_check feedback_lab --script res://tests/test_feedback_lab.gd
 run_check special --script res://tests/test_special.gd
 run_check special_lab --script res://tests/test_special_lab.gd
-echo "M1/M2 headless QA completed"
+run_check art --script res://tests/test_art.gd
+echo "M1/M2/M3 headless QA completed"
