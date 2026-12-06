@@ -18,3 +18,6 @@ Abra scenes/combat_lab.tscn no editor e pressione F6 (F5 continua na arena M1), 
 
 ### M2.1 — refinamento de combate
 U no teclado ou B no gamepad: chute independente (18 HP, alcance 84 unidades). Impacto pausa localmente atacante e alvo por três ticks; outros atores continuam ativos. Até dois inimigos podem reservar preparação de ataque. A arte ainda é procedural; nenhuma aprovação gráfica ou de controles físicos foi registrada.
+
+### M2.2 — Voadora, volumes e impacto
+Durante o salto, J/X ou U/B inicia uma voadora por salto (22 HP, alcance 76 unidades, avanço 180 u/s), com gravidade contínua fora do hitstop e cancelamento ao aterrissar. Ataques do jogador usam volumes lógicos de ataque e corpo separados dos sprites. Efeito de impacto em raios, máximo 12 simultâneos, duração 0,18 s. A opção de efeitos reduzidos existe no componente, ainda sem menu. Arte e balanceamento provisórios.
