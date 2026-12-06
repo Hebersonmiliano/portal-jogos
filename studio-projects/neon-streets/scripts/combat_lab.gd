@@ -4,6 +4,8 @@ const Enemy = preload("res://scripts/combat/enemy.gd")
 const ImpactFX = preload("res://scripts/combat/impact_fx.gd")
 const Coordinator = preload("res://scripts/combat/attack_coordinator.gd")
 const Feedback = preload("res://scripts/combat/feedback.gd")
+const CombatHUD = preload("res://scripts/art/combat_hud.gd")
+var combat_hud: Control
 var coordinator = Coordinator.new(2)
 var score := 0
 var remaining := 0
@@ -69,6 +71,18 @@ func _ready() -> void:
 	options_line.position = Vector2(20, 90)
 	hud.add_child(options_line)
 	_update_feedback_label()
+	header.hide()
+	status.hide()
+	hud_line.hide()
+	options_line.hide()
+	combat_hud = CombatHUD.new()
+	combat_hud.size = Vector2(960, 540)
+	hud.add_child(combat_hud)
+	_refresh_combat_hud()
+
+func _refresh_combat_hud() -> void:
+	var outcome := "DERROTA" if fighter.health.current <= 0 else ("ARENA LIMPA" if remaining == 0 else "")
+	combat_hud.update_state(fighter.health.current, fighter.energy.current, score, remaining, outcome, options_line.text)
 
 func _update_feedback_label() -> void:
 	options_line.text = "F/LB: efeitos %s | M: áudio %s" % ["reduzidos" if feedback.reduced else "normais", "mudo" if feedback.muted else "ativo"]
@@ -92,5 +106,6 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("mute_fx"):
 		feedback.set_muted(not feedback.muted)
 		_update_feedback_label()
+	_refresh_combat_hud()
 	if Input.is_action_just_pressed("restart_lab"):
 		get_tree().reload_current_scene()
