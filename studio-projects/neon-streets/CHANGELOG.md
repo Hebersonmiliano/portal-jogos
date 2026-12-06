@@ -49,3 +49,6 @@ Distribuição confirmada: job playtest 146247768907 concluído com sucesso. Exe
 - Indicador de energia e controles L/Y.
 - Limpeza de áudio, remoção imediata do placeholder e supressão de reprodução no backend dummy headless.
 - 15 condições unitárias e 12 de integração adicionadas; CI e distribuição a confirmar.
+
+### Distribuição M2.5
+Pacote oficial 0.2.5-alpha: execução 47703856297, commit 2a98c6b46d5d4d6b96497c31dc563e9bbf1f4ba2. Regressão, exportação e uploads concluídos com sucesso. Windows: 16010446606 (34.135.566 bytes); Web: 16009989098 (9.655.359 bytes). Ambos disponíveis até 05/01/2027. https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47703856297. Playtest manual e validação gráfica/audível ainda pendentes.
