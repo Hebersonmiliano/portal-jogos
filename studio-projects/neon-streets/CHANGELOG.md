@@ -97,4 +97,7 @@ Distribuição 0.3.4-alpha confirmada: execução 47714321170, commit b8e196d889
 - Profundidade parcial do skyline por máscara e câmera, cenário com gradação de cor e chão fixo.
 - Leitura de lutadores por silhueta, luz localizada e sombra com elevação.
 - Variação visual de guarda e caminhada a partir das poses existentes, sem novos desenhos.
-- Capturas em dois pontos, 12 verificações novas previstas; CI a confirmar.
+- Capturas em dois pontos, 12 verificações novas aprovadas; distribuição confirmada.
+
+### Distribuição M3.5
+Distribuição 0.3.5-alpha confirmada: execução 47716177320, commit c4d643e91ec3fc9d657ad3d2c31a51a44356f16c. 219/219 verificações aprovadas (207 anteriores + 12 novas), captura gráfica em duas posições, exportações e uploads concluídos. Windows: 16014699899 (34.892.352 bytes); Web: 16015148268 (10.412.168 bytes); prévia: 16015602328 (1.986.657 bytes); projeto editável: execução 47716177304, artefato 16014764598 (379.708 bytes), mesmo commit. https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47716177320. Capturas geradas; avaliação estética humana em movimento, FPS em hardware real e playtest manual pendentes. Sem novos desenhos ou três planos independentes; a profundidade é parcial. Não há alegação de melhoria de FPS medida.
