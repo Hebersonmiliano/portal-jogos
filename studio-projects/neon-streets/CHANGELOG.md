@@ -82,4 +82,7 @@ Distribuição 0.3.2-alpha confirmada: execução 47712271356, commit 1a62a09461
 ## 0.3.3-alpha — M3.3
 - Oito poses raster originais com transparência e paleta indexada.
 - Seleção de poses integrada à timeline existente, fallback explícito para ações sem sprite raster.
-- Captura gráfica inclui atlas raster. 10 novas verificações; CI a confirmar.
+- Captura gráfica inclui atlas raster. 10 novas verificações aprovadas; distribuição confirmada.
+
+### Distribuição M3.3
+Distribuição 0.3.3-alpha confirmada: execução 47713126653, commit 31dbf3edca0d1104d1846c052ec67f021ad17b30. 196/196 verificações aprovadas (186 anteriores + 10 novas), captura gráfica 960×540, exportações e uploads concluídos. Windows: 16014221687 (34.679.712 bytes), Web: 16014715277 (10.199.518 bytes), prévia: 16014740515 (891.276 bytes), disponíveis até 05/01/2027. https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47713126653. Captura baixada e inspecionada: herói e três brigões renderizados com o novo atlas; cenário ainda geométrico, ações sem raster mantêm fallback, caminhada de duas poses e golpes compartilhados não satisfazem animação final. Aprovação estética, avaliação animada, playtest manual e FPS em hardware real pendentes. Proveniência: docs/ART_M33.md.
