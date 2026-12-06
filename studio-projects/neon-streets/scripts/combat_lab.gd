@@ -14,6 +14,7 @@ func _ready() -> void:
 	super._ready()
 	_bind("attack", [KEY_J], JOY_BUTTON_X)
 	_bind("kick", [KEY_U], JOY_BUTTON_B)
+	_bind("grab", [KEY_E], JOY_BUTTON_RIGHT_SHOULDER)
 	_bind("restart_lab", [KEY_R], JOY_BUTTON_START)
 	var actors := player.get_parent()
 	var spawn := player.position
@@ -39,7 +40,7 @@ func _ready() -> void:
 		remaining += 1
 	var header := status.get_parent().get_child(0) as Label
 	header.text = "PORTAL PIXEL STUDIO  /  M2 — LABORATÓRIO DE COMBATE"
-	status.text = "WASD/setas: mover | K/A: salto | J/X: combo | U/B: chute | ataque no ar: voadora | R/Start: reiniciar"
+	status.text = "WASD/setas: mover | K/A: salto | J/X: soco | U/B: chute | E/RB: agarrar/arremessar | R/Start: reiniciar"
 	var hud := status.get_parent()
 	hud_line = Label.new()
 	hud_line.position = Vector2(20, 64)
