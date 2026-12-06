@@ -16,3 +16,6 @@ Evidência CI: execução 47697365307, commit 2b1ce286b2725519e82cd37a142d587478
 
 ### Resultado confirmado M2
 CI confirmada: execução 47697876253, commit 512fb40edf0a36aaab976eb5d85932160199f98b. Godot headless: 8 verificações de movimento, 6 de integração M1, 14 de combate, 5 de integração M2; 33/33, zero falhas. Importação e smoke tests concluídos. Evidência: https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47697876253. Testes gráficos/manuais, desempenho, controles físicos e exportação Windows continuam pendentes.
+
+## M2.1 — refinamento
+11 condições unitárias: capacidade e idempotência de reservas, reutilização, chute, alcance, dano e transições. 7 condições de integração: limite de ataques, liberação por dano/derrota, ocupação por inimigo em espera, impacto, pausa da timeline e retomada sem dano repetido. Regressão esperada: 33 anteriores + 18 novas = 51. Execução a confirmar. Testes manuais continuam obrigatórios; não homologar M1/M2 sem validação gráfica e de controles. Medir sensação de impacto, clareza de preparação e comportamento de grupo no Windows. Hitboxes Area2D, ataque aéreo, agarramentos, áudio e arte definitiva seguem pendentes.
