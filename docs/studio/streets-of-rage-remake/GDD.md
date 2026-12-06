@@ -1,6 +1,6 @@
 # Portal Pixel Studio — Game Design Document
 **Projeto:** Streets of Rage Remake (título de trabalho)  
-**Versão:** 0.3.1 | **Data:** 06/12/2026 | **Estado:** M1 — CI aprovada, validação manual pendente  
+**Versão:** 0.4.0-alpha | **Data:** 06/12/2026 | **Estado:** M2 experimental — M1 manual pendente  
 **Direção:** Heberson Miliano | **Estúdio:** Portal Pixel Studio
 
 ## 1. Carta de qualidade do estúdio (diretriz permanente)
@@ -122,7 +122,7 @@ Definition of Done: critérios funcionais, integração, revisão artística, te
 |---|---|---|
 | M0 | GDD, identidade, arte conceitual | Documentado |
 | M1 | Projeto Godot, arena cinza, movimento, câmera | CI aprovada (14/14); testes manuais pendentes |
-| M2 | Combate base, hitboxes, inimigos, HUD | Pendente |
+| M2 | Combate base, hitboxes, inimigos, HUD | Laboratório experimental implementado; QA pendente |
 | M3 | Assets finais do setor 1, animações, áudio | Pendente |
 | M4 | Seis setores, ondas, itens, chefe | Pendente |
 | M5 | Coop, acessibilidade, polimento, QA | Pendente |
@@ -153,3 +153,8 @@ Documentos: README, CHANGELOG e docs/QA.md dentro do projeto. Próximo gate: exe
 ### Evidência confirmada de CI — M1.1
 Evidência CI: execução 47697365307, commit 2b1ce286b2725519e82cd37a142d5874785b29e6, Godot 4.4.1.stable.official.49a5bc7b6 em Ubuntu. Logs confirmam importação, 8 verificações unitárias com 0 falhas, 6 de integração com 0 falhas e smoke test concluído. URL: https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47697365307. Aviso não bloqueante: checkout usa Node 20, migrado pelo runner para Node 24; revisar dependência CI antes da próxima entrega. Testes manuais, gráficos, gamepad físico, exportação Windows e profiling ainda pendentes.
 M1 permanece condicionado ao aceite manual. M2 não iniciado.
+
+## 20. M2.0 — Laboratório de combate experimental
+Decisão: desenvolver M2 em branch feat/studio-m2-combat-lab, derivada da M1, sem integrar na main nem substituir a cena principal. Mantém o gate de aprovação manual M1; o laboratório permite testar hipóteses sem alterar a base aprovada em CI. Cena scenes/combat_lab.tscn, F6 no editor.
+Implementado: combo de três golpes com startup/ativo/recuperação em ticks conforme tabela GDD (10/12/20 HP); alcance 54/60/72 unidades lógicas, tolerância de profundidade 18 e altura 24, ataque frontal e registro de alvo por golpe; vida limitada, dano idempotente após derrota, interrupção e deslocamento de impacto. Janela de encadeamento simplificada após startup até final da recuperação (buffer exato de seis ticks continua pendente). Três inimigos de 40 HP, aproximação, preparação visual de 22 ticks, golpe de 8 HP, recuperação de 40 ticks, dano e remoção. HUD de HP, pontuação (100 por inimigo), contador, vitória/derrota e reinício. Teclas J/R e botões X/Start, além dos controles M1. Arte procedural e efeitos de impacto simples; não são sprites finais. Detecção por coordenadas nesta versão, não hitbox/hurtbox Area2D; sem ataque aéreo, chute, agarramento, hitstop, coordenação multi-inimigo ou chefe. Sem direitos SEGA incorporados.
+QA: 14 novas condições unitárias, 5 de integração, regressão M1 e smoke da cena. Workflow restrito à branch. Status de execução a confirmar; testes manuais e desempenho gráfico pendentes. Não promover a M3 antes de validar M1 e concluir M2. Próxima entrega: validar CI, ajustar sensação de combate e implementar hitboxes, chutes e controle de múltiplos inimigos. Versão GDD 0.4.0-alpha; não é lançamento comercial.
