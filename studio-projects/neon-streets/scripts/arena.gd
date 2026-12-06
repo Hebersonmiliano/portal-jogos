@@ -1,5 +1,7 @@
 extends Node2D
 const Player = preload("res://scripts/player.gd")
+const NightCity = preload("res://scripts/art/night_city.gd")
+var city: Node2D
 var stage_camera: Camera2D
 var player: CharacterBody2D
 var status: Label
@@ -29,6 +31,9 @@ func _ready() -> void:
 	camera.position = Vector2(480, 270)
 	camera.make_current()
 	camera.reset_smoothing()
+	city = NightCity.new()
+	city.camera = camera
+	add_child(city)
 	var hud := CanvasLayer.new()
 	add_child(hud)
 	var header := Label.new()
@@ -69,21 +74,3 @@ func _bind(action: String, keys: Array, button: int, axis: int = -1, direction: 
 		motion.axis_value = direction
 		InputMap.action_add_event(action, motion)
 
-func _draw() -> void:
-	draw_rect(Rect2(0, 0, 2400, 540), Color("#101629"))
-	for i in range(20):
-		var x := float(i * 120)
-		var top := 90.0 + float((i * 47) % 90)
-		draw_rect(Rect2(x, top, 114, 330 - top), Color("#252d48"))
-		for j in range(3):
-			draw_rect(Rect2(x + 14 + j * 30, top + 25, 18, 28), Color("#97633c"))
-		draw_rect(Rect2(x + 8, 240, 98, 75), Color("#17283b"))
-		draw_rect(Rect2(x + 14, 220, 86, 8), Color("#ca4aab") if i % 2 == 0 else Color("#29b9c7"))
-	draw_rect(Rect2(0, 315, 2400, 35), Color("#555367"))
-	draw_rect(Rect2(0, 350, 2400, 190), Color("#20283a"))
-	for i in range(30):
-		draw_rect(Rect2(i * 80, 475, 40, 3), Color("#b7a37a"))
-	for i in range(12):
-		draw_rect(Rect2(i * 200 + 20, 355, 65, 2), Color("#834f85"))
-	draw_line(Vector2(40, 350), Vector2(2360, 350), Color("#29b9c7"), 2)
-	draw_line(Vector2(40, 505), Vector2(2360, 505), Color("#29b9c7"), 2)
