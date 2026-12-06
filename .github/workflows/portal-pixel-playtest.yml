@@ -62,7 +62,7 @@ jobs:
           PY
           for target in web windows; do
             cp docs/PLAYTEST.md "builds/$target/LEIA-ME.md"
-            printf 'Commit: %s\nGodot: 4.4.1.stable\nBuild: 0.2.4-alpha\n' "$GITHUB_SHA" > "builds/$target/BUILD.txt"
+            printf 'Commit: %s\nGodot: 4.4.1.stable\nBuild: 0.2.5-alpha\n' "$GITHUB_SHA" > "builds/$target/BUILD.txt"
             (cd "builds/$target" && find . -maxdepth 1 -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt)
           done
       - name: Upload Windows package
