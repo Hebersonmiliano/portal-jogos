@@ -1,10 +1,12 @@
 extends RefCounted
+const Volume = preload("res://scripts/combat/combat_volume.gd")
 # Fixed-tick attack timeline. Each swing owns its hit registry.
 const ATTACKS := [
 	{"startup": 5, "active": 3, "recovery": 10, "damage": 10, "reach": 54.0},
 	{"startup": 6, "active": 3, "recovery": 11, "damage": 12, "reach": 60.0},
 	{"startup": 8, "active": 4, "recovery": 16, "damage": 20, "reach": 72.0},
-	{"startup": 9, "active": 4, "recovery": 16, "damage": 18, "reach": 84.0}
+	{"startup": 9, "active": 4, "recovery": 16, "damage": 18, "reach": 84.0},
+	{"startup": 4, "active": 8, "recovery": 10, "damage": 22, "reach": 76.0}
 ]
 var index := -1
 var tick := 0
@@ -23,6 +25,10 @@ func request() -> void:
 func request_kick() -> void:
 	if not busy():
 		_start(3)
+
+func request_aerial() -> void:
+	if not busy():
+		_start(4)
 
 func _start(next: int) -> void:
 	index = next
@@ -50,11 +56,10 @@ func active() -> bool:
 	var data: Dictionary = ATTACKS[index]
 	return tick >= int(data.startup) and tick < int(data.startup) + int(data.active)
 
-func can_hit(id: int, offset: Vector2, facing: float, height_difference: float) -> bool:
+func can_hit(id: int, offset: Vector2, facing: float, height_difference: float, half_size: Vector2 = Vector2.ZERO, vertical_extent: float = 0.0) -> bool:
 	if not active() or hit_ids.has(id):
 		return false
-	var forward := offset.x * facing
-	return forward >= 0.0 and forward <= float(ATTACKS[index].reach) and absf(offset.y) <= 18.0 and absf(height_difference) <= 24.0
+	return Volume.overlaps(offset, facing, float(ATTACKS[index].reach), 18.0, height_difference, half_size, vertical_extent)
 
 func register_hit(id: int) -> int:
 	if not active() or hit_ids.has(id):
