@@ -1,5 +1,7 @@
 extends CharacterBody2D
 const Motion = preload("res://scripts/movement.gd")
+const ActorArt = preload("res://scripts/art/actor_art.gd")
+var art_ticks := 0
 var height := 0.0
 var vertical_speed := 0.0
 var facing := 1.0
@@ -7,6 +9,7 @@ var stride := 0.0
 
 func _ready() -> void:
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 func _physics_process(delta: float) -> void:
 	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
@@ -20,23 +23,16 @@ func _physics_process(delta: float) -> void:
 	var jump_state := Motion.step_jump(Vector2(height, vertical_speed), delta)
 	height = jump_state.x
 	vertical_speed = jump_state.y
+	art_ticks += 1
 	stride += delta * 12.0 if direction.length_squared() > 0.01 else 0.0
 	queue_redraw()
 
+func visual_frame() -> int:
+	if height > 0.0:
+		return 12 if vertical_speed > 100.0 else (13 if vertical_speed > -100.0 else 14)
+	if velocity.length_squared() > 1.0:
+		return ActorArt.walk(art_ticks)
+	return ActorArt.idle(art_ticks)
+
 func _draw() -> void:
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.3))
-	draw_circle(Vector2.ZERO, 23.0, Color(0, 0, 0, 0.45))
-	draw_set_transform(Vector2(0, -height), 0.0, Vector2(facing, 1))
-	var swing := sin(stride) * 5.0 if velocity.length_squared() > 1.0 else 0.0
-	draw_rect(Rect2(-16, -43, 13, 39 + swing), Color("#334b76"))
-	draw_rect(Rect2(3, -43, 13, 39 - swing), Color("#263856"))
-	draw_rect(Rect2(-20, -7 + swing, 17, 7), Color("#d7e1e9"))
-	draw_rect(Rect2(3, -7 - swing, 19, 7), Color("#d7e1e9"))
-	draw_rect(Rect2(-23, -89, 46, 49), Color("#1c6878"))
-	draw_rect(Rect2(-13, -84, 26, 40), Color("#4ed1c5"))
-	draw_rect(Rect2(-29, -80, 11, 33), Color("#b67c57"))
-	draw_rect(Rect2(18, -80, 11, 33), Color("#d9a37c"))
-	draw_rect(Rect2(-14, -113, 28, 26), Color("#d9a37c"))
-	draw_rect(Rect2(-16, -118, 30, 12), Color("#29283c"))
-	draw_rect(Rect2(4, -104, 4, 4), Color("#222334"))
-	draw_set_transform(Vector2.ZERO)
+	ActorArt.paint(self, ActorArt.HERO, visual_frame(), facing, height)
