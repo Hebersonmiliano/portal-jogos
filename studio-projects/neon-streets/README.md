@@ -15,3 +15,6 @@ Evidência: https://github.com/Hebersonmiliano/portal-jogos/actions/runs/4769736
 
 ## Laboratório M2 experimental
 Abra scenes/combat_lab.tscn no editor e pressione F6 (F5 continua na arena M1), ou execute godot --path . res://scenes/combat_lab.tscn. J/X: cadeia de três golpes; K/A: salto; R/Start: reiniciar. Três brigões, HUD de vida, pontos, vitória e derrota. Ataques terrestres, alcance e profundidade por coordenadas, não Area2D nesta iteração. Janela de encadeamento a partir do startup até o fim da recuperação. Arte procedural provisória. M1 manual ainda não aprovado; não integrar esta branch como versão final. Testes: bash tools/qa.sh (inclui regressão M1, combate e laboratório).
+
+### M2.1 — refinamento de combate
+U no teclado ou B no gamepad: chute independente (18 HP, alcance 84 unidades). Impacto pausa localmente atacante e alvo por três ticks; outros atores continuam ativos. Até dois inimigos podem reservar preparação de ataque. A arte ainda é procedural; nenhuma aprovação gráfica ou de controles físicos foi registrada.
