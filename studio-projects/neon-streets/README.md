@@ -6,6 +6,7 @@ Na pasta deste projeto execute:
 ```
 godot --headless --path . --editor --import --quit
 godot --headless --path . --script res://tests/test_movement.gd
+godot --headless --path . --script res://tests/test_arena.gd
 godot --headless --path . --quit-after 120
 ```
-Ajuste o executável para sua instalação. Teste manual: movimento diagonal, limites de chão, salto sem deslocamento do ponto de apoio, câmera nos extremos, controle. Nenhuma execução Godot confirmada nesta entrega. Consulte o GDD em docs/studio/streets-of-rage-remake/GDD.md na raiz do repositório.
+Ajuste o executável para sua instalação. Teste manual: movimento diagonal, limites de chão, salto sem deslocamento do ponto de apoio, câmera nos extremos, controle. Nenhuma execução Godot confirmada nesta entrega. Alvo de validação: Godot 4.4.1 stable. Em Git Bash/Linux, use GODOT_BIN=/caminho/godot bash tools/qa.sh. CI isolada em .github/workflows/portal-pixel-m1-qa.yml, na raiz do repositório; consulte o status no GitHub Actions. Consulte o GDD em docs/studio/streets-of-rage-remake/GDD.md na raiz do repositório.
