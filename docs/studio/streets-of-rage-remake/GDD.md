@@ -122,7 +122,7 @@ Definition of Done: critérios funcionais, integração, revisão artística, te
 |---|---|---|
 | M0 | GDD, identidade, arte conceitual | Documentado |
 | M1 | Projeto Godot, arena cinza, movimento, câmera | CI aprovada (14/14); testes manuais pendentes |
-| M2 | Combate base, hitboxes, inimigos, HUD | M2.1 experimental; 33/33 anteriores aprovados, nova CI pendente |
+| M2 | Combate base, hitboxes, inimigos, HUD | M2.1 experimental; CI aprovada (51/51), aceite manual pendente |
 | M3 | Assets finais do setor 1, animações, áudio | Pendente |
 | M4 | Seis setores, ondas, itens, chefe | Pendente |
 | M5 | Coop, acessibilidade, polimento, QA | Pendente |
@@ -164,4 +164,7 @@ CI confirmada: execução 47697876253, commit 512fb40edf0a36aaab976eb5d859321601
 
 ## 21. M2.1 — impacto e coordenação (06/12/2026)
 Implementado na branch feat/studio-m2-combat-lab, mantendo a cena M1 como entrada padrão. Chute independente U/B, índice 3, 9/4/16 ticks, 18 HP, alcance frontal de 84 unidades lógicas, mesmas tolerâncias de altura/profundidade; não encadeia socos nem interrompe ataque ativo. Hitstop local de 3 ticks (50 ms a 60 Hz): atacante pausa timeline, alvo pausa IA, outros atores continuam. Durante hitstop do atacante, solicitação de soco pode ser armazenada segundo a janela existente. Sem Engine.time_scale global. Coordenador de reservas compartilhado limita a preparação simultânea a dois inimigos; libera slot após golpe, dano, derrota, saída da cena e derrota do jogador. Ainda não há distribuição espacial de posições, prioridade de fila ou sistema de dificuldade. Detecção por coordenadas permanece; Area2D, chute aéreo, agarramentos, arremessos, áudio e partículas finais pendentes. A representação do chute é procedural e não um sprite aprovado.
-QA: 11 condições unitárias e 7 de integração novas, somadas às 33 anteriores. CI do commit 51ea08f43b870421f495a3735fba22c2dd0108a4 em execução a confirmar. Aceite manual M1 e M2, desempenho gráfico e exportação Windows continuam pendentes. Valores são provisórios para playtest, não medidas do original. Site e main preservados; nenhum recurso SEGA incorporado. Não avançar a M3 antes de completar o combate e os gates.
+QA: 11 condições unitárias e 7 de integração novas, somadas às 33 anteriores. CI do commit 51ea08f43b870421f495a3735fba22c2dd0108a4 aprovada, conforme evidência abaixo. Aceite manual M1 e M2, desempenho gráfico e exportação Windows continuam pendentes. Valores são provisórios para playtest, não medidas do original. Site e main preservados; nenhum recurso SEGA incorporado. Não avançar a M3 antes de completar o combate e os gates.
+
+### Evidência de execução M2.1
+CI confirmada: execução 47698558980, commit 51ea08f43b870421f495a3735fba22c2dd0108a4. Logs Godot headless: M1 movimento 8, M1 arena 6, M2 combate 14, M2 integração 5, refinamento 11, impacto 7; total 51 condições aprovadas, 0 falhas. Importação e smoke tests concluídos. https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47698558980. Aprovação restrita à execução headless; testes manuais e desempenho permanecem pendentes.
