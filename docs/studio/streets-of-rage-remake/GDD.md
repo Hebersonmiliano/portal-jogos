@@ -192,3 +192,6 @@ Decisão: priorizar participação do diretor no playtest antes de expandir M2.5
 
 ### Ocorrência de exportação P0.1
 Primeira execução 47701788419: regressão headless aprovada (114/114), exportação Web rejeitada pela configuração do Godot; sem artefatos. Código oficial 4.4.1 de EditorExportPlatformWeb::has_valid_project_configuration condiciona compressão móvel à importação ETC2/ASTC (https://github.com/godotengine/godot/blob/4.4.1-stable/platform/web/export/export_plugin.cpp). Correção: preset desktop Web desativa vram_texture_compression/for_mobile; commit cd7942f35a2b85743a1ea0b383b8440742ac109b. Nova execução a confirmar. Logs também revelaram avisos ObjectDB instances leaked at exit em testes de integração; investigar ciclo de vida e teardown antes da homologação. Não classificar a suíte como livre de avisos. https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47701788419
+
+### Resultado da correção P0.1
+Segunda execução 47701953553, commit cd7942f35a2b85743a1ea0b383b8440742ac109b: etapas de instalação, regressão (114 condições), exportação Web e Windows e verificação estrutural concluídas com sucesso. Upload dos artefatos ainda em andamento na consulta. https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47701953553. Testes de execução manual Windows/navegador e investigação dos avisos ObjectDB permanecem pendentes.
