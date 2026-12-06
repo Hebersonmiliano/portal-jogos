@@ -28,3 +28,11 @@
 - Liberação de reserva de ataque ao agarrar e proteção de transições por interrupção, timeout e saída.
 - Direção de ataque inimigo fixa durante a preparação.
 - 11 condições unitárias e 13 de integração adicionadas. CI aprovada (92/92); aceite manual pendente.
+
+## 0.2.4-alpha — M2.4 (2026-12-06)
+- Síntese procedural original de impactos leves e pesados; quatro vozes reutilizáveis.
+- Tremor horizontal amortecido, partículas e áudio com controles independentes de acessibilidade.
+- Feedback de dano do jogador e impacto de arremesso sincronizado à aterrissagem.
+- Aproximação por posições distintas com fallback nos limites da arena.
+- Ataque inimigo usa o volume lógico compartilhado, mantendo alcance anterior.
+- 15 condições unitárias e 7 de integração adicionadas; CI a confirmar.
