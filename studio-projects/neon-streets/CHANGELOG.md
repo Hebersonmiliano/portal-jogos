@@ -4,4 +4,4 @@
 - Extracted jump integration into testable helper.
 - Fixed logical viewport scaling and initialized camera smoothing.
 - Added unit and scene integration tests and a QA runner.
-- Runtime verification pending; not an approved release.
+- Headless CI passed: 14/14 checks. Manual verification pending; not an approved release.
