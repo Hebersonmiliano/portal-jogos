@@ -35,3 +35,6 @@ Nesta branch F5 abre a cena de combate. Presets Web Playtest e Windows Playtest 
 
 ### M2.5 — especial e recuperação
 L/Y ativa ataque especial bilateral, 30 HP, custo 50/100 de energia; golpes normais restauram 8 por alvo atingido. Queda 30 ticks, levantar 18 ticks, proteção adicional 24 ticks. Dano pesado recebido pelo jogador (20+) ou inimigo (28+) causa queda se sobreviver. Brigões atuais causam 8 HP, portanto queda do jogador exige adversário pesado futuro ou teste direto. HUD exibe energia. Playtest 0.2.5-alpha, arte provisória. Limpeza explícita de áudio e liberação imediata do placeholder; playback real não é executado em modo headless.
+
+### Distribuição M2.5
+Pacote oficial 0.2.5-alpha: execução 47703856297, commit 2a98c6b46d5d4d6b96497c31dc563e9bbf1f4ba2. Regressão, exportação e uploads concluídos com sucesso. Windows: 16010446606 (34.135.566 bytes); Web: 16009989098 (9.655.359 bytes). Ambos disponíveis até 05/01/2027. https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47703856297. Playtest manual e validação gráfica/audível ainda pendentes.
