@@ -15,4 +15,4 @@
 - Chute independente com timeline e alcance próprios, sem encadear socos.
 - Hitstop local de três ticks, sem modificar Engine.time_scale.
 - Coordenador de reservas de ataque: limite de dois inimigos, liberação por impacto, execução, derrota ou saída da cena.
-- 11 verificações unitárias e 7 verificações de integração adicionadas. CI pendente de confirmação.
+- 11 verificações unitárias e 7 verificações de integração adicionadas. CI headless aprovada (51/51); aceite manual pendente.
