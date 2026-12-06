@@ -5,6 +5,9 @@ var vertical_speed := 0.0
 var facing := 1.0
 var stride := 0.0
 
+func _ready() -> void:
+	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+
 func _physics_process(delta: float) -> void:
 	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	velocity = Motion.planar_velocity(direction)
@@ -14,11 +17,9 @@ func _physics_process(delta: float) -> void:
 		facing = signf(direction.x)
 	if Input.is_action_just_pressed("jump") and height <= 0.0:
 		vertical_speed = Motion.JUMP_SPEED
-	if height > 0.0 or vertical_speed > 0.0:
-		height = maxf(0.0, height + vertical_speed * delta)
-		vertical_speed -= Motion.GRAVITY * delta
-		if height <= 0.0 and vertical_speed < 0.0:
-			vertical_speed = 0.0
+	var jump_state := Motion.step_jump(Vector2(height, vertical_speed), delta)
+	height = jump_state.x
+	vertical_speed = jump_state.y
 	stride += delta * 12.0 if direction.length_squared() > 0.01 else 0.0
 	queue_redraw()
 
