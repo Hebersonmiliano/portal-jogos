@@ -43,3 +43,6 @@ CI confirmada: execução 47700834310, commit b8c12e02736d54a4cdcadd606f65963269
 
 ## Gate de distribuição experimental
 Regressão de 114 verificações, importação e smoke headless, exportações Web/Windows 4.4.1, existência de HTML/JS/WASM/PCK e EXE/PCK, assinaturas WASM/PE, manifesto e checksums. A execução é confirmada apenas após consulta do workflow e dos artefatos. Teste de navegador/Windows real, qualidade audiovisual, gamepad e desempenho continuam pendentes. Consulte docs/PLAYTEST.md.
+
+### Ocorrência de exportação P0.1
+Primeira execução 47701788419: regressão headless aprovada (114/114), exportação Web rejeitada pela configuração do Godot; sem artefatos. Código oficial 4.4.1 de EditorExportPlatformWeb::has_valid_project_configuration condiciona compressão móvel à importação ETC2/ASTC (https://github.com/godotengine/godot/blob/4.4.1-stable/platform/web/export/export_plugin.cpp). Correção: preset desktop Web desativa vram_texture_compression/for_mobile; commit cd7942f35a2b85743a1ea0b383b8440742ac109b. Nova execução a confirmar. Logs também revelaram avisos ObjectDB instances leaked at exit em testes de integração; investigar ciclo de vida e teardown antes da homologação. Não classificar a suíte como livre de avisos. https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47701788419
