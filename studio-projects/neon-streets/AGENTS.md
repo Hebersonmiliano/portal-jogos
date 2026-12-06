@@ -1,0 +1,2 @@
+# Diretriz Portal Pixel Studio
+Profissionalismo máximo, qualidade artística e técnica, estabilidade e imersão. Consulte o GDD oficial em docs/studio/streets-of-rage-remake/GDD.md na raiz do repositório. Entregue código funcional, modular e testável. Preserve o portal e os recursos aprovados; use arte original ou licenciada. Registre decisões, testes reais, limitações e próximos passos no GDD e changelog. Não declare testes aprovados sem execução. Não avance de marco sem aceite.
