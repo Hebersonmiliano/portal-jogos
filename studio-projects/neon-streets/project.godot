@@ -1,8 +1,8 @@
-; Portal Pixel Studio — Playtest M3.5
+; Portal Pixel Studio — Playtest M3.6
 config_version=5
 [application]
 config/name="Portal Pixel Studio - Neon Streets Playtest"
-config/version="0.3.5-alpha"
+config/version="0.3.6-alpha"
 run/main_scene="res://scenes/combat_lab.tscn"
 [display]
 window/size/viewport_width=960

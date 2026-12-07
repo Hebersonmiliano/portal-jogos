@@ -1,7 +1,9 @@
 extends Node2D
-# M3.5: separate the authored skyline visible through the central fence from the street.
+# M3.6: independent skyline texture behind an authored aperture mask.
 # A masked aperture avoids moving storefronts, lamps, sidewalk or collision coordinates.
 const CITY_TEXTURE = preload("res://assets/stages/neon-street-m34.png")
+const SKYLINE = preload("res://assets/stages/skyline-m36.png")
+const APERTURE = preload("res://assets/stages/aperture-m36.png")
 const WIDTH := 2400.0
 const HEIGHT := 540.0
 const FACTORS := [0.15, 0.35, 0.65]
@@ -45,6 +47,8 @@ func _ready() -> void:
 	var street := Street.new()
 	depth_material = ShaderMaterial.new()
 	depth_material.shader = DEPTH_SHADER
+	depth_material.set_shader_parameter("skyline", SKYLINE)
+	depth_material.set_shader_parameter("aperture", APERTURE)
 	street.material = depth_material
 	add_child(street)
 	update_parallax(480.0)

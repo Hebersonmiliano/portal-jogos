@@ -1,5 +1,5 @@
-# Portal Pixel Studio — Playtest 0.3.5-alpha
-Versão experimental da arena de combate M3.5, não demo final da primeira fase. Cenário urbano noturno e HUD em primeira integração artística procedural; sprites originais animados de primeira revisão; áudio e aprovação artística ainda pendentes.
+# Portal Pixel Studio — Playtest 0.3.6-alpha
+Versão experimental da arena de combate M3.6, não demo final da primeira fase. Cenário urbano noturno e HUD em primeira integração artística procedural; sprites originais animados de primeira revisão; áudio e aprovação artística ainda pendentes.
 
 ## Windows
 Extraia o ZIP por completo. Execute NeonStreets.exe mantendo NeonStreets.pck na mesma pasta. Windows x64; executável não assinado. Não precisa instalar o editor Godot.
@@ -39,3 +39,7 @@ Cenário raster único, sem parallax independente visível; 16 poses raster abra
 
 ### M3.5
 Revisão visual: gradação de cor com contraste do chão, contorno de sprites e iluminação local, variação visual de respiração/caminhada, abertura de skyline com deslocamento limitado. F/LB alterna também a gradação reduzida. Confira as duas extremidades da câmera, a continuidade da faixa jogável, a ausência de halos e a legibilidade dos golpes. Não há atlas de novos desenhos; as 16 poses seguem compartilhadas. O parallax é parcial (abertura da imagem), não três planos artísticos completos.
+
+### M3.6
+M3.6 — caminhada raster e skyline independente. Atlas PNG RGBA 384×384, 16 novos quadros originais gerados por IA e tratados (8 herói + 8 brigão), células 96×96, pivô (48,84), escala 2×. Passos distintos: contato, transferência de peso, passagem e elevação, com alternância visual dos membros. Fase de caminhada avança pela distância efetiva no plano, normalizada para profundidade (0,6); ciclo proposto de 96 unidades para herói e 72 para brigão. Removido deslocamento vertical artificial da caminhada, preservados pivô e hitboxes. Nenhum rig IK; não comprova biomecânica humana ou ausência de deslizamento. O restante das ações conserva atlas de 16 poses M3.4. Cenário: textura independente de skyline 1200×90 derivada de recorte e repetição do skyline raster anterior e máscara de abertura 1200×270, chão/postes/fachadas fixos; dois planos de composição reais, não três panoramas completos. Arte e áudio finais, avaliação visual em movimento, desempenho e playtest pendentes. 16 verificações adicionais previstas; total esperado 235.
+Teste caminhada contínua, inversões de direção, movimento diagonal, partida e parada, e compare o ritmo dos pés com a distância no solo.

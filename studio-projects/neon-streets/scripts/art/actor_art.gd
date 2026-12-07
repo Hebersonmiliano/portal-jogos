@@ -1,6 +1,7 @@
 extends RefCounted
 # Imported SVG atlases rasterized by Godot, nearest filtering at 1:1 logical size.
 const City = preload("res://scripts/art/night_city.gd")
+const WALK_ATLAS = preload("res://assets/characters/walk-m36.png")
 const PRODUCTION = preload("res://assets/characters/raster-m34.png")
 const RASTER = preload("res://assets/characters/raster-preview.png")
 const RASTER_CELL := 96
@@ -20,6 +21,17 @@ static func idle(ticks: int) -> int:
 
 static func walk(ticks: int) -> int:
 	return 4 + posmod(floori(float(ticks) / 5.0), 8)
+
+# Eight distinct poses per actor, distance-driven phase; independent of combat ticks.
+static func gait_advance(phase: float, displacement: Vector2, cycle_length: float) -> float:
+	var travel := Vector2(displacement.x, displacement.y / 0.6).length()
+	return fposmod(phase + travel / maxf(1.0, cycle_length), 1.0)
+
+static func gait_frame(phase: float) -> int:
+	return 4 + clampi(floori(fposmod(phase, 1.0) * 8.0), 0, 7)
+
+static func walk_region(frame: int, enemy: bool) -> Rect2:
+	return production_region(clampi(frame - 4, 0, 7) + (8 if enemy else 0))
 
 static func attack(index: int, tick: int, startup: int, active: int) -> int:
 	var phase := 0 if tick < startup else (1 if tick < startup + active else 2)
@@ -123,7 +135,8 @@ static func paint(actor: Node2D, texture: Texture2D, frame: int, facing: float, 
 	actor.draw_circle(Vector2.ZERO, 26, Color(0.015, 0.02, 0.035, 0.58))
 	actor.draw_circle(Vector2.ZERO, 17, Color(0.005, 0.01, 0.02, 0.28))
 	var raster := production_frame(frame, texture == BRAWLER)
-	var motion := pose_offset(frame)
+	var walking := frame >= 4 and frame <= 11
+	var motion := Vector2.ZERO if walking else pose_offset(frame)
 	var scale := pose_scale(frame)
 	actor.draw_set_transform(Vector2(0, -roundf(elevation)) + motion, 0.0, Vector2(facing * scale.x, scale.y))
 	var tint := City.light_tint(actor.global_position.x)
@@ -132,8 +145,9 @@ static func paint(actor: Node2D, texture: Texture2D, frame: int, facing: float, 
 	# Use one cached atlas texture. Draw a dark silhouette outline from the same cell
 	# via four one-pixel logical offsets; the final full-color pass hides its interior.
 	var dest := Rect2(-PIVOT, Vector2(CELL, CELL))
-	var src := production_region(raster)
+	var atlas: Texture2D = WALK_ATLAS if walking else PRODUCTION
+	var src := walk_region(frame, texture == BRAWLER) if walking else production_region(raster)
 	for offset in [Vector2(-2, 0), Vector2(2, 0), Vector2(0, -2), Vector2(0, 2)]:
-		actor.draw_texture_rect_region(PRODUCTION, Rect2(dest.position + offset, dest.size), src, Color(0.14, 0.13, 0.20, 0.82))
-	actor.draw_texture_rect_region(PRODUCTION, dest, src, tint)
+		actor.draw_texture_rect_region(atlas, Rect2(dest.position + offset, dest.size), src, Color(0.14, 0.13, 0.20, 0.82))
+	actor.draw_texture_rect_region(atlas, dest, src, tint)
 	actor.draw_set_transform(Vector2.ZERO)

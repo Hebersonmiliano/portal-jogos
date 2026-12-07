@@ -1,6 +1,6 @@
 # Portal Pixel Studio — Game Design Document
 **Projeto:** Streets of Rage Remake (título de trabalho)  
-**Versão:** 0.5.5-alpha | **Data:** 06/12/2026 | **Estado:** Playtest M3.5 experimental — validação manual pendente  
+**Versão:** 0.5.6-alpha | **Data:** 06/12/2026 | **Estado:** Playtest M3.6 experimental — validação manual pendente  
 **Direção:** Heberson Miliano | **Estúdio:** Portal Pixel Studio
 
 ## 1. Carta de qualidade do estúdio (diretriz permanente)
@@ -249,3 +249,7 @@ Branch feat/studio-playtest-alpha, 0.3.5-alpha. Mantido atlas raster M3.4 de 16 
 
 ### Distribuição M3.5
 Distribuição 0.3.5-alpha confirmada: execução 47716177320, commit c4d643e91ec3fc9d657ad3d2c31a51a44356f16c. 219/219 verificações aprovadas (207 anteriores + 12 novas), captura gráfica em duas posições, exportações e uploads concluídos. Windows: 16014699899 (34.892.352 bytes); Web: 16015148268 (10.412.168 bytes); prévia: 16015602328 (1.986.657 bytes); projeto editável: execução 47716177304, artefato 16014764598 (379.708 bytes), mesmo commit. https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47716177320. Capturas geradas; avaliação estética humana em movimento, FPS em hardware real e playtest manual pendentes. Sem novos desenhos ou três planos independentes; a profundidade é parcial. Não há alegação de melhoria de FPS medida.
+
+## 33. M3.6 — biomecânica visual e separação de profundidade
+M3.6 — caminhada raster e skyline independente. Atlas PNG RGBA 384×384, 16 novos quadros originais gerados por IA e tratados (8 herói + 8 brigão), células 96×96, pivô (48,84), escala 2×. Passos distintos: contato, transferência de peso, passagem e elevação, com alternância visual dos membros. Fase de caminhada avança pela distância efetiva no plano, normalizada para profundidade (0,6); ciclo proposto de 96 unidades para herói e 72 para brigão. Removido deslocamento vertical artificial da caminhada, preservados pivô e hitboxes. Nenhum rig IK; não comprova biomecânica humana ou ausência de deslizamento. O restante das ações conserva atlas de 16 poses M3.4. Cenário: textura independente de skyline 1200×90 derivada de recorte e repetição do skyline raster anterior e máscara de abertura 1200×270, chão/postes/fachadas fixos; dois planos de composição reais, não três panoramas completos. Arte e áudio finais, avaliação visual em movimento, desempenho e playtest pendentes. 16 verificações adicionais previstas; total esperado 235.
+Diretriz reforçada pelo diretor: articulações e deslocamento de todos os lutadores devem ter continuidade anatômica, alternância de braços e pernas, transferência de peso, pés plantados, curvas de movimento consistentes e transições naturais, sem simular profissionalismo com deformações ou simples deslocamento de uma imagem. Aprovação em movimento por pessoa permanece obrigatória. Próximo incremento: ciclos de ataque e guarda, transições e ajuste fino de contato de pés por fase. Proveniência docs/ART_M36.md.

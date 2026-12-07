@@ -3,6 +3,7 @@ const Motion = preload("res://scripts/movement.gd")
 const ActorArt = preload("res://scripts/art/actor_art.gd")
 var art_ticks := 0
 var art_moving := false
+var gait_phase := 0.0
 const Vitality = preload("res://scripts/combat/vitality.gd")
 const Formation = preload("res://scripts/combat/formation.gd")
 const Volume = preload("res://scripts/combat/combat_volume.gd")
@@ -160,8 +161,12 @@ func _physics_process(delta: float) -> void:
 			var approach := move.limit_length() * Vector2(72, 54)
 			if formation_slot >= 0:
 				approach = Formation.approach_velocity(position, Formation.approach_point(target.position, formation_slot))
+			var previous_position := position
 			position = Motion.constrain(position + approach * delta)
-			art_moving = approach.length_squared() > 1.0
+			var travel := position - previous_position
+			art_moving = travel.length_squared() > 0.0001
+			if art_moving:
+				gait_phase = ActorArt.gait_advance(gait_phase, travel, 72.0)
 	queue_redraw()
 
 func visual_frame() -> int:
@@ -179,7 +184,7 @@ func visual_frame() -> int:
 		return 16 if recovery >= 38 else 45
 	if recovery > 0:
 		return 17 if recovery > 17 else 46
-	return ActorArt.walk(art_ticks) if art_moving else ActorArt.idle(art_ticks)
+	return ActorArt.gait_frame(gait_phase) if art_moving else ActorArt.idle(art_ticks)
 
 func _draw() -> void:
 	ActorArt.paint(self, ActorArt.BRAWLER, visual_frame(), facing, throw_height, flash > 0)

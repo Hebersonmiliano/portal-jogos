@@ -49,7 +49,24 @@ func _run() -> void:
 		push_error("Second capture failed")
 		quit(1)
 		return
-	print("Rendered gameplay and M3.5 production art saved at two camera positions")
+	if Art.WALK_ATLAS.get_image().save_png("res://builds/preview/walk-m36.png") != OK or City.SKYLINE.get_image().save_png("res://builds/preview/skyline-m36.png") != OK or City.APERTURE.get_image().save_png("res://builds/preview/aperture-m36.png") != OK:
+		push_error("M3.6 atlas export failed")
+		quit(1)
+		return
+	lab.fighter.position = Vector2(220,430)
+	lab.stage_camera.position = Vector2(480,270)
+	lab.stage_camera.reset_smoothing()
+	lab.fighter.velocity = Vector2(150,0)
+	lab.fighter.gait_phase = 0.0
+	lab.fighter.queue_redraw()
+	for i in range(3):
+		await process_frame
+		await RenderingServer.frame_post_draw
+	if root.get_texture().get_image().save_png("res://builds/preview/walk-gameplay.png") != OK:
+		push_error("Walk preview failed")
+		quit(1)
+		return
+	print("Rendered gameplay and M3.6 walk/depth art saved")
 	lab.queue_free()
 	await process_frame
 	quit(0)
