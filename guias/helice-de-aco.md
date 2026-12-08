@@ -1,10 +1,10 @@
 # GDD — Hélice de Aço
 
-**Versão do documento:** 0.7
+**Versão do documento:** 0.8
 
-**Versão do jogo:** 0.3.0
+**Versão do jogo:** 0.4.0
 
-**Data:** 4 de dezembro de 2026
+**Data:** 8 de dezembro de 2026
 
 **Autor e propriedade intelectual:** Heberson Miliano / Portal Pixel
 
@@ -295,9 +295,20 @@ Feito na versão 0.2.0 (a Fase 1 passa a ser o modelo para as próximas):
 
 Missão sobre o mar: escoltar uma balsa de moradores, afundar barcos-patrulha e resgatar náufragos. Também trouxe a tela de escolher a fase e o objeto `FASES`, que guarda tudo o que muda de uma fase para outra.
 
-### 0.4 — Oficina
+### 0.4 — Oficina e medalhas (feito)
 
-Loja de melhorias com estrelas.
+- **Peças:** vencer uma fase dá 1 peça a cada 1000 pontos e 5 por estrela conquistada pela primeira vez; perder dá 1 peça a cada 2000 pontos, para o aluno que ainda está aprendendo também avançar.
+- **Melhorias** (3 níveis cada, custo 6, 12 e 20 peças; 152 peças para completar tudo):
+
+| Melhoria | Efeito por nível |
+|---|---|
+| Blindagem | −12% de dano recebido |
+| Tanque | −15% de combustível gasto no voo |
+| Metralhadora | +25% de dano por bala |
+| Arsenal | +6 foguetes e +2 mísseis na carga máxima |
+
+- **Medalhas:** 1 estrela = bronze, 2 = prata, 3 = ouro; aparecem na tela de vitória e na escolha de fase.
+- A Oficina abre na tela inicial, na vitória e na derrota. Tudo fica salvo em `heliceDeAco.v1` (`pecas` e `oficina`).
 
 ### 0.5 — Fase 3: Usina Geotérmica
 
@@ -336,6 +347,7 @@ Fase final na cratera do vulcão, créditos e recordes de todas as fases.
 
 ## 20. Histórico do documento
 
+- **0.8 (8 de dezembro de 2026):** Oficina e medalhas feitas na versão 0.4.0 do jogo (seção 16, 0.4).
 - **0.1 (2 de dezembro de 2026):** primeira versão. Define o conceito, os controles, os recursos, os inimigos, a Fase 1 e o roadmap.
 - **0.3 (2 de dezembro de 2026):** sprites em pixel art gerados por voxels para o helicóptero, os inimigos, o chefe, as construções, os itens, as palmeiras e os moradores.
 - **0.7 (4 de dezembro de 2026):** a Fase 2 foi refeita com ambiente e inimigos só dela (Legião Naval, porto de contêineres, basalto ao pôr do sol) e ficou registrada a regra de que nenhuma fase repete ambiente ou inimigos. Os soldados-robô da Fase 1 ganharam sprite novo e os moradores perderam a caixa preta em volta (erro no contorno do gerador de sprites).
