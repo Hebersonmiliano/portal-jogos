@@ -115,3 +115,4 @@ Distribuição confirmada 0.3.6-alpha: 235/235 verificações automatizadas apro
 - Plano original de telhados com parallax independente. A máscara limita a amostragem dos fundos e a gradação modera os reflexos na faixa jogável.
 - Godot Steam 4.7.2 local executou 273/273 verificações, dois smokes, capturas OpenGL e exportações Windows/Web. A abertura do EXE e do Web em Chrome foi verificada.
 - Comparação gráfica curta registrada no GDD e no QA. Avaliação humana de movimento, acabamento, áudio, controle físico e sessão longa pendente.
+- GitHub Actions com Godot 4.4.1 confirmou 273/273 verificações, capturas e publicação dos artefatos Windows, Web e prévia. [Execução 48657934900](https://github.com/Hebersonmiliano/portal-jogos/actions/runs/48657934900).

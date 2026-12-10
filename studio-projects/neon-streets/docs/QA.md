@@ -135,3 +135,7 @@ Os logs das seis rodadas e o script integram builds/qa/performance.
 As exportações Windows x64 e Web usaram os templates Godot 4.7.2 instalados. O EXE abriu em OpenGL 3.3 na RTX 2060, renderizou 120 quadros e terminou normalmente. A versão Web abriu a arena em Chrome 158 headless por HTTP local, com WebGL 2.0, canvas 960×540, carregamento de WASM/PCK e zero exceções observadas. Os manifests locais incluem commit, versão, motor e SHA-256.
 
 O roteiro de aceite em movimento está em [PLAYTEST.md](PLAYTEST.md).
+
+### Evidência de CI
+
+Com Godot 4.4.1 stable, o GitHub Actions confirmou 273/273 condições, captura gráfica, exportações e uploads Windows e Web no commit 3736153839db604d6a8e6b661a481fb1cdc2a94a. Artefatos Windows 16459943397, Web 16461107049 e prévia 16459998325. Os manifests dos builds locais registram a compilação feita com Godot 4.7.2. [Execução de playtest](https://github.com/Hebersonmiliano/portal-jogos/actions/runs/48657934900) · [Pacote editável](https://github.com/Hebersonmiliano/portal-jogos/actions/runs/48657934863).
