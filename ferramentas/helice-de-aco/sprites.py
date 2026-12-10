@@ -1567,6 +1567,59 @@ def cristalceu(var):
     m[(-1, 1, 8 + var)] = '#b89aff'
     return m
 
+
+# ---------------------------------------------------------------- Fase 8, Ato 2
+
+
+def canhaoaliado():
+    """Canhão aliado: base larga, cano comprido apontado para a Cidadela e 3 encaixes de bateria."""
+    m = Modelo().cilindro(0, 0, 5, 0, 2, '#4a5a4a')
+    m.cilindro(0, 0, 5.4, 3, 3, '#3a4a3a')
+    m.caixa(-3, 2, -3, 2, 4, 8, '#5f7a5a')
+    m.caixa(-2, 1, -2, 1, 9, 9, '#7a9a72')
+    for k in range(12):
+        m.caixa(2 + k, 3 + k, -1, 0, 8 + k // 2, 9 + k // 2, '#8a96a0' if k < 10 else '#ffd23f')
+    m.cilindro(14, -.5, 1.6, 13, 15, '#5a6470')
+    for i, y in enumerate((-4, -1, 2)):
+        m.caixa(-5, -4, y, y + 1, 3, 6, '#2a2f36')
+        m[(-5, y, 7)] = '#7be08a'
+    return m
+
+
+def bateria():
+    """Bateria do canhão: bloco amarelo com faixa preta e polos de cobre."""
+    m = Modelo().caixa(-2, 1, -2, 1, 0, 5, '#f0c22e')
+    m.caixa(-2, 1, -2, 1, 2, 2, '#2a2a30')
+    m[(-1, -1, 6)] = '#d8843a'
+    m[(0, 0, 6)] = '#d8843a'
+    m[(1, -2, 4)] = '#7be08a'
+    return m
+
+
+def casaantiga():
+    """Casa antiga da cidade de baixo: pedra cinza, telhado azul escuro e janelas acesas."""
+    m = Modelo().caixa(-5, 4, -4, 3, 0, 9, '#8a8a90')
+    m.pinta(lambda x, y, z: z in (4, 5) and (x + y) % 3 == 0 and (x in (-5, 4) or y in (-4, 3)), '#ffcf6a')
+    m.caixa(-1, 0, 3, 3, 0, 3, '#4a3a2a')
+    for z in range(10, 14):
+        w = 13 - z
+        m.caixa(-5, 4, -w - 1, w, z, z, '#3a4a6a')
+    m.caixa(2, 3, -2, -1, 12, 15, '#6a6a70')
+    return m
+
+
+def torreantiga():
+    """Torre do relógio da cidade de baixo."""
+    m = Modelo().caixa(-3, 2, -3, 2, 0, 22, '#7a7a82')
+    m.pinta(lambda x, y, z: z % 6 == 0, '#5a5a62')
+    m.cilindro(-.5, -.5, 2.2, 16, 18, '#e8e0c0')
+    m[(2, -1, 17)] = m[(2, 0, 17)] = '#2a2a30'
+    for z in range(23, 29):
+        w = 3 - (z - 23) // 2
+        m.caixa(-w, w - 1, -w, w - 1, z, z, '#3a4a6a')
+    m[(-1, -1, 29)] = '#ffd23f'
+    return m
+
 # ---------------------------------------------------------------- pessoas (pixel art 2D)
 PESSOA = {
     'acena': ["s.....s", "s.hhh.s", "s.sos.s", "sCCCCCs", ".CCcCC.", ".CcccC.", "..PPP..", "..P.P..", "..P.P..", ".kk.kk."],
@@ -1755,6 +1808,11 @@ def main():
         for quadro, nome in enumerate(('parada', 'acena')):
             img, ax, ay = pessoa(PESSOA[nome], pele, '#5a3a2a', '#c8603a')
             sprites.append((f'aeronauta_{i}_{quadro}', img, ax, ay))
+    # Fase 8, Ato 2
+    direcoes('canhaoaliado', canhaoaliado(), 8)
+    add('bateria', bateria())
+    add('casaantiga', casaantiga())
+    add('torreantiga', torreantiga())
     # Fase 4
     add('aranha_0', aranha(0))
     add('aranha_1', aranha(1))
