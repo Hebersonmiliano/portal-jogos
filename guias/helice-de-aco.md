@@ -1,8 +1,8 @@
 # GDD — Hélice de Aço
 
-**Versão do documento:** 0.13
+**Versão do documento:** 0.14
 
-**Versão do jogo:** 0.8.1
+**Versão do jogo:** 0.8.2
 
 **Data:** 10 de dezembro de 2026
 
@@ -305,6 +305,18 @@ Liberada ao terminar a Fase 2.
 
 ## 10. Progressão e metajogo
 
+### Bomba d'água e modo difícil (versão 0.8.2)
+
+Escolhidos pelo professor numa lista de sugestões.
+
+**Bomba d'água** (tecla B ou Q; botão ÁGUA no toque). O tanque leva 3 bombas; a base enche uma a cada 1,5 s e a caixa de munição dá mais uma. A bomba cai do helicóptero e, ao bater no chão, abre um círculo de raio 2,3:
+- robôs comuns levam 6 de dano e ficam **congelados por 3,5 s** (param de andar, mirar e atirar; os raios giratórios param e não queimam);
+- chefes não congelam, só levam 15 de dano;
+- vermes de areia são forçados a sair (ficam vulneráveis), e o Verme-Rei também;
+- tiros inimigos dentro do círculo se apagam, assim como as erupções da Fase 3 e o fogo dos destroços.
+
+**Dificuldade:** o botão da tela inicial alterna fácil, normal e difícil. O difícil só aparece depois de vencer uma fase. Nele os robôs têm 30% mais vida e atacam 20% mais rápido, o helicóptero leva 40% mais dano e gasta 25% mais combustível. Vencer uma fase com 3 estrelas no difícil (sem trocar a dificuldade no meio) dá a **medalha de platina**, que aparece no lugar do ouro na lista de fases.
+
 ### Helicópteros (versão 0.8.1)
 
 Ideia do professor: escolher o helicóptero no início, ter um com cores do exército e um secreto para quem termina o jogo. A escolha fica na tela inicial e é salva. O rádio chama o helicóptero pelo nome escolhido.
@@ -498,6 +510,7 @@ Depois das 8 fases: polimento a partir do que os jogadores disserem, revisão de
 
 ## 20. Histórico do documento
 
+- **0.14 (10 de dezembro de 2026):** bomba d'água e modo difícil com platina (versão 0.8.2 do jogo, seção 10).
 - **0.13 (10 de dezembro de 2026):** escolha de helicóptero, Jararaca e Fênix secreta (versão 0.8.1 do jogo, seção 10).
 - **0.12 (10 de dezembro de 2026):** Fase 5, Cânion das Dunas (versão 0.8.0 do jogo, seção 9e).
 - **0.11 (10 de dezembro de 2026):** Fase 4, O Núcleo, e o desembarque dos resgatados (versão 0.7.0 do jogo, seção 9d); campanha ampliada para 8 fases (seção 16).
