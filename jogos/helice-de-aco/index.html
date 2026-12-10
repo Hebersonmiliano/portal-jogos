@@ -38,6 +38,15 @@ button.fase b{font-family:var(--display);font-size:1rem;letter-spacing:.06em;col
 button.fase span{font-size:.95rem;color:var(--muted)}
 button.fase:hover:not(:disabled){background:rgba(255,194,75,.25)}
 button.fase:disabled{opacity:.5;cursor:not-allowed}
+.quadro{position:relative;border:3px solid #111;outline:2px solid var(--tinta);border-radius:3px;background:#000;line-height:0}
+.quadro canvas{width:100%;height:auto;image-rendering:pixelated;display:block}
+.quadro .leg{position:absolute;left:.4rem;top:.4rem;max-width:70%;line-height:1.25;background:#ffe9a8;color:#1c1200;font-size:.85rem;padding:.25rem .45rem;border:2px solid #111}
+.balao{position:relative;background:#fff;color:#111;border:2px solid #111;border-radius:14px;padding:.5rem .75rem;font-size:1rem;line-height:1.35}
+.balao:before{content:'';position:absolute;left:1.6rem;top:-12px;border:6px solid transparent;border-bottom:8px solid #111}
+.balao b{color:#b2381d}
+.pontos{text-align:center;letter-spacing:.3em;color:var(--muted)}.pontos b{color:var(--ambar)}
+.sabia{background:rgba(123,224,138,.1);border-left:3px solid #7be08a;padding:.4rem .6rem;font-size:.92rem}
+.gp{font-size:.82rem;color:var(--muted)}.gp b{color:#8fd8ff}
 button.desafio{display:grid;gap:.15rem;width:100%;text-align:left;font-family:var(--body);background:rgba(120,200,255,.12);color:var(--tinta);border:1px dashed rgba(143,216,255,.7);border-radius:4px;padding:.55rem .8rem;cursor:pointer;margin:.5rem 0}
 button.desafio b{color:#8fd8ff}button.desafio span{font-size:.85rem;color:var(--muted)}button.desafio.feito{border-style:solid;border-color:rgba(123,224,138,.6);background:rgba(123,224,138,.1)}
 .trof{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.45rem}
@@ -103,11 +112,11 @@ button:focus-visible{outline:2px solid var(--tinta);outline-offset:3px}
   <div id="overlay"><div class="card" id="card"></div></div>
 </div>
 
-<script src="sprites.js?v=0.8.3"></script>
+<script src="sprites.js?v=0.8.4"></script>
 <script>
 'use strict';
 // ===================== Constantes e utilidades =====================
-const VERSAO='0.8.3', SAVE='heliceDeAco.v1';
+const VERSAO='0.8.4', SAVE='heliceDeAco.v1';
 let FASE='ilha-do-farol';
 const ORDEM=['ilha-do-farol','estreito-dos-barcos','usina-geotermica','o-nucleo','canion-das-dunas'];
 const W=640,H=360,N=64,HW=16,HH=8,ALT=30,LIFT=4;
@@ -189,6 +198,60 @@ function desafioDoDia(){const dia=hoje();let x=0;for(const ch of 'helice'+dia)x=
 function desafioCumprido(e2){const d=G.des;if(!d)return false;
   if(d.id==='vida')return e2;if(d.id==='relogio')return G.t<600;if(d.id==='gelo')return (G.gelados||0)>=8;return true}
 let DES_PROX=null;
+// História em quadrinhos: 3 quadros antes de cada fase (cenário desenhado com os próprios sprites do jogo)
+const CEUS={'ilha-do-farol':['#6db8f0','#cdeaff','#4c9a4f'],'estreito-dos-barcos':['#f2a25c','#ffd9a0','#2f6fa8'],'usina-geotermica':['#140f2a','#4a2340','#3a2a2a'],
+  'o-nucleo':['#ffb37a','#ffe0b8','#2c5d8a'],'canion-das-dunas':['#f0c27a','#ffe9c0','#d39a52']};
+const HIST={
+  'ilha-do-farol':[
+    {leg:'Base Basalto, de manhã cedo.',quem:'Base',fala:'Iara, os robôs de manutenção da Legião Engrenagem pararam de obedecer! A Ilha do Farol pediu socorro.',spr:[['hangar',70,104,2],['heli_2',170,92,2]]},
+    {leg:'Na vila da Ilha do Farol...',quem:'Morador',fala:'Socorro! Jipes e sentinelas cercaram a vila. Ninguém consegue sair!',spr:[['farol',40,104,1.6],['casa_0',105,108,2],['sentinela_0',160,112,2],['jipe_0',205,112,2]]},
+    {leg:'Minutos depois.',quem:'Iara',fala:'Libélula no ar! Vou buscar cada morador e levar para a base.',spr:[['palma_0',36,110,2],['heli_4',140,70,2.4],['pessoa_0_0_0',205,112,2]]}],
+  'estreito-dos-barcos':[
+    {leg:'No fim da tarde.',quem:'Base',fala:'Os moradores vão atravessar o estreito de balsa, mas a Legião tomou o mar.',spr:[['barco_0',80,108,2],['boia',140,112,2],['lancha_0',195,110,2]]},
+    {leg:'Perto do cais sul.',quem:'Base',fala:'Aerobarcos e minas estão no caminho. E alguns barcos já afundaram: há náufragos na água.',spr:[['gaivota_0',60,36,2],['aerobarco_0',100,106,2],['mina',185,112,2]]},
+    {leg:'No cais.',quem:'Iara',fala:'Eu escolto a balsa até o outro lado. Ninguém fica para trás!',spr:[['heli_3',110,64,2.4],['barco_0',170,112,1.6]]}],
+  'usina-geotermica':[
+    {leg:'Ilha do Vulcão, à noite.',quem:'Base',fala:'Esta usina usa o calor do vulcão para gerar energia. A Legião Térmica tomou tudo.',spr:[['chamine',50,108,1.8],['tanque',120,110,2],['cristal_0',195,112,2]]},
+    {leg:'Dentro da usina...',quem:'Técnico',fala:'A forja ligou sozinha e as salamandras de metal não deixam a gente sair!',spr:[['forja_0',80,110,1.4],['salamandra_0',165,112,2],['tecnico_0_0',212,112,2]]},
+    {leg:'Na base.',quem:'Iara',fala:'Vou com o farol do helicóptero ligado. Cuidado com as erupções!',spr:[['holofote',55,110,2],['heli_5',150,70,2.4]]}],
+  'o-nucleo':[
+    {leg:'Os técnicos descobriram de onde vêm as ordens.',quem:'Base',fala:'Uma fortaleza de metal no meio do mar. Chamamos ela de Núcleo.',spr:[['nucleo',120,110,1.3]]},
+    {leg:'Dentro da fortaleza...',quem:'Base',fala:'Uma mente de máquina controla a Legião, protegida por escudos e servidores.',spr:[['servidor_0',45,110,2],['mente_0',125,104,1.3],['pilone',205,110,1.6]]},
+    {leg:'Ao amanhecer.',quem:'Iara',fala:'E tem tripulantes presos em jaulas. Primeiro eu solto eles, depois desligo o Núcleo!',spr:[['jaula_0',60,112,2],['heli_2',165,66,2.4]]}],
+  'canion-das-dunas':[
+    {leg:'Antes de cair, o Núcleo mandou um sinal.',quem:'Base',fala:'O sinal foi para o oeste, até uma ilha de deserto com cânions vermelhos.',spr:[['orbe',150,50,2],['heli_6',70,104,2]]},
+    {leg:'No acampamento.',quem:'Exploradora',fala:'Viemos estudar as dunas e ficamos presos. Os escorpiões de ferro não param!',spr:[['tenda_0',50,108,2],['cacto_0',110,110,2],['explorador_0_0',150,112,2],['escorpiao_0',205,112,2]]},
+    {leg:'Debaixo da areia...',quem:'Iara',fala:'O chão está tremendo... tem alguma coisa enorme se mexendo lá embaixo!',spr:[['vermerei_0',95,116,1.3],['heli_1',190,60,2.2]]}]};
+// Curiosidades de verdade sobre cada ambiente (aparecem na pausa e no fim da fase)
+const SABIA={
+  'ilha-do-farol':['Cada farol pisca num ritmo próprio. Assim, à noite, os marinheiros sabem qual farol estão vendo.','Fernando de Noronha, no Brasil, é um arquipélago que nasceu de vulcões no fundo do mar.','O coco boia! Ele pode viajar pelo mar até chegar a outra praia e virar um coqueiro novo.','Arquipélago é um grupo de ilhas próximas umas das outras.'],
+  'estreito-dos-barcos':['Estreito é um pedaço de mar apertado entre duas terras. O Estreito de Gibraltar separa a Europa da África.','As marés sobem e descem duas vezes por dia, puxadas principalmente pela Lua.','As boias coloridas marcam o caminho seguro dos barcos, como placas de trânsito no mar.','Gaivotas bebem água do mar: elas têm uma glândula que tira o excesso de sal.'],
+  'usina-geotermica':['Uma usina geotérmica usa o calor de dentro da Terra para ferver água. O vapor gira turbinas que geram eletricidade.','A Islândia usa o calor dos vulcões para gerar energia e aquecer a maioria das casas.','A lava pode passar de 1000 °C, bem mais quente que um forno de cozinha.','Quanto mais fundo se cava na Terra, mais quente fica.'],
+  'o-nucleo':['Robôs de verdade não pensam sozinhos: eles seguem programas escritos por pessoas.','Um pulso eletromagnético (PEM) é uma onda de energia que pode desligar aparelhos eletrônicos.','Data centers são prédios cheios de computadores e precisam de muita refrigeração para não esquentar.','A palavra robô vem de uma peça de teatro de 1920 e vem de uma palavra tcheca que quer dizer trabalho.'],
+  'canion-das-dunas':['As dunas andam: o vento empurra a areia, e algumas dunas se movem vários metros por ano.','Escorpiões brilham em azul-esverdeado debaixo de luz ultravioleta.','O cacto guarda água no caule, e os espinhos ficam no lugar das folhas para perder menos água.','No deserto o dia pode ser muito quente e a noite muito fria, porque a areia perde o calor rápido.','Cânions são vales fundos cavados por rios durante milhões de anos.']};
+const sabiaHtml=fid=>{const l=SABIA[fid||FASE];return l?`<p class="sabia">🔎 <b>Você sabia?</b> ${l[Math.floor(R()*l.length)]}</p>`:''};
+function desenharQuadro(c){const[fid,i]=c.dataset.q.split('|'),q=HIST[fid][+i],cor=CEUS[fid],g=c.getContext('2d');g.imageSmoothingEnabled=false;
+  const gr=g.createLinearGradient(0,0,0,c.height);gr.addColorStop(0,cor[0]);gr.addColorStop(.75,cor[1]);g.fillStyle=gr;g.fillRect(0,0,c.width,c.height);
+  if(fid==='usina-geotermica'){g.fillStyle='#fff';for(let k=0;k<30;k++)g.fillRect((k*53)%c.width,(k*29)%60,1,1);g.fillStyle='#ff6a2a';g.globalAlpha=.35;g.beginPath();g.arc(200,92,60,0,TAU);g.fill();g.globalAlpha=1}
+  g.fillStyle=cor[2];g.fillRect(0,96,c.width,c.height-96);g.fillStyle='rgba(0,0,0,.18)';g.fillRect(0,96,c.width,3);
+  if(!SP.ok)return false;
+  for(const[n,x,y,k]of q.spr){const d=SP.s[n];if(!d)continue;const w=Math.round(d[2]*k),hh=Math.round(d[3]*k);
+    g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(x,y,w*.35,3,0,0,TAU);g.fill();
+    g.drawImage(SP.img,d[0],d[1],d[2],d[3],Math.round(x-w/2),Math.round(y-hh),w,hh)}
+  return true}
+function desenharQuadros(){const cs=document.querySelectorAll('#card canvas[data-q]');let ok=true;cs.forEach(c=>{if(!desenharQuadro(c))ok=false});if(!ok)setTimeout(desenharQuadros,200)}
+// Mostra os quadros um a um; no fim chama depois()
+function telaQuadrinho(fid,depois,i){i=i||0;const L=HIST[fid];if(!L){depois();return}const q=L[i],ult=i===L.length-1,f=FASES[fid];
+  showCard(`<p class="tag">História · Fase ${f.n}: ${f.nome}</p>
+  <div class="quadro"><canvas width="240" height="124" data-q="${fid}|${i}"></canvas><span class="leg">${q.leg}</span></div>
+  <p class="balao"><b>${q.quem}:</b> ${q.fala}</p>
+  <p class="pontos">${L.map((_,k)=>k===i?'<b>●</b>':'○').join(' ')}</p>
+  <div class="linha"><button class="go" data-act="prox">${ult?'Começar a missão':'Continuar ▶'}</button>${ult?'':'<button class="sec" data-act="pula">Pular a história</button>'}</div>`,
+  {prox:()=>ult?depois():telaQuadrinho(fid,depois,i+1),pula:depois});desenharQuadros()}
+function telaHistoria(){const acoes={volta:telaTitulo};
+  const l=ORDEM.map(fid=>{const f=FASES[fid],lib=liberadaSave(fid)&&HIST[fid];acoes['q'+f.n]=()=>telaQuadrinho(fid,telaHistoria);
+    return`<button class="fase" data-act="q${f.n}"${lib?'':' disabled'}><b>Capítulo ${f.n} · ${f.nome}</b><span>${lib?HIST[fid][0].leg:'🔒 Libere a fase para ler'}</span></button>`}).join('');
+  showCard(`<p class="tag">Arquipélago Basalto</p><h2>📖 História em quadrinhos</h2><p>Releia a história de cada fase.</p><div class="fases">${l}</div><div class="linha"><button class="sec" data-act="volta">Voltar</button></div>`,acoes)}
 const MEDALHA=['','Bronze','Prata','Ouro'];
 // Helicópteros que o jogador pode escolher (a Fênix é secreta: libera ao vencer a última fase)
 const HELIS=[
@@ -2163,7 +2226,7 @@ function telaTitulo(){
   carregarFase();novaFase('menu');
   conqAntigas();conqNovas=[];
   const des=desafioDoDia(),desFeito=save.diaFeito===des.dia;
-  const acoes={ofi:telaOficina,trof:telaTrofeus,des:()=>iniciar(des.fase,des),facil:()=>{const pode=venceuAlguma();if(!save.facil&&!save.dificil)save.facil=true;else if(save.facil){save.facil=false;save.dificil=pode}else save.dificil=false;gravar();telaTitulo()},ctrl:()=>{save.ctrl=save.ctrl==='tela'?'classico':'tela';gravar();telaTitulo()}};
+  const acoes={ofi:telaOficina,trof:telaTrofeus,hist:telaHistoria,des:()=>iniciar(des.fase,des),facil:()=>{const pode=venceuAlguma();if(!save.facil&&!save.dificil)save.facil=true;else if(save.facil){save.facil=false;save.dificil=pode}else save.dificil=false;gravar();telaTitulo()},ctrl:()=>{save.ctrl=save.ctrl==='tela'?'classico':'tela';gravar();telaTitulo()}};
   const helis=HELIS.map(q=>{const lib=heliLiberado(q);acoes['h_'+q.id]=()=>{save.heli=q.id;gravar();SOM.guincho();telaTitulo()};
     const notas=Object.entries(q.nota).map(([k,v])=>`<span>${k}</span><i>${'■'.repeat(v)}<u>${'■'.repeat(5-v)}</u></i>`).join('');
     return`<button class="heli${HELI().id===q.id?' sel':''}" data-act="h_${q.id}"${lib?'':' disabled'}><canvas width="48" height="32" data-spr="${q.spr}_0"${lib?'':' data-sombra="1"'}></canvas>
@@ -2174,12 +2237,12 @@ function telaTitulo(){
   <p>Os robôs da <b>Legião Engrenagem</b> entraram em pane e tomaram as ilhas. Escolha seu helicóptero e liberte o arquipélago, uma fase de cada vez.</p>
   <div class="helis">${helis}</div><p class="hdesc"><b>${HELI().nome}:</b> ${HELI().desc}</p>
   ${touchUI?`<div class="keys">${save.ctrl!=='tela'?`<b>Lado esquerdo</b><span>arraste para cima para ir em frente, para baixo para ré e para os lados para girar</span>`:`<b>Lado esquerdo</b><span>arraste para pilotar</span>`}<b>MET.</b><span>segure para atirar (o helicóptero mantém a mira)</span><b>ÁGUA</b><span>bomba d'água: congela robôs e apaga fogo</span><b>FOGUETE · MÍSSIL</b><span>armas fortes, com pouca munição</span><b>GUINCHO</b><span>pare em cima de pessoas e caixas para pegar</span><b>Mini-mapa</b><span>toque para abrir o mapa grande</span></div>`
-  :`<div class="keys">${save.ctrl!=='tela'?`<b>↑ / W</b><span>ir em frente (para onde o bico aponta)</span><b>↓ / S</b><span>dar ré</span><b>← → / A D</b><span>girar o helicóptero</span>`:`<b>WASD / setas</b><span>pilotar na direção da seta</span>`}<b>Espaço</b><span>metralhadora (segure)</span><b>J</b><span>foguete</span><b>K</b><span>míssil guiado</span><b>B / Q</b><span>bomba d'água: congela robôs e apaga fogo</span><b>L / E</b><span>guincho: pare em cima e pegue</span><b>Shift</b><span>${save.ctrl!=='tela'?'+ ← → voar de lado':'voar de lado sem virar'}</span><b>M · P</b><span>mapa · pausa</span></div>`}
+  :`<div class="keys">${save.ctrl!=='tela'?`<b>↑ / W</b><span>ir em frente (para onde o bico aponta)</span><b>↓ / S</b><span>dar ré</span><b>← → / A D</b><span>girar o helicóptero</span>`:`<b>WASD / setas</b><span>pilotar na direção da seta</span>`}<b>Espaço</b><span>metralhadora (segure)</span><b>J</b><span>foguete</span><b>K</b><span>míssil guiado</span><b>B / Q</b><span>bomba d'água: congela robôs e apaga fogo</span><b>L / E</b><span>guincho: pare em cima e pegue</span><b>Shift</b><span>${save.ctrl!=='tela'?'+ ← → voar de lado':'voar de lado sem virar'}</span><b>M · P</b><span>mapa · pausa</span></div><p class="gp">🎮 <b>Controle de videogame:</b> analógico pilota · A metralhadora · X foguete · Y míssil · B guincho · RB água · LB lateral · Start pausa · Back mapa. Nos menus, use o direcional e o A.</p>`}
   <div class="itens"><span><i class="dot" style="background:#ffd23f"></i>Galão: combustível</span><span><i class="dot" style="background:#3fbf5a"></i>Munição</span><span><i class="dot" style="background:#3f8bff"></i>Conserto</span><span><i class="dot" style="background:#7ff2ff"></i>Morador</span></div>
   <p>Cuide do <b>combustível</b>: pouse na base <b>H</b> para abastecer e entregar quem você resgatou.</p>
   <div class="fases">${fases}</div>
   <button class="desafio${desFeito?' feito':''}" data-act="des"><span>📅 Desafio do dia · Fase ${FASES[des.fase].n} · ${FASES[des.fase].nome}</span><b>${des.nome}</b><span>${des.desc} ${desFeito?'✔ Feito hoje! Volte amanhã para um desafio novo.':`Prêmio: ${DES_PECAS} peças.`}</span></button>
-  <div class="linha"><button class="go" data-act="ofi">🔧 Oficina · ${save.pecas} peças</button><button class="go" data-act="trof">🏆 Troféus · ${CONQ.filter(c=>save.conq[c.id]).length}/${CONQ.length}</button></div>
+  <div class="linha"><button class="go" data-act="ofi">🔧 Oficina · ${save.pecas} peças</button><button class="sec" data-act="hist">📖 História</button><button class="go" data-act="trof">🏆 Troféus · ${CONQ.filter(c=>save.conq[c.id]).length}/${CONQ.length}</button></div>
   <div class="linha"><button class="sec" data-act="facil">Dificuldade: ${save.facil?'fácil':save.dificil?'🔥 difícil':'normal'}</button><button class="sec" data-act="ctrl">Direcional: ${save.ctrl!=='tela'?'clássico':'pela tela'}</button></div>
   <p style="font-size:.8rem">${save.facil?'Modo fácil: o helicóptero leva quase metade do dano e gasta menos combustível. ':save.dificil?'Modo difícil: robôs 30% mais resistentes e mais rápidos no ataque; você leva mais dano e gasta mais combustível. Vencer uma fase com 3 estrelas no difícil dá a medalha de <b>platina</b>. ':venceuAlguma()?'':'O modo difícil libera depois que você vencer uma fase. '}Versão ${VERSAO}</p>`,acoes);
   desenharHelis();
@@ -2210,6 +2273,7 @@ function telaOficina(){
   <div class="linha"><button class="sec" data-act="volta">Voltar</button></div>`,acoes);
 }
 function iniciar(fid,des){
+  if(typeof fid==='string'&&HIST[fid]&&!(save.hist||{})[fid]&&!CAPA){save.hist=Object.assign({},save.hist,{[fid]:1});gravar();telaQuadrinho(fid,()=>iniciar(fid,des));return}
   DES_PROX=des||(typeof fid==='string'?null:(G&&G.des)||null);conqNovas=[];
   carregarFase(typeof fid==='string'?fid:null);novaFase('jogo');DES_PROX=null;esconderCard();MUS.step=0;render.ok=false;
   G.banner={txt:`FASE ${FA().n}: ${FA().nome.toUpperCase()}`,sub:G.des?'Desafio do dia: '+G.des.desc:FA().resumo,t:0};
@@ -2220,7 +2284,7 @@ function listaObjetivos(){return`<ul class="obj">${Object.values(G.obj).map(o=>{
   return`<li><span class="${cls}">${ic}</span><span><b>${o.nome}</b>${o.opcional?' (opcional)':''}: ${o.desc}</span></li>`}).join('')}</ul>`}
 function pausar(){
   if(!G||G.state!=='jogo')return;G.state='pausa';G.mapa=false;for(const k in keys)keys[k]=false;tGun=false;stick.id=null;
-  showCard(`<h2>Pausa</h2>${listaObjetivos()}<p>Tempo: <b>${mmss(G.t)}</b> · Pontos: <b>${G.score}</b> · Vidas: <b>${G.lives}</b></p>
+  showCard(`<h2>Pausa</h2>${listaObjetivos()}${sabiaHtml()}<p>Tempo: <b>${mmss(G.t)}</b> · Pontos: <b>${G.score}</b> · Vidas: <b>${G.lives}</b></p>
   <div class="linha"><button class="go" data-act="cont">Continuar</button><button class="sec" data-act="re">Recomeçar a fase</button></div>
   <div class="linha"><button class="sec" data-act="som">Som: ${save.som?'ligado':'desligado'}</button><button class="sec" data-act="mus">Música: ${save.musica?'ligada':'desligada'}</button><button class="sec" data-act="facil">Dificuldade: ${save.facil?'fácil':save.dificil?'🔥 difícil':'normal'}</button><button class="sec" data-act="ctrl">Direcional: ${save.ctrl!=='tela'?'clássico':'pela tela'}</button></div>`,
   {cont:continuar,re:()=>iniciar(),ctrl:()=>{save.ctrl=save.ctrl==='tela'?'classico':'tela';gravar();G.state='jogo';pausar()},facil:()=>{save.facil=!save.facil;if(save.facil)save.dificil=false;gravar();G.state='jogo';pausar()},som:()=>{save.som=!save.som;gravar();aplicarSom();G.state='jogo';pausar()},mus:()=>{save.musica=!save.musica;gravar();aplicarSom();G.state='jogo';pausar()}});
@@ -2232,7 +2296,7 @@ function fimDeJogo(motivo){
   if(G.state==='fim')return;G.state='fim';vinheta('derrota');const bal=motivo==='balsa';
   const ganho=Math.floor(G.score/2000);save.pecas+=ganho;gravar();
   showCard(`<p class="tag">Missão fracassada</p><h2>${bal?'A balsa afundou':`${HELI().nome} abatido`}</h2><p>${bal?'Os barcos e drones afundaram a balsa dos moradores. Fique sempre perto dela durante a travessia.':'Os três helicópteros caíram.'} Veja o que ficou feito:</p>${listaObjetivos()}
-  <p>Pontos: <b>${G.score}</b> · Tempo: <b>${mmss(G.t)}</b>${ganho?` · Peças para a Oficina: <span class="pecas">+${ganho}</span>`:''}</p>${novasHtml()}<p><b>Dica:</b> ${DICAS_FIM[Math.floor(R()*DICAS_FIM.length)]}</p><div class="linha"><button class="go" data-act="re">Tentar de novo</button><button class="sec" data-act="ofi">🔧 Oficina</button><button class="sec" data-act="menu">Início</button></div>`,{re:()=>iniciar(),menu:telaTitulo,ofi:telaOficina});
+  <p>Pontos: <b>${G.score}</b> · Tempo: <b>${mmss(G.t)}</b>${ganho?` · Peças para a Oficina: <span class="pecas">+${ganho}</span>`:''}</p>${novasHtml()}${sabiaHtml()}<p><b>Dica:</b> ${DICAS_FIM[Math.floor(R()*DICAS_FIM.length)]}</p><div class="linha"><button class="go" data-act="re">Tentar de novo</button><button class="sec" data-act="ofi">🔧 Oficina</button><button class="sec" data-act="menu">Início</button></div>`,{re:()=>iniciar(),menu:telaTitulo,ofi:telaOficina});
 }
 function vitoria(){
   G.state='fim';vinheta('vitoria');const bonus=Math.round((h.armor+h.fuel)*10);G.score+=bonus;
@@ -2252,7 +2316,7 @@ function vitoria(){
   <p>Tempo: <b>${mmss(G.t)}</b> · ${V.salvos}: <b>${G.delivered}</b> · Bônus de blindagem e combustível: <b>${bonus}</b></p>
   ${G.des?(desOk?`<p class="secreto">📅 <b>Desafio do dia cumprido: ${G.des.nome}!</b>${desPremio?` +${DES_PECAS} peças.`:' (O prêmio de hoje já foi pego.)'}</p>`:`<p>📅 Desafio do dia (${G.des.nome}) não cumprido: ${G.des.desc}</p>`):''}${novasHtml()}
   ${liberaFenix?'<p class="secreto">🔓 <b>Helicóptero secreto liberado: Fênix!</b> Escolha ele na tela inicial.</p>':''}
-  <p class="big">${G.score} pontos</p>${novo?'<p style="color:#ffc24b"><b>Novo recorde!</b></p>':''}
+  ${sabiaHtml()}<p class="big">${G.score} pontos</p>${novo?'<p style="color:#ffc24b"><b>Novo recorde!</b></p>':''}
   <p>Peças para a Oficina: <span class="pecas">+${ganho}</span>${novas?` (inclui ${novas*5} por ${novas>1?novas+' estrelas novas':'1 estrela nova'})`:''} · Total: <b>${save.pecas}</b></p>
   <p>${prox?(eraBloq?`Base: Ótimo trabalho, Iara! A <b>Fase ${FASES[prox].n}: ${FASES[prox].nome}</b> foi liberada.`:`Base: Ótimo trabalho, Iara! Próxima missão: ${FASES[prox].nome}.`):FA().final?'Base: Conseguimos, Iara! O Núcleo caiu e todos os robôs da Legião desligaram.':(FA().fimTexto||'Base: Ótimo trabalho, Iara!')+' Novas missões chegam nas próximas versões.'}</p>
   <div class="linha">${prox?'<button class="go" data-act="prox">Próxima fase</button><button class="sec" data-act="re">Jogar de novo</button>':FA().final?'<button class="go" data-act="fim">Ver o final</button><button class="sec" data-act="re">Jogar de novo</button>':'<button class="go" data-act="re">Jogar de novo</button>'}<button class="sec" data-act="ofi">🔧 Oficina</button><button class="sec" data-act="menu">Início</button></div>`,acoes);
@@ -2299,13 +2363,36 @@ $('stage').addEventListener('pointerdown',e=>{
 $('stage').addEventListener('pointermove',e=>{if(e.pointerId!==stick.id)return;const[x,y]=toCanvas(e);let dx=(x-stick.ox)/30,dy=(y-stick.oy)/30;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}stick.x=dx;stick.y=dy});
 ['pointerup','pointercancel'].forEach(ev=>$('stage').addEventListener(ev,e=>{if(e.pointerId===stick.id){stick.id=null;stick.x=stick.y=0}}));
 
+// Controle: analógico/direcional = setas; A metralhadora, X foguete, Y míssil, B guincho, RB/RT água, LB/LT lateral, Start pausa, Back mapa.
+// Nos menus: direcional troca o botão em foco e A confirma.
+const GP_BOT={0:'Space',2:'KeyJ',3:'KeyK',1:'KeyL',5:'KeyB',7:'KeyB',4:'ShiftLeft',6:'ShiftLeft',9:'KeyP',8:'KeyM'};
+const gpAntes={};let gpMenuT=0,gpLigado=false;
+function gpTecla(code,on){dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{code}))}
+function gamepad(el){const ps=navigator.getGamepads?navigator.getGamepads():[];const p=[...ps].find(q=>q&&q.connected);if(!p)return;
+  if(!gpLigado){gpLigado=true;if(G&&G.state==='jogo')radio('Base: Controle de videogame conectado!',2.5)}
+  const b=i=>!!(p.buttons[i]&&(p.buttons[i].pressed||p.buttons[i].value>.5)),ax=i=>p.axes[i]||0;
+  const ag={ArrowUp:b(12)||ax(1)<-.45,ArrowDown:b(13)||ax(1)>.45,ArrowLeft:b(14)||ax(0)<-.45,ArrowRight:b(15)||ax(0)>.45};
+  const menu=!$('overlay').hidden;
+  if(menu){gpMenuT-=el;const dir=ag.ArrowUp||ag.ArrowLeft?-1:ag.ArrowDown||ag.ArrowRight?1:0;
+    if(dir&&gpMenuT<=0){gpMenuT=.22;const bs=[...$('card').querySelectorAll('button:not(:disabled)')];if(bs.length){const i=bs.indexOf(document.activeElement);const n=bs[(i<0?0:i+dir+bs.length)%bs.length];n.focus();n.scrollIntoView({block:'nearest'})}}
+    if(!dir)gpMenuT=0;
+    if(b(0)&&!gpAntes.A){const a=document.activeElement;if(a&&$('card').contains(a)&&a.tagName==='BUTTON')a.click()}
+    gpAntes.A=b(0);
+    // larga tudo que estava apertado no jogo
+    for(const c in gpAntes)if(c!=='A'&&c!=='start'&&gpAntes[c]){gpAntes[c]=false;gpTecla(c,false)}
+    if(b(9)&&!gpAntes.start&&G&&G.state==='pausa')continuar();gpAntes.start=b(9);return}
+  gpAntes.start=b(9);
+  const ag2=Object.assign({},ag);for(const i in GP_BOT){const c=GP_BOT[i];ag2[c]=ag2[c]||b(+i)}
+  for(const c in ag2){const on=ag2[c];if(on!==!!gpAntes[c]){gpAntes[c]=on;if(!(on&&c==='Space'&&gpAntes.A))gpTecla(c,on)}}
+  gpAntes.A=b(0)}
+addEventListener('gamepadconnected',()=>{gpLigado=false});
 function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=Math.floor(W*s)+'px';cv.style.height=Math.floor(H*s)+'px'}
 addEventListener('resize',fit);fit();
 
 // ===================== Laço =====================
 let last=performance.now(),acc=0;const DT=1/60;
 function frame(now){
-  const el=Math.min(.1,(now-last)/1000);last=now;anim+=el;
+  const el=Math.min(.1,(now-last)/1000);last=now;anim+=el;gamepad(el);
   if(G&&G.state==='jogo'&&!G.mapa){acc+=el;while(acc>=DT){update(DT);acc-=DT}}else{acc=0;if(G&&h)h.rotor+=el*28}
   render();
   if(AU.ctx&&h){const on=G.state==='jogo'&&!G.mapa&&h.vivo,v=Math.hypot(h.vx,h.vy);AU.rotorG.gain.value=on?.22+v*.02:0;AU.rotorF.frequency.value=11+v*.6;musTick()}

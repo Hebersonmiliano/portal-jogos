@@ -1,8 +1,8 @@
 # GDD — Hélice de Aço
 
-**Versão do documento:** 0.15
+**Versão do documento:** 0.16
 
-**Versão do jogo:** 0.8.3
+**Versão do jogo:** 0.8.4
 
 **Data:** 10 de dezembro de 2026
 
@@ -305,6 +305,16 @@ Liberada ao terminar a Fase 2.
 
 ## 10. Progressão e metajogo
 
+### História, curiosidades e controle (versão 0.8.4)
+
+Pacote "história e escola" escolhido pelo professor.
+
+**Quadrinhos:** antes de jogar uma fase pela primeira vez aparecem 3 quadros com legenda e balão de fala. O cenário de cada quadro é desenhado com os próprios sprites do jogo sobre um céu da cor da fase (dia, fim de tarde, noite, amanhecer, deserto). Dá para pular, e o botão "História" na tela inicial relê os capítulos das fases liberadas.
+
+**Você sabia?:** cada ambiente tem 4 ou 5 curiosidades reais (faróis e ilhas vulcânicas; estreitos e marés; energia geotérmica e lava; robôs, PEM e data centers; dunas, escorpiões, cactos e cânions). Uma aparece sorteada na pausa, na vitória e na derrota.
+
+**Controle de videogame:** usa a Gamepad API no padrão Xbox/PlayStation. O analógico esquerdo ou o direcional pilotam; A metralhadora, X foguete, Y míssil, B guincho, RB/RT água, LB/LT voo lateral, Start pausa, Back mapa. Nos menus o direcional muda o botão em foco e o A confirma. Por dentro, o controle imita as teclas do teclado.
+
 ### Troféus, desafio do dia e Oficina maior (versão 0.8.3)
 
 Pacote de prêmios escolhido pelo professor.
@@ -520,6 +530,7 @@ Depois das 8 fases: polimento a partir do que os jogadores disserem, revisão de
 
 ## 20. Histórico do documento
 
+- **0.16 (10 de dezembro de 2026):** quadrinhos, curiosidades e controle de videogame (versão 0.8.4 do jogo, seção 10).
 - **0.15 (10 de dezembro de 2026):** troféus, desafio do dia e três melhorias novas na Oficina (versão 0.8.3 do jogo, seção 10).
 - **0.14 (10 de dezembro de 2026):** bomba d'água e modo difícil com platina (versão 0.8.2 do jogo, seção 10).
 - **0.13 (10 de dezembro de 2026):** escolha de helicóptero, Jararaca e Fênix secreta (versão 0.8.1 do jogo, seção 10).
