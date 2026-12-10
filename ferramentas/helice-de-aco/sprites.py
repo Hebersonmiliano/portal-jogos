@@ -1379,6 +1379,194 @@ def pararraio():
     m[(1, 0, 12)] = m[(-1, 0, 12)] = '#9aa3ad'
     return m
 
+
+# ---------------------------------------------------------------- Fase 8: Cidadela das Nuvens
+OURO8, METAL8, ESC8, VERM8 = '#e0b040', '#8a8fa0', '#3a3d4a', '#ff3b2f'
+
+
+def dirigivel():
+    """Dirigível Esperança: balão comprido listrado, cabine embaixo e lemes atrás."""
+    m = Modelo().elipsoide(0, 0, 14, 15, 5, 5, '#efe6d2')
+    m.pinta(lambda x, y, z: (x + 15) // 5 % 2 == 1 and z >= 11, '#c8503a')
+    m.pinta(lambda x, y, z: x >= 12, '#d8cdb4')
+    for z in range(15, 23):
+        m[(-14, 0, z - 4)] = '#c8503a'
+    m.caixa(-15, -12, 0, 0, 16, 19, '#c8503a')
+    m.caixa(-15, -12, -5, 5, 14, 14, '#c8503a')
+    m.caixa(-5, 4, -2, 1, 5, 7, '#7a5a3a')
+    m.caixa(-4, 3, -2, 1, 6, 6, '#8fdcf6')
+    m.pinta(lambda x, y, z: z == 6 and x % 2 == 0 and -5 <= x <= 4 and y in (-2, 1), '#8fdcf6')
+    for y in (-3, 2):
+        m.caixa(-6, -6, y, y, 5, 6, '#4a4f58')
+        m[(-7, y, 6)] = m[(-7, y, 5)] = '#c9cdd4'
+    m[(5, 0, 6)] = '#ffd23f'
+    return m
+
+
+def ilhota():
+    """Ilhota que cai: pedra flutuante com grama, heliponto e uma barraca."""
+    m = Modelo()
+    for z in range(-16, 1):
+        r = 7.5 * (1 - (-z / 17) ** 1.4) + .5
+        m.cilindro(0, 0, r, z, z, '#7a6a5a' if z > -6 else '#5a4e46')
+    m.cilindro(0, 0, 7.5, 0, 0, '#6aa05a')
+    m.cilindro(0, 0, 7, 1, 1, '#7ab86a')
+    m.cilindro(1, 1, 3.2, 2, 2, '#4a4f58')
+    for k in (-1, 0, 1):
+        m[(1 + k, 0, 2)] = m[(0, 0 + k, 2)] = m[(2, 0 + k, 2)] = '#ffd23f'
+    m.caixa(-6, -4, -5, -3, 2, 4, '#e0702a')
+    m.caixa(-6, -4, -4, -4, 5, 5, '#e0702a')
+    m.caixa(4, 5, -6, -5, 2, 3, '#9a7448')
+    m[(-1, -6, 2)] = m[(-1, -6, 3)] = '#5a4030'
+    m[(-1, -6, 4)] = '#ff3b2f'
+    return m
+
+
+def gaiola():
+    """Gaiola dourada pendurada, com dois prisioneiros dentro."""
+    m = Modelo()
+    m.cilindro(0, 0, 3.2, 0, 0, '#9a7428')
+    for a in range(6):
+        x, y = round(3.2 * math.cos(a * math.tau / 6 + .3) - .5), round(3.2 * math.sin(a * math.tau / 6 + .3) - .5)
+        m.caixa(x, x, y, y, 1, 8, OURO8)
+    m.cilindro(0, 0, 3.2, 9, 9, OURO8)
+    m.pinta(lambda x, y, z: z == 9 and abs(x + .5) < 2 and abs(y + .5) < 2, '#9a7428')
+    m.cilindro(0, 0, 1.6, 10, 10, OURO8)
+    m[(0, 0, 11)] = m[(-1, -1, 11)] = '#9a7428'
+    for x, y, roupa in ((0, 1, '#e0702a'), (1, -1, '#3c8ad8')):
+        m.caixa(x, x, y, y, 1, 2, '#3a4256')
+        m.caixa(x, x, y, y, 3, 4, roupa)
+        m[(x, y, 5)] = '#e8b5a0'
+        m[(x, y, 6)] = '#5a3a2a'
+    return m
+
+
+def balaomina(luz):
+    """Balão-mina: mina espinhosa presa a um balãozinho vermelho."""
+    m = Modelo().elipsoide(0, 0, 5, 3, 3, 3, '#4a4d58')
+    for d in ((4, 0, 5), (-4, 0, 5), (0, 4, 5), (0, -4, 5), (0, 0, 9), (0, 0, 1)):
+        m[d] = '#c9cdd4'
+    m[(3, 0, 6)] = VERM8 if luz else '#7a2a24'
+    m[(0, 0, 9)] = m[(0, 0, 10)] = '#5a5d66'
+    m.elipsoide(0, 0, 14, 3, 3, 3.4, '#c84a4a')
+    m.pinta(lambda x, y, z: z >= 16 and x >= 0, '#e87a6a')
+    return m
+
+
+def gaviaoferro():
+    """Gavião-de-ferro: pássaro de metal de asas largas e bico dourado."""
+    m = Modelo().elipsoide(0, 0, 2, 4, 1.6, 1.4, METAL8)
+    m.elipsoide(4, 0, 3, 1.6, 1.2, 1.2, '#a8aebb')
+    m[(6, 0, 3)] = m[(7, 0, 2)] = OURO8
+    m[(5, -1, 4)] = m[(5, 0, 4)] = VERM8
+    for y in range(2, 9):
+        x0 = -1 - (y - 2) // 2
+        m.caixa(x0, x0 + 2, y, y, 2, 2, '#6a6f7e')
+        m.caixa(x0, x0 + 2, -y - 1, -y - 1, 2, 2, '#6a6f7e')
+    m.caixa(-6, -5, -2, 1, 2, 2, '#5a5f6e')
+    m.pinta(lambda x, y, z: abs(y + .5) >= 7.5, '#c9cdd4')
+    return m
+
+
+def torrecanhao():
+    """Torre-canhão das bordas: base de pedra e canhão duplo dourado."""
+    m = Modelo().cilindro(0, 0, 3.4, 0, 3, '#6a6470')
+    m.cilindro(0, 0, 3.6, 3, 3, '#4a4652')
+    m.cilindro(0, 0, 2.6, 4, 7, METAL8)
+    m.cilindro(0, 0, 2.4, 8, 8, '#a8aebb')
+    for y in (-1, 0):
+        m.caixa(2, 8, y * 2, y * 2, 6, 6, ESC8)
+        m[(8, y * 2, 6)] = OURO8
+    m[(1, -1, 8)] = m[(1, 0, 8)] = VERM8
+    return m
+
+
+def engrenagem(giro):
+    """Engrenagem voadora: roda dentada girando com um olho no meio."""
+    m = Modelo().cilindro(0, 0, 3.6, 2, 3, '#b08a3a')
+    m.cilindro(0, 0, 1.6, 2, 3, ESC8)
+    for a in range(8):
+        ang = a * math.tau / 8 + giro * math.tau / 16
+        x, y = round(4.6 * math.cos(ang) - .5), round(4.6 * math.sin(ang) - .5)
+        m.caixa(x, x, y, y, 2, 3, OURO8)
+    m.elipsoide(0, 0, 4.5, 1.2, 1.2, 1.2, '#ff7a2a')
+    m[(0, 0, 5)] = '#fff0a0'
+    return m
+
+
+def doca():
+    """Doca do dirigível: mastro de amarração com anel no topo."""
+    m = Modelo().caixa(-3, 2, -3, 2, 0, 1, '#5a5f69')
+    for x in (-2, 1):
+        for y in (-2, 1):
+            m.caixa(x, x, y, y, 2, 16, '#8a8fa0')
+    for z in (6, 11, 16):
+        m.caixa(-2, 1, -2, 1, z, z, '#6a6f7e')
+    m.cilindro(-.5, -.5, 2.6, 18, 18, OURO8)
+    m.caixa(-1, 0, -1, 0, 17, 19, '#4a4f58')
+    m[(-1, -1, 20)] = '#7be08a'
+    return m
+
+
+def posto():
+    """Posto de combustível no céu: plataforma com tanque amarelo e bomba."""
+    m = Modelo().caixa(-4, 3, -4, 3, 0, 0, '#5a5f69')
+    m.pinta(lambda x, y, z: (x + y) % 4 == 0, '#ffd23f')
+    m.cilindro(-1.5, -.5, 2, 1, 6, '#f0c22e')
+    m.cilindro(-1.5, -.5, 2, 7, 7, '#c9a020')
+    m[(-2, -1, 5)] = m[(-1, -1, 5)] = '#ff3b2f'
+    m.caixa(2, 3, 1, 2, 1, 4, '#c9452f')
+    m[(2, 1, 4)] = '#e8e8d8'
+    return m
+
+
+def cidadela():
+    """Cidadela da Legião: castelo de metal com torres, engrenagens douradas e um olho vermelho."""
+    m = Modelo()
+    m.caixa(-16, 15, -16, 15, 0, 3, '#4a4652')
+    m.caixa(-13, 12, -13, 12, 4, 15, '#5f6372')
+    m.pinta(lambda x, y, z: z in (8, 9) and (x + y) % 3 == 0, '#ff7a2a')
+    for cx, cy in ((-12, -12), (11, -12), (-12, 11), (11, 11)):
+        m.cilindro(cx + .5, cy + .5, 3.4, 4, 24, '#6a6f7e')
+        m.cilindro(cx + .5, cy + .5, 4, 25, 26, ESC8)
+        m.cilindro(cx + .5, cy + .5, 2, 27, 30, VERM8)
+        m[(cx, cy, 31)] = OURO8
+    m.cilindro(0, 0, 8, 16, 30, '#787d8e')
+    m.cilindro(0, 0, 9, 31, 32, ESC8)
+    m.cilindro(0, 0, 5, 33, 42, '#8a8fa0')
+    m.elipsoide(0, 0, 44, 5, 5, 4, '#5a5f6e')
+    m.elipsoide(5, 0, 37, 1.8, 2.4, 2.4, VERM8)
+    m[(6, -1, 37)] = m[(6, 0, 37)] = '#ffd0a0'
+    for a in range(12):
+        ang = a * math.tau / 12
+        x, y = round(9.5 * math.cos(ang) - .5), round(9.5 * math.sin(ang) - .5)
+        m.caixa(x, x, y, y, 24, 26, OURO8)
+    m.caixa(13, 15, -2, 1, 4, 10, '#2a2a30')
+    m.pinta(lambda x, y, z: x == 15 and -2 <= y <= 1 and 4 <= z <= 10, '#2a2a30')
+    for z in range(46, 52):
+        m[(0, 0, z)] = '#a8aebb'
+    m[(0, 0, 52)] = VERM8
+    return m
+
+
+def cerejeira(var):
+    """Árvore das ilhas do céu: tronco fino e copa rosada."""
+    m = Modelo().caixa(0, 0, 0, 0, 0, 5 + var, '#6a4a3a')
+    m.elipsoide(0, 0, 8 + var, 3.4 - var * .4, 3.4 - var * .4, 2.4, '#e88ab0')
+    m.pinta(lambda x, y, z: z >= 9 + var and (x + y) % 2 == 0, '#f6b8d0')
+    m.pinta(lambda x, y, z: z <= 7 + var and x < 0, '#c86a90')
+    return m
+
+
+def cristalceu(var):
+    """Pedra com cristais lilases que flutuam."""
+    m = Modelo().elipsoide(0, 0, 1, 2.6, 2.2, 1.6, '#7a6e80')
+    m.caixa(0, 0, 0, 0, 3, 6 + var * 2, '#b89aff')
+    m.caixa(1, 1, -1, -1, 3, 4 + var, '#d8c4ff')
+    m[(0, 0, 9 + var * 2)] = '#e8dcff'
+    m[(-1, 1, 8 + var)] = '#b89aff'
+    return m
+
 # ---------------------------------------------------------------- pessoas (pixel art 2D)
 PESSOA = {
     'acena': ["s.....s", "s.hhh.s", "s.sos.s", "sCCCCCs", ".CCcCC.", ".CcccC.", "..PPP..", "..P.P..", "..P.P..", ".kk.kk."],
@@ -1547,6 +1735,26 @@ def main():
         for quadro, nome in enumerate(('parada', 'acena')):
             img, ax, ay = pessoa(PESSOA[nome], pele, '#e8d090', '#3f8a5a')
             sprites.append((f'ribeirinho_{i}_{quadro}', img, ax, ay))
+    # Fase 8
+    direcoes('dirigivel', dirigivel(), 8)
+    add('ilhota', ilhota())
+    add('gaiola', gaiola())
+    add('balaomina_0', balaomina(0))
+    add('balaomina_1', balaomina(1))
+    direcoes('gaviaoferro', gaviaoferro(), 8)
+    direcoes('torrecanhao', torrecanhao(), 8)
+    add('engrenagem_0', engrenagem(0))
+    add('engrenagem_1', engrenagem(1))
+    add('doca', doca())
+    add('posto', posto())
+    add('cidadela', cidadela(), ruido=.02)
+    for v in range(2):
+        add(f'cerejeira_{v}', cerejeira(v))
+        add(f'cristalceu_{v}', cristalceu(v))
+    for i, pele in enumerate(PELES):
+        for quadro, nome in enumerate(('parada', 'acena')):
+            img, ax, ay = pessoa(PESSOA[nome], pele, '#5a3a2a', '#c8603a')
+            sprites.append((f'aeronauta_{i}_{quadro}', img, ax, ay))
     # Fase 4
     add('aranha_0', aranha(0))
     add('aranha_1', aranha(1))
