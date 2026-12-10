@@ -1,8 +1,8 @@
 # GDD — Hélice de Aço
 
-**Versão do documento:** 0.14
+**Versão do documento:** 0.15
 
-**Versão do jogo:** 0.8.2
+**Versão do jogo:** 0.8.3
 
 **Data:** 10 de dezembro de 2026
 
@@ -305,6 +305,16 @@ Liberada ao terminar a Fase 2.
 
 ## 10. Progressão e metajogo
 
+### Troféus, desafio do dia e Oficina maior (versão 0.8.3)
+
+Pacote de prêmios escolhido pelo professor.
+
+**Troféus:** 19 conquistas numa "sala de troféus" (botão na tela inicial). Cada uma dá 5 peças. Algumas são de uma vez (vencer a primeira fase, derrotar um chefe, vencer sem perder vida, 3 estrelas, vencer em menos de 7 minutos, platina, vencer a última fase) e outras somam todas as partidas, com barra de progresso: 50 e 200 pessoas salvas, 100 e 500 robôs, 30 robôs congelados, os 5 chefes, 5 melhorias e Oficina completa, 2 helicópteros vencedores, 1 e 7 desafios do dia, ouro em todas as fases. Quem já jogava ganha na hora os troféus que já merecia.
+
+**Desafio do dia:** a data sorteia uma fase já liberada e uma regra: só metralhadora (sem foguetes, mísseis e água), tanque furado (+60% de consumo), sem perder vida, contra o relógio (menos de 10 minutos), robôs blindados (+60% de vida) ou mestre da água (congelar 8 robôs). Vencer cumprindo a regra dá 15 peças, uma vez por dia. Recomeçar a fase mantém o desafio; escolher outra fase sai dele.
+
+**Oficina:** três melhorias novas, com 3 níveis cada como as outras: Motor (+6% de velocidade por nível), Guincho (−15% de tempo para pegar pessoas) e Tanque d'água (+1 bomba por nível).
+
 ### Bomba d'água e modo difícil (versão 0.8.2)
 
 Escolhidos pelo professor numa lista de sugestões.
@@ -510,6 +520,7 @@ Depois das 8 fases: polimento a partir do que os jogadores disserem, revisão de
 
 ## 20. Histórico do documento
 
+- **0.15 (10 de dezembro de 2026):** troféus, desafio do dia e três melhorias novas na Oficina (versão 0.8.3 do jogo, seção 10).
 - **0.14 (10 de dezembro de 2026):** bomba d'água e modo difícil com platina (versão 0.8.2 do jogo, seção 10).
 - **0.13 (10 de dezembro de 2026):** escolha de helicóptero, Jararaca e Fênix secreta (versão 0.8.1 do jogo, seção 10).
 - **0.12 (10 de dezembro de 2026):** Fase 5, Cânion das Dunas (versão 0.8.0 do jogo, seção 9e).
