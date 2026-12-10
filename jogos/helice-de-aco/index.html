@@ -81,11 +81,11 @@ button:focus-visible{outline:2px solid var(--tinta);outline-offset:3px}
   <div id="overlay"><div class="card" id="card"></div></div>
 </div>
 
-<script src="sprites.js?v=0.9.0"></script>
+<script src="sprites.js?v=0.7.0"></script>
 <script>
 'use strict';
 // ===================== Constantes e utilidades =====================
-const VERSAO='0.9.0', SAVE='heliceDeAco.v1';
+const VERSAO='0.7.0', SAVE='heliceDeAco.v1';
 let FASE='ilha-do-farol';
 const ORDEM=['ilha-do-farol','estreito-dos-barcos','usina-geotermica','o-nucleo'];
 const W=640,H=360,N=64,HW=16,HH=8,ALT=30,LIFT=4;
@@ -455,7 +455,7 @@ function carregarFase(fid){
 function novaFase(estado){
   const f=FA();
   G={t:0,state:estado||'jogo',score:0,lives:3,livesLost:0,delivered:0,housesLost:0,ents:[],items:[],ps:[],es:[],fx:[],decor:[],
-     msgs:[],msg:null,dica:null,dicaT:0,dicasVistas:{},dicasFila:[],dicaFixa:false,banner:null,zonasVistas:{},marcas:[],bossMetade:false,shake:0,deathT:0,winT:0,perdaT:0,mapa:false,bossSpawned:false,boss:null,gerador:null,balsa:null,lowFuelAvisado:false,erup:[],valvulas:[],alarmes:0,servidores:[],aneis:[],
+     msgs:[],msg:null,dica:null,dicaT:0,dicasVistas:{},dicasFila:[],dicaFixa:false,banner:null,zonasVistas:{},marcas:[],bossMetade:false,shake:0,deathT:0,winT:0,perdaT:0,mapa:false,bossSpawned:false,boss:null,gerador:null,balsa:null,lowFuelAvisado:false,erup:[],valvulas:[],alarmes:0,servidores:[],aneis:[],desemb:[],
      obj:f.objetivos()};
   h={x:BASE.x,y:BASE.y,vx:0,vy:0,a:-3*Math.PI/4,z:8,armor:100,fuel:100,gun:400,roc:ROCM(),mis:MISM(),aboard:[],winch:0,wLen:0,wT:0,wTarget:null,
      cdGun:0,cdRoc:0,cdMis:0,emerg:0,vivo:true,inv:0,landed:true,rotor:0,dmgFlash:0,smokeT:0};
@@ -698,7 +698,7 @@ const FASES={
       'Base: Desligue as bombas de magma, feche as válvulas e salve os técnicos.','Base: E cuidado com os holofotes: se a luz pegar você, toca o alarme!'],
     vitoria:{tag:'Usina geotérmica salva',salvos:'Técnicos salvos',estrela3:'Menos de 12 minutos e nenhum alarme dos holofotes'},
   },
-  'o-nucleo':{n:4,nome:'O Núcleo',base:{x:32.5,y:55},resgate:4,resgateNome:'Tripulantes',amanhecer:true,escudo:true,lasers:true,final:true,
+  'o-nucleo':{n:4,nome:'O Núcleo',base:{x:32.5,y:55},resgate:4,resgateNome:'Tripulantes',amanhecer:true,escudo:true,lasers:true,
     resumo:'Ao amanhecer, na fortaleza de metal: derrube os escudos, leve cargas EMP aos servidores, liberte a tripulação e desligue o Núcleo.',
     flora:{grama:'painel',rocha:'cubo',areia:'poste',dg:.035,dr:.18,da:.06},
     decorFixa:[{k:'hangar',x:35.2,y:54.5,livre:2.2},{k:'nucleoDorme',x:32,y:27,livre:6}],
@@ -778,6 +778,7 @@ const FASES={
     ],
     intro:['Base: Libélula, achamos a origem da pane: uma fortaleza de metal no meio do mar.','Iara: É daqui que a Legião recebe as ordens?',
       'Base: Sim, do Núcleo. Derrube os escudos, desligue os servidores com EMP e liberte nossa tripulação.','Base: Depois, desligue o Núcleo de vez. Boa sorte, Iara!'],
+    fimTexto:'Base: O Núcleo caiu! Mas, Iara... antes de desligar, ele mandou um sinal para longe. A Legião tem outras bases.',
     vitoria:{tag:'O Núcleo foi desligado',salvos:'Tripulantes salvos',estrela3:'Menos de 12 minutos e sem tocar em nenhum raio'},
   },
 };
@@ -894,12 +895,21 @@ function updateHeli(dt){
   const spd=Math.hypot(h.vx,h.vy);
   h.rotor+=dt*(28+spd*2);
   if(h.inv>0)h.inv-=dt;if(h.dmgFlash>0)h.dmgFlash-=dt;if(h.dmgVinheta>0)h.dmgVinheta-=dt;
+  // Resgatados descendo do helicóptero, um por um, e andando até o hangar
+  for(const p of G.desemb){p.espera-=dt;if(p.espera>0){p.x=h.x;p.y=h.y;continue}
+    if(!p.saiu){p.saiu=true;p.x=h.x+.7;p.y=h.y+.6;SOM.pega();txtFx(p.x,p.y,gz(p.x,p.y)+22,'+500','#7be08a');
+      txtFx(p.x,p.y,gz(p.x,p.y)+32,['Obrigado, Iara!','Ufa, em casa!','Valeu!','Que alívio!','Salvos!'][Math.floor(R()*5)],'#8fd8ff')}
+    p.t+=dt;const d=dist(p.x,p.y,p.tx,p.ty);if(d>.05){const s=Math.min(d,.9*dt);p.x+=(p.tx-p.x)/d*s;p.y+=(p.ty-p.y)/d*s}else p.fim=(p.fim||0)+dt}
+  G.desemb=G.desemb.filter(p=>!(p.fim>1.2));
   // Base: pousar, entregar, abastecer
   const naBase=dist(h.x,h.y,BASE.x,BASE.y)<1.5&&spd<1.3;
   if(naBase&&!h.landed){h.landed=true;if(h.aboard.length)SOM.pega()}
   if(!naBase)h.landed=false;
   if(h.landed){
-    if(h.aboard.length){const n=h.aboard.length;G.delivered+=n;G.score+=500*n;txtFx(h.x,h.y,20,'+'+(500*n),'#7be08a');h.aboard=[];radio(`Base: ${FA().resgateNome} a salvo! ${Math.min(FA().resgate,G.delivered)}/${FA().resgate}`);checarObjetivos()}
+    if(h.aboard.length){const n=h.aboard.length;G.delivered+=n;G.score+=500*n;
+      const hg=G.decor.find(d=>d.k==='hangar')||{x:BASE.x+2,y:BASE.y};
+      h.aboard.forEach((p,i)=>G.desemb.push({k:'pessoa',x:h.x,y:h.y,fase:p.fase||R()*6,equipe:p.equipe,tecnico:p.tecnico,roupa:p.roupa,cor:p.cor,
+        espera:.4+i*.9,tx:hg.x-.6+i*.35,ty:hg.y+.9,ox:(i-1)*.35,saiu:false,t:0}));h.aboard=[];radio(`Base: ${FA().resgateNome} a salvo! ${Math.min(FA().resgate,G.delivered)}/${FA().resgate}`);checarObjetivos()}
     h.fuel=Math.min(100,h.fuel+12*dt);h.armor=Math.min(100,h.armor+6*dt);
     // a base também recarrega a munição aos poucos
     h.rearm=(h.rearm||0)+dt;if(h.rearm>=.25){h.rearm=0;h.gun=Math.min(400,h.gun+10);h.cargaR=(h.cargaR||0)+1;
@@ -1649,6 +1659,7 @@ function render(){
     if(!e.alive){if(e.k==='jaula'){L.push([e.x+e.y,()=>spr('jaula_1',e.x,e.y,gz(e.x,e.y))]);continue}if(['casa','armazem','antena','gerador','torre','lancador','jipe','galpao','guindaste','bomba','tanque','holofote','tesla','canhao','pilone','portal','emissor','hovertanque'].includes(e.k))L.push([e.x+e.y,()=>drawEscombro(e)]);continue}
     if(!TIPOS[e.k].ar&&!e.voa)L.push([e.x+e.y,()=>drawEnt(e)])}
   for(const it of G.items)if(vis(it.x,it.y))L.push([it.x+it.y,()=>drawItem(it)]);
+  for(const p of G.desemb)if(p.saiu&&vis(p.x,p.y))L.push([p.x+p.y+.01,()=>{if(p.fim)ctx.globalAlpha=Math.max(0,1-p.fim/1.2);drawItem(p);ctx.globalAlpha=1}]);
   for(const d of G.decor)if(vis(d.x,d.y,d.k==='farol'?3:1))L.push([d.x+d.y,()=>drawDecor(d)]);
   L.sort((a,b)=>a[0]-b[0]);for(const q of L)q[1]();
   if(FA().escudo)drawEscudos();
@@ -1911,7 +1922,7 @@ function vitoria(){
   <p>Tempo: <b>${mmss(G.t)}</b> · ${V.salvos}: <b>${G.delivered}</b> · Bônus de blindagem e combustível: <b>${bonus}</b></p>
   <p class="big">${G.score} pontos</p>${novo?'<p style="color:#ffc24b"><b>Novo recorde!</b></p>':''}
   <p>Peças para a Oficina: <span class="pecas">+${ganho}</span>${novas?` (inclui ${novas*5} por ${novas>1?novas+' estrelas novas':'1 estrela nova'})`:''} · Total: <b>${save.pecas}</b></p>
-  <p>${prox?(eraBloq?`Base: Ótimo trabalho, Iara! A <b>Fase ${FASES[prox].n}: ${FASES[prox].nome}</b> foi liberada.`:`Base: Ótimo trabalho, Iara! Próxima missão: ${FASES[prox].nome}.`):FA().final?'Base: Conseguimos, Iara! O Núcleo caiu e todos os robôs da Legião desligaram.':'Base: Ótimo trabalho, Iara! Novas ilhas chegam nas próximas versões.'}</p>
+  <p>${prox?(eraBloq?`Base: Ótimo trabalho, Iara! A <b>Fase ${FASES[prox].n}: ${FASES[prox].nome}</b> foi liberada.`:`Base: Ótimo trabalho, Iara! Próxima missão: ${FASES[prox].nome}.`):FA().final?'Base: Conseguimos, Iara! O Núcleo caiu e todos os robôs da Legião desligaram.':(FA().fimTexto||'Base: Ótimo trabalho, Iara!')+' Novas missões chegam nas próximas versões.'}</p>
   <div class="linha">${prox?'<button class="go" data-act="prox">Próxima fase</button><button class="sec" data-act="re">Jogar de novo</button>':FA().final?'<button class="go" data-act="fim">Ver o final</button><button class="sec" data-act="re">Jogar de novo</button>':'<button class="go" data-act="re">Jogar de novo</button>'}<button class="sec" data-act="ofi">🔧 Oficina</button><button class="sec" data-act="menu">Início</button></div>`,acoes);
 }
 function telaFinal(){

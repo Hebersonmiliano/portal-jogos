@@ -2,7 +2,7 @@
 
 **Versão do documento:** 0.11
 
-**Versão do jogo:** 0.9.0
+**Versão do jogo:** 0.7.0
 
 **Data:** 10 de dezembro de 2026
 
@@ -231,7 +231,7 @@ Liberada ao terminar a Fase 2.
 - Parado no meio da usina, sem atirar: cai em cerca de 9 s (com alarme). Parado perto da base: perde cerca de 20 de blindagem em 12 s.
 - A fase foi jogada até a vitória por simulação, com as duas etapas do chefe, sem erros.
 
-## 9d. Conteúdo da versão 0.9 — Fase 4: O Núcleo (fase final)
+## 9d. Conteúdo da versão 0.7 — Fase 4: O Núcleo
 
 **Ambiente:** uma fortaleza quadrada de metal no meio do mar, ao amanhecer (luz rosa por cima e azul por baixo). O chão tem placas e circuitos ciano que brilham; um fosso de água cerca o Núcleo, com quatro pontes. Nada de vegetação: a decoração são painéis solares, módulos de metal e postes de luz. A base H fica no píer ao sul.
 
@@ -260,7 +260,7 @@ Liberada ao terminar a Fase 2.
 
 **Estrela opcional:** sem tocar em nenhum raio ou anel de energia.
 
-**Fim da campanha:** depois da vitória aparece o botão "Ver o final": o texto do fim da história, as estrelas, a medalha e o recorde de cada fase, a soma dos recordes e o título "Piloto lendário" para quem tem ouro em todas.
+**Fim da história:** antes de cair, o Núcleo manda um sinal para outras bases da Legião, o gancho para as Fases 5 a 8. A tela de fim da campanha já está pronta no código (`telaFinal`) e vai aparecer depois da Fase 8, a fase marcada com `final:true`. Ela mostra o texto do fim da história, as estrelas, a medalha e o recorde de cada fase, a soma dos recordes e o título "Piloto lendário" para quem tem ouro em todas.
 
 **Música:** trilha eletrônica em Si menor, 128 bpm, e uma trilha própria para o chefe final (Mi menor, 146 bpm). Som ambiente: zumbido baixo de máquinas.
 
@@ -404,13 +404,24 @@ Missão noturna com holofotes inimigos, válvulas de vapor e um chefe em duas et
 
 Uma trilha por fase, música de chefe e de menu, vinhetas e som ambiente (seção 12).
 
-### 0.9 — O Núcleo (feito)
+### 0.7 — Fase 4: O Núcleo e o desembarque (feito)
 
-Fase final numa fortaleza de metal ao amanhecer, chefe final em três etapas e tela de fim com os recordes de todas as fases (seção 9d). A ideia antiga de fazer a fase na cratera do vulcão mudou, porque o vulcão já é o ambiente da Fase 3.
+Fortaleza de metal ao amanhecer e chefe em três etapas (seção 9d). Ao pousar na base, os resgatados descem um por um e andam até o hangar, um pedido do teste com o professor. A ideia antiga de fazer a fase na cratera do vulcão mudou, porque o vulcão já é o ambiente da Fase 3.
+
+### Campanha com 8 fases (decidido em 10 de dezembro de 2026)
+
+Depois do teste das três primeiras fases (controles, música e dificuldade aprovados), a campanha cresce para 8 fases. Cada uma tem ambiente, clima, inimigos, tecnologia, construções e plantas próprios.
+
+| Versão | Fase | Ambiente | Ideia principal |
+|---|---|---|---|
+| 0.8 | 5 · Cânion das Dunas | deserto de dia, com tempestades de areia que escondem a tela | Legião das Dunas: escorpiões-robô, vermes de areia e caravanas |
+| 0.9 | 6 · Geleira Polar | neve caindo, gelo que racha e mar congelado | Legião Polar: robôs de neve, quebra-gelos e pesquisadores presos |
+| 0.10 | 7 · Pântano das Tempestades | selva alagada sob chuva, névoa e raios | Legião Verde: robôs camuflados entre árvores gigantes |
+| 0.11 | 8 · Cidadela das Nuvens | cidade no topo de uma montanha, acima das nuvens | fonte do sinal da Legião, chefe final da história e tela de fim da campanha |
 
 ### 1.0 — Lançamento
 
-Polimento a partir do que os jogadores disserem, revisão de textos e de dificuldade, nova capa e anúncio no portal.
+Depois das 8 fases: polimento a partir do que os jogadores disserem, revisão de textos e de dificuldade, nova capa e anúncio no portal.
 
 ## 17. Critérios de qualidade
 
@@ -441,7 +452,7 @@ Polimento a partir do que os jogadores disserem, revisão de textos e de dificul
 
 ## 20. Histórico do documento
 
-- **0.11 (10 de dezembro de 2026):** Fase 4, O Núcleo, e o fim da campanha (versão 0.9.0 do jogo, seção 9d).
+- **0.11 (10 de dezembro de 2026):** Fase 4, O Núcleo, e o desembarque dos resgatados (versão 0.7.0 do jogo, seção 9d); campanha ampliada para 8 fases (seção 16).
 - **0.10 (10 de dezembro de 2026):** música e som ambiente da versão 0.6.0 do jogo (seção 12).
 - **0.9 (10 de dezembro de 2026):** Fase 3 (Usina Geotérmica) feita na versão 0.5.0 do jogo (seção 9c).
 - **0.8 (8 de dezembro de 2026):** Oficina e medalhas feitas na versão 0.4.0 do jogo (seção 16, 0.4).
