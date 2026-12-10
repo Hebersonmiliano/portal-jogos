@@ -134,20 +134,34 @@ CINZA, CINZA_ESC, CINZA_CLARO = '#7c7f88', '#3a3d44', '#a3a7ae'
 VERMELHO, OLIVA = '#d23b2f', '#58603f'
 
 
-def helicoptero():
+def helicoptero(corpo=CREME, faixa=FAIXA, vidro=VIDRO, motor=CINZA, camuflagem=None, armas=None, asas=None):
+    """Helicóptero do jogador. Libélula (padrão), Jararaca (exército) e Fênix (secreto) mudam cores e peças."""
     m = Modelo()
     for y in (-3, 2):                                   # esquis
         m.caixa(-4, 5, y, y, 0, 0, GRAFITE)
         for x in (-2, 3):
             m.caixa(x, x, y, y, 1, 1, GRAFITE)
-    m.elipsoide(1, -.5, 4, 5.5, 3.2, 2.8, CREME)       # cabine
-    m.pinta(lambda x, y, z: x in (-1, 0) and z >= 2, FAIXA)
-    m.pinta(lambda x, y, z: x >= 4 and z >= 4, VIDRO)
-    m.pinta(lambda x, y, z: x >= 6 and z == 3, VIDRO)
-    m.caixa(-12, -4, -1, 0, 4, 5, CREME)               # cauda
-    m.caixa(-13, -12, -1, 0, 4, 10, FAIXA)              # leme
-    m.caixa(-10, -9, -4, 3, 5, 5, CREME)                # estabilizador
-    m.caixa(-3, 1, -2, 1, 6, 7, CINZA)                  # motor
+    m.elipsoide(1, -.5, 4, 5.5, 3.2, 2.8, corpo)       # cabine
+    m.caixa(-12, -4, -1, 0, 4, 5, corpo)               # cauda
+    m.caixa(-10, -9, -4, 3, 5, 5, corpo)                # estabilizador
+    if camuflagem:                                      # manchas de camuflagem
+        m.pinta(lambda x, y, z: (x * 7 + y * 5 + z * 3) % 11 < 3, camuflagem[0])
+        m.pinta(lambda x, y, z: (x * 3 - y * 7 + z * 5) % 13 < 2, camuflagem[1])
+    m.pinta(lambda x, y, z: x in (-1, 0) and z >= 2, faixa)
+    m.pinta(lambda x, y, z: x >= 4 and z >= 4, vidro)
+    m.pinta(lambda x, y, z: x >= 6 and z == 3, vidro)
+    m.caixa(-13, -12, -1, 0, 4, 10, faixa)              # leme
+    m.caixa(-3, 1, -2, 1, 6, 7, motor)                  # motor
+    if armas:                                           # casulos de foguetes nas laterais
+        for y in (-5, 4):
+            m.caixa(-1, 3, y, y, 3, 4, armas)
+            m[(4, y, 3)] = m[(4, y, 4)] = GRAFITE
+        m.caixa(-1, 0, -4, 3, 4, 4, armas)
+    if asas:                                            # asas curtas e turbinas douradas
+        for y in (-6, -5, 4, 5):
+            m.caixa(-3, 0, y, y, 5, 5, asas)
+        for y in (-6, 5):
+            m.caixa(-5, -4, y, y, 4, 6, faixa)
     m.caixa(-1, 0, -1, 0, 8, 8, GRAFITE)                # mastro
     m[(-13, 1, 7)] = GRAFITE                            # rotor de cauda
     m[(-13, 1, 8)] = GRAFITE
@@ -1094,6 +1108,8 @@ def main():
             add(f'{nome}_{i}', girar(modelo, i * math.tau / n))
 
     direcoes('heli', helicoptero(), 16)
+    direcoes('heliexe', helicoptero('#5f6b3a', '#c9b26a', '#e0b84a', '#4a5230', camuflagem=('#3f4a26', '#8a8452'), armas='#3a3f2a'), 16)
+    direcoes('helifen', helicoptero('#25222b', '#ffc24b', '#ff7a4a', '#3a3542', asas='#c9302c'), 16)
     direcoes('jipe', jipe(), 8)
     direcoes('barco', barco(), 8)
     add('drone', drone())

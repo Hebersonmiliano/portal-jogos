@@ -1,8 +1,8 @@
 # GDD — Hélice de Aço
 
-**Versão do documento:** 0.12
+**Versão do documento:** 0.13
 
-**Versão do jogo:** 0.8.0
+**Versão do jogo:** 0.8.1
 
 **Data:** 10 de dezembro de 2026
 
@@ -305,6 +305,18 @@ Liberada ao terminar a Fase 2.
 
 ## 10. Progressão e metajogo
 
+### Helicópteros (versão 0.8.1)
+
+Ideia do professor: escolher o helicóptero no início, ter um com cores do exército e um secreto para quem termina o jogo. A escolha fica na tela inicial e é salva. O rádio chama o helicóptero pelo nome escolhido.
+
+| Helicóptero | Visual | Velocidade | Dano recebido | Combustível | Metralhadora | Foguetes | Guincho (pessoa) |
+|---|---|---|---|---|---|---|---|
+| Libélula (resgate) | creme e verde-água | 100% | 100% | 100% | 100% | +0 | 70% do tempo |
+| Jararaca (exército) | verde-oliva camuflado, casulos de foguetes | 86% | 72% | 120% | 120% | +8 | 100% |
+| Fênix (secreta) | preta e dourada, asas vermelhas | 115% | 80% | 80% | 130% | +4 | 70% |
+
+A Fênix aparece como uma sombra com cadeado até o jogador vencer a última fase da lista (hoje a Fase 5; quando a Fase 8 existir, a Fase 8). Quem libera uma vez fica com ela para sempre.
+
 - O progresso, as estrelas e o recorde de cada fase ficam salvos no navegador.
 - Fases futuras são liberadas em ordem.
 - **Oficina** (a partir da versão 0.3): as estrelas compram melhorias simples, que não são obrigatórias para vencer:
@@ -486,6 +498,7 @@ Depois das 8 fases: polimento a partir do que os jogadores disserem, revisão de
 
 ## 20. Histórico do documento
 
+- **0.13 (10 de dezembro de 2026):** escolha de helicóptero, Jararaca e Fênix secreta (versão 0.8.1 do jogo, seção 10).
 - **0.12 (10 de dezembro de 2026):** Fase 5, Cânion das Dunas (versão 0.8.0 do jogo, seção 9e).
 - **0.11 (10 de dezembro de 2026):** Fase 4, O Núcleo, e o desembarque dos resgatados (versão 0.7.0 do jogo, seção 9d); campanha ampliada para 8 fases (seção 16).
 - **0.10 (10 de dezembro de 2026):** música e som ambiente da versão 0.6.0 do jogo (seção 12).
