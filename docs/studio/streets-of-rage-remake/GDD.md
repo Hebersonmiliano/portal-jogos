@@ -1,6 +1,6 @@
 # Portal Pixel Studio — Game Design Document
-**Projeto:** Streets of Rage Remake (título de trabalho)  
-**Versão:** 0.5.6-alpha | **Data:** 06/12/2026 | **Estado:** Playtest M3.6 experimental — validação manual pendente  
+**Projeto:** Neon Streets
+**Versão do GDD:** 0.5.7-alpha | **Build:** 0.3.7-alpha | **Data:** 10/12/2026 | **Estado:** Playtest M3.7 experimental, aguardando aceite humano
 **Direção:** Heberson Miliano | **Estúdio:** Portal Pixel Studio
 
 ## 1. Carta de qualidade do estúdio (diretriz permanente)
@@ -20,7 +20,7 @@ Missão: combinar a essência dos clássicos com tecnologia moderna e experiênc
 Projeto inicial: beat 'em up 2D com profundidade simulada, inspirado em Streets of Rage (1991), com Pixel Art HD neon-noir e cooperação local. Windows offline inicialmente, eventual Steam e Web após validação. Godot 4, GDScript, VS Code e Codex. Meta de 1080p/60 FPS em hardware a definir. Três personagens, oito fases. A fase 01 será a vertical slice; expandir somente após aprovação.
 
 ## 3. Direitos, limites e estado real
-Streets of Rage, Axel, Adam, Blaze, Antonio e demais nomes são referências da SEGA, não propriedade do estúdio. Distribuição de remake fiel requer autorizações; alternativa comercial é criar nomes, personagens, cenários, narrativa, áudio e identidade próprios. Não incluir ROM, sprites extraídos, músicas protegidas ou marcas sem autorização. O repositório atual é público: registrar somente documentação, sem segredos ou recursos não autorizados. Projeto de produção em repositório dedicado, preferencialmente privado. Nenhuma ROM foi examinada; imagens geradas na conversa são referências conceituais, não atlases finais. Código-fonte M1 versionado e execução headless comprovada; build exportada e testes gráficos/manuais pendentes. Valores abaixo são propostas de design, não medições do original.
+Streets of Rage, Axel, Adam, Blaze, Antonio e demais nomes são referências da SEGA, não propriedade do estúdio. Distribuição de remake fiel requer autorizações; alternativa comercial é criar nomes, personagens, cenários, narrativa, áudio e identidade próprios. Não incluir ROM, sprites extraídos, músicas protegidas ou marcas sem autorização. O repositório atual é público: registrar somente documentação, sem segredos ou recursos não autorizados. Projeto de produção em repositório dedicado, preferencialmente privado. Nenhuma ROM foi examinada; imagens geradas na conversa são referências conceituais, não atlases finais. Código-fonte e builds de playtest documentados por versão. A M3.7 tem execução headless e gráfica local registrada na seção 34. A homologação humana e a disponibilidade comercial seguem pendentes. Valores abaixo são propostas de design, não medições do original.
 
 ## 4. Narrativa, público e ciclo de jogo
 Uma cidade dominada por organização criminosa é o palco de uma campanha de resistência. Três arquétipos: equilibrado (referência Axel), pesado (Adam), ágil (Blaze). Ciclo: escolher lutador → explorar → enfrentar ondas → coletar itens → avançar → chefe → resultado. Público: fãs de ação arcade; PT-BR inicialmente. Campanha offline, dificuldade ajustável, vidas, pontuação, continues, finais a especificar. Modo solo e coop local para dois.
@@ -53,7 +53,7 @@ Total: 29 comuns e um chefe. Máximo inicial de quatro inimigos ativos; balancea
 
 ## 7. Personagens e controles
 Equilibrado 100 HP, pesado 120 HP, ágil 85 HP; três vidas iniciais. Movimento em oito direções, normalização diagonal, velocidade proposta 300 unidades/s horizontal e 180 profundidade na escala de referência. Salto com altura simulada independente do Y de chão; sombra e ordenação nos pés.
-InputMap por jogador, remapeável: mover, atacar, pular, especial, correr, interagir, pausa. P1 WASD, J ataque, K salto, L especial, Shift corrida, E interação. Gamepad direcional/analógico, X ataque, A salto, Y especial, RB corrida (rótulos conforme dispositivo). P2 gamepad independente. Desconexão pausa e permite reconectar. Não duplicar comandos em dois personagens.
+InputMap por jogador, remapeável: mover, atacar, pular, especial, correr, interagir, pausa. P1 WASD, J ataque, K salto, L especial, Shift corrida, E interação. Gamepad direcional/analógico, X ataque, A salto, Y especial, L3 corrida e RB agarramento no playtest M3.7 (rótulos conforme dispositivo). P2 gamepad independente. Desconexão pausa e permite reconectar. Não duplicar comandos em dois personagens.
 
 ## 8. Combate
 FSM: idle, walk, run, jump, attack, aerial_attack, grab, throw, special, hitstun, knockdown, getup, defeat, victory. Prioridade derrota > dano > ações permitidas. AttackData define startup/active/recovery, dano, alcance, altura, tolerância de profundidade, knockback, hitstun e cancelamento.
@@ -94,7 +94,7 @@ Orçamento, não frames prontos. Pipeline: pose mestre, frames individuais, revi
 Menu, seleção, opções, pausa, HUD P1/P2, barra chefe, resultado e créditos. HUD retrato, HP, vidas, score, tempo opcional, setor. Safe area, contraste, legibilidade, navegação por teclado/gamepad, remapeamento, redução de tremor/flashes, opções de áudio e indicadores não dependentes só de cor. Música eletrônica original com loops contínuos, transições para chefe; SFX distintos para impacto, dano, item, UI. Buses Master/Music/SFX/Ambience, sem clipping. Não reutilizar trilha protegida.
 
 ## 12. Arquitetura Godot 4
-Fixar versão exata após validação; Compatibility inicialmente. Estrutura proposta para o projeto dedicado:
+Compatibility é o renderizador do playtest. A validação local M3.7 usa Godot 4.7.2.stable.steam.ed1daf0bf. O workflow de regressão e exportação usa Godot 4.4.1 stable. Estrutura proposta para o projeto dedicado:
 - project.godot, README.md, CHANGELOG.md, .gitignore
 - assets/{concept,source,characters,enemies,bosses,stages,props,ui,audio,fx}/
 - scenes/{boot,menus,actors,combat,stages,props,ui}/
@@ -123,13 +123,13 @@ Definition of Done: critérios funcionais, integração, revisão artística, te
 | M0 | GDD, identidade, arte conceitual | Documentado |
 | M1 | Projeto Godot, arena cinza, movimento, câmera | CI aprovada (14/14); testes manuais pendentes |
 | M2 | Combate base, hitboxes, inimigos, HUD | M2.5 experimental; CI aprovada (141/141), aceite manual pendente |
-| M3 | Assets finais do setor 1, animações, áudio | M3.4 experimental: cenário e cobertura raster dos estados; arte final e aprovação pendentes |
+| M3 | Assets finais do setor 1, animações, áudio | M3.7 experimental com corrida, guarda, golpes e três planos visíveis. Arte final e aprovação humana pendentes |
 | M4 | Seis setores, ondas, itens, chefe | Pendente |
 | M5 | Coop, acessibilidade, polimento, QA | Pendente |
 | M6 | Vertical slice exportada e aprovada | Pendente |
 | M7 | Fases 2–8 e elenco completo | Bloqueado por M6 |
 | M8 | Beta, otimização, distribuição | Pendente |
-Próxima entrega concreta: validar manualmente o playtest M3.4 e registrar problemas de controle, FPS, contraste e fluidez. Em paralelo, expandir ciclos raster consistentes, separar camadas do cenário e completar o áudio antes de homologar M3. M1/M2 permanecem com aceite manual pendente; os laboratórios isolados não equivalem a homologação. Separar escopo essencial (combate, movimentação, câmera, encounters, chefe, HUD, áudio) de extras (efeitos avançados, expansão de combos, web, Steam).
+A próxima decisão depende da avaliação humana da M3.7, com registro de controle, articulação, apoios, fluidez e contraste. A homologação M3 também exige acabamento de arte e áudio. M1/M2 permanecem com aceite manual pendente; os laboratórios isolados não equivalem a homologação. Separar escopo essencial (combate, movimentação, câmera, encounters, chefe, HUD, áudio) de extras (efeitos avançados, expansão de combos, web, Steam).
 
 ## 16. Riscos e decisões abertas
 Direitos da SEGA e nome comercial; disponibilidade da marca Portal Pixel Studio; consistência de arte gerada; custo de animações; desempenho de iluminação; coop local e colisões; hardware alvo; versão exata do Godot; licença de cada recurso; balanceamento e dificuldade; repositório dedicado. Mitigar com assets originais/licenciados, revisão por lote, vertical slice, testes e escopo controlado. Não há aprovação formal de orçamento ou prazo; cronograma por marcos, sem promessas não verificadas.
@@ -259,3 +259,35 @@ Personagens e inimigos devem ter animações naturais, anatômicas, suaves e coe
 
 ### Evidência M3.6
 Distribuição confirmada 0.3.6-alpha: 235/235 verificações automatizadas aprovadas (219 + 16), importação, smoke, captura gráfica e exportações Windows/Web aprovadas. Build 7fc95e70b7094cc3f1f7225a68d04d919bb1e4cc, execução https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47928804315. Artefatos Windows 16109545462 (34.975.009 bytes), Web 16107983267 (10.494.828 bytes), prévia 16108942795 (2.389.220 bytes); Godot editável 16108177872, execução 47928804200, 476.966 bytes. ZIPs Windows, editor e prévia baixados, CRC sem erros; BUILD.txt confirma versão/commit/Godot 4.4.1. Capturas de guarda e caminhada inspecionadas; atlas novo visível na arena. Julgamento de fluidez, consistência entre guarda/ataque e caminhada, contato dos pés, profiling e playtest manual pendentes. Dois planos compostos com recorte de skyline repetido, não três camadas originais completas.
+
+
+## 34. M3.7 — guarda, corrida e continuidade do combate
+
+### Movimento e combate
+
+Shift ou L3 aciona a corrida do herói. A velocidade horizontal interpola de 150 a 225 unidades lógicas/s em aproximadamente 200 ms. A fase usa um ciclo de 96 a 132 unidades conforme a velocidade e avança pelo deslocamento efetivo. A troca dos ciclos ocorre no começo de cada meia passada. A parada tem até quatro ticks de assentamento visual. Reversão e entrada no combate realinham a fase ao apoio. Os tempos e volumes de dano seguem a lógica do combo e da IA.
+
+### Arte, luz e composição
+
+O atlas original de 36 células de 96×96 inclui oito poses de corrida do herói, quatro guardas por lutador e vinte poses de ataque. Três socos e um chute do herói e o soco do brigão têm preparação, extensão e recuperação. O pivô de solo é (48,84) e duas poses de corrida têm elevação de 3 px no atlas. Os demais estados usam recursos anteriores. As bordas escuras da nova textura permitem desenhar o sprite em uma passagem.
+
+A composição tem skyline, telhados e rua em três planos visíveis na abertura entre fachadas. Skyline e telhados se deslocam até 48 e 26 unidades lógicas, respectivamente, em texel inteiro. A gradação modera reflexos na faixa jogável. O shader limita as leituras dos fundos à máscara. Com câmera fixa, o deslocamento isolado dos telhados mudou 2.964 pixels dentro das aberturas e zero no restante da imagem. A autoria e os hashes estão em studio-projects/neon-streets/docs/ART_M37.md.
+
+### Validação e distribuição experimental
+
+Em 10/12/2026, Godot 4.7.2.stable.steam.ed1daf0bf local executou importação, dois smokes e 273/273 verificações, com zero falhas. O total reúne 235 condições históricas, 14 de movimento, 14 de atlas e golpe e 10 de cenário. A suíte antiga registrou 233/235 no mesmo motor devido ao teste aéreo executar deslocamento fora do tick físico. Após sincronizar o teste à física, a base isolada voltou a 235/235, com as mesmas regras de combate.
+
+As capturas no OpenGL Compatibility 3.3 registram oeste e leste da arena e 32 amostras de guarda, caminhada, corrida e ataque com entrada simulada pelo Godot.
+
+| Cena | 0.3.6-alpha p50 / p95 | 0.3.7-alpha p50 / p95 |
+|---|---:|---:|
+| Guarda | 0,740 / 0,911 ms | 0,735 / 1,026 ms |
+| Caminhada | 0,761 / 1,129 ms | 0,749 / 1,109 ms |
+
+Mediana dos percentis de três rodadas alternadas por versão, em 960×540, RTX 2060 com driver 610.88 e CPU Ryzen 5 5600. Cada cena teve 180 quadros de aquecimento e 600 amostras, quatro atores renderizados, IA suspensa, câmera fixa em x=1300 e VSync desligado. O monitor Godot registrou 28 chamadas de desenho no p50 e p95 em ambas as versões. O p95 de guarda aumentou no ensaio. A meta de desempenho em jogo exige sessão longa.
+
+As exportações Windows x64 e Web usaram os templates Godot 4.7.2 instalados. O EXE abriu em OpenGL 3.3 na RTX 2060, renderizou 120 quadros e terminou normalmente. A versão Web abriu a arena em Chrome 158 headless por HTTP local, com WebGL 2.0, canvas 960×540, carregamento de WASM/PCK e zero exceções observadas. Os manifests locais incluem commit, versão, motor e SHA-256. A revisão é versionada na branch feat/studio-m37.
+
+### Gate de aceite
+
+A M3.7 aguarda avaliação humana de equilíbrio, articulação, fluidez, continuidade de roupa, contato de pés e leitura das janelas de golpe. Ainda há variação de postura entre atlas e o apoio é alinhado por pose, sem trava contínua de pé. Validar teclado e controle físico, áudio, interação manual no navegador e sessão longa. O roteiro está em studio-projects/neon-streets/docs/PLAYTEST.md. O aceite precede a decisão sobre o próximo incremento.

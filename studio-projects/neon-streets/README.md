@@ -1,4 +1,12 @@
-# Portal Pixel Studio — M1
+# Neon Streets — Portal Pixel Studio
+
+A versão 0.3.7-alpha abre o laboratório de combate M3.7 em F5. Use WASD ou o direcional para mover, Shift ou L3 para correr e J ou X para atacar. Consulte o [guia de playtest](docs/PLAYTEST.md) e o [GDD completo](../../docs/studio/streets-of-rage-remake/GDD.md).
+
+O Godot Steam 4.7.2 local renderizou as novas poses e a composição da rua. O playtest experimental aguarda avaliação humana em movimento.
+
+## Histórico de desenvolvimento
+
+### M1 — protótipo de movimento
 Protótipo de movimento original, não remake distribuível. Godot 4.x, Compatibility. Abra project.godot no Project Manager e pressione F5. WASD/setas ou controle para mover; K/espaço/A para salto. Arena procedural provisória, sem combate, IA, arte final ou coop. Não contém ROM ou recursos da SEGA.
 
 ## QA

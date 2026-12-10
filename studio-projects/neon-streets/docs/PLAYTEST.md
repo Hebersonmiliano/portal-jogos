@@ -1,5 +1,5 @@
-# Portal Pixel Studio — Playtest 0.3.6-alpha
-Versão experimental da arena de combate M3.6, não demo final da primeira fase. Cenário urbano noturno e HUD em primeira integração artística procedural; sprites originais animados de primeira revisão; áudio e aprovação artística ainda pendentes.
+# Portal Pixel Studio — Neon Streets 0.3.7-alpha
+Arena de combate experimental da M3.7, com corrida do herói, novas guardas e golpes raster e parallax em três planos. O aceite humano de movimento, arte, áudio e controles físicos está pendente.
 
 ## Windows
 Extraia o ZIP por completo. Execute NeonStreets.exe mantendo NeonStreets.pck na mesma pasta. Windows x64; executável não assinado. Não precisa instalar o editor Godot.
@@ -12,7 +12,7 @@ py -m http.server 8000 --bind 127.0.0.1
 Se necessário substitua py por python ou python3. Abra http://127.0.0.1:8000 no Chrome/Edge com WebGL 2.0. Clique no canvas. Ctrl+C encerra o servidor. Não abra o HTML por file://. Exportação sem threads para reduzir exigências de hospedagem.
 
 ## Controles
-WASD/setas: mover; J: socos; K/espaço: salto; U: chute; L: especial (50 energia); J/U no ar: voadora; E: agarrar e E/J: arremessar; F: reduzir efeitos; M: silenciar; R: reiniciar. Controle: direcional/analógico, X, A, B, Y, RB, LB e Start. M requer teclado.
+WASD/setas: mover; Shift: correr; J: socos; K/espaço: salto; U: chute; L: especial (50 energia); J/U no ar: voadora; E: agarrar e E/J: arremessar; F: reduzir efeitos; M: silenciar; R: reiniciar. No controle, use direcional/analógico para mover e L3 para correr. X aciona socos, A salto, B chute, Y especial, RB agarramento, LB efeitos reduzidos e Start reinício. M requer teclado.
 
 ## Checklist de playtest (não homologado)
 - [ ] Abre direto no laboratório de combate.
@@ -46,3 +46,14 @@ Teste caminhada contínua, inversões de direção, movimento diagonal, partida 
 
 ### Evidência M3.6
 Distribuição confirmada 0.3.6-alpha: 235/235 verificações automatizadas aprovadas (219 + 16), importação, smoke, captura gráfica e exportações Windows/Web aprovadas. Build 7fc95e70b7094cc3f1f7225a68d04d919bb1e4cc, execução https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47928804315. Artefatos Windows 16109545462 (34.975.009 bytes), Web 16107983267 (10.494.828 bytes), prévia 16108942795 (2.389.220 bytes); Godot editável 16108177872, execução 47928804200, 476.966 bytes. ZIPs Windows, editor e prévia baixados, CRC sem erros; BUILD.txt confirma versão/commit/Godot 4.4.1. Capturas de guarda e caminhada inspecionadas; atlas novo visível na arena. Julgamento de fluidez, consistência entre guarda/ataque e caminhada, contato dos pés, profiling e playtest manual pendentes. Dois planos compostos com recorte de skyline repetido, não três camadas originais completas.
+
+
+## Revisão da M3.7
+
+- [ ] Alterne caminhada e corrida sob entrada contínua e compare o pé de apoio na troca.
+- [ ] Pare no limite, inverta a direção e solte a corrida para verificar a transferência de peso.
+- [ ] Acione cada soco e chute após correr. Observe antecipação, impacto, recolhimento e retorno à guarda.
+- [ ] Observe o brigão em guarda, preparação e recuperação. Compare o deslocamento de skyline, telhados e rua.
+- [ ] Rode em teclado e controle físico. Registre hardware, tempo de sessão e problemas de responsividade ou aparência.
+
+As capturas em builds/preview registram a cena e amostras de uma sequência de entrada. O CSV identifica pose e posição do herói por amostra.

@@ -36,4 +36,7 @@ run_check raster --script res://tests/test_raster.gd
 run_check m34_art --script res://tests/test_m34_art.gd
 run_check m35_art --script res://tests/test_m35_art.gd
 run_check m36_art --script res://tests/test_m36_art.gd
+run_check m37_stage --script res://tests/test_m37_stage.gd
+run_check m37_motion --script res://tests/test_m37_motion.gd
+run_check m37_movement --script res://tests/test_m37_movement.gd
 echo "M1/M2/M3 headless QA completed"

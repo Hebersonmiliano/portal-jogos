@@ -110,3 +110,28 @@ Confirmadas 16 novas condições de atlas, transparência, unicidade, pivô, dis
 
 ### Evidência M3.6
 Distribuição confirmada 0.3.6-alpha: 235/235 verificações automatizadas aprovadas (219 + 16), importação, smoke, captura gráfica e exportações Windows/Web aprovadas. Build 7fc95e70b7094cc3f1f7225a68d04d919bb1e4cc, execução https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47928804315. Artefatos Windows 16109545462 (34.975.009 bytes), Web 16107983267 (10.494.828 bytes), prévia 16108942795 (2.389.220 bytes); Godot editável 16108177872, execução 47928804200, 476.966 bytes. ZIPs Windows, editor e prévia baixados, CRC sem erros; BUILD.txt confirma versão/commit/Godot 4.4.1. Capturas de guarda e caminhada inspecionadas; atlas novo visível na arena. Julgamento de fluidez, consistência entre guarda/ataque e caminhada, contato dos pés, profiling e playtest manual pendentes. Dois planos compostos com recorte de skyline repetido, não três camadas originais completas.
+
+## M3.7 — Verificação em Godot local
+
+Em 10/12/2026, Godot 4.7.2.stable.steam.ed1daf0bf local executou importação, dois smokes e 273/273 verificações, com zero falhas. O total reúne 235 condições históricas, 14 de movimento, 14 de atlas e golpe e 10 de cenário. A suíte antiga registrou 233/235 no mesmo motor devido ao teste aéreo executar deslocamento fora do tick físico. Após sincronizar o teste à física, a base isolada voltou a 235/235, com as mesmas regras de combate.
+
+O runner usou uma cópia do binário Steam e dos templates instalados em pasta temporária para isolar preferências. A primeira importação sob sandbox registrou erros do certificado e de gravação de preferências. A execução verificada terminou sem esses erros.
+
+As capturas a 960×540 no OpenGL 3.3 Compatibility estão em builds/preview. tools/capture_m37.gd reproduz a sequência com ações do InputMap. A renderização com câmera fixa mostrou 2.964 pixels alterados dentro da máscara ao mover só os telhados e zero alterações fora dela. As capturas antes e depois da otimização de amostragem tiveram SHA-256 idêntico.
+
+### Microbenchmark gráfico
+
+| Cena | 0.3.6-alpha p50 / p95 | 0.3.7-alpha p50 / p95 |
+|---|---:|---:|
+| Guarda | 0,740 / 0,911 ms | 0,735 / 1,026 ms |
+| Caminhada | 0,761 / 1,129 ms | 0,749 / 1,109 ms |
+
+Mediana dos percentis de três rodadas alternadas por versão, em 960×540, RTX 2060 com driver 610.88 e CPU Ryzen 5 5600. Cada cena teve 180 quadros de aquecimento e 600 amostras, quatro atores renderizados, IA suspensa, câmera fixa em x=1300 e VSync desligado. O monitor Godot registrou 28 chamadas de desenho no p50 e p95 em ambas as versões. O p95 de guarda aumentou no ensaio. A meta de desempenho em jogo exige sessão longa.
+
+Os logs das seis rodadas e o script integram builds/qa/performance.
+
+### Exportações e execução
+
+As exportações Windows x64 e Web usaram os templates Godot 4.7.2 instalados. O EXE abriu em OpenGL 3.3 na RTX 2060, renderizou 120 quadros e terminou normalmente. A versão Web abriu a arena em Chrome 158 headless por HTTP local, com WebGL 2.0, canvas 960×540, carregamento de WASM/PCK e zero exceções observadas. Os manifests locais incluem commit, versão, motor e SHA-256.
+
+O roteiro de aceite em movimento está em [PLAYTEST.md](PLAYTEST.md).
