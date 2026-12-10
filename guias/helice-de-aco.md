@@ -1,8 +1,8 @@
 # GDD — Hélice de Aço
 
-**Versão do documento:** 0.11
+**Versão do documento:** 0.12
 
-**Versão do jogo:** 0.7.0
+**Versão do jogo:** 0.8.0
 
 **Data:** 10 de dezembro de 2026
 
@@ -269,6 +269,40 @@ Liberada ao terminar a Fase 2.
 - Parado no meio do campo de escudos, sem atirar: cai em cerca de 9 s. Parado no píer, perto da base: não perde blindagem.
 - A fase foi jogada até a vitória por simulação, com as três etapas do chefe e a tela final, sem erros.
 
+## 9e. Conteúdo da versão 0.8 — Fase 5: Cânion das Dunas
+
+**Ambiente:** uma ilha de deserto de dia, com areia dourada e marcas de duna, cinco mesas de pedra vermelha, um oásis com água e grama no meio e uma estrada de terra em laço. Plantas e decoração só desta fase: cactos, pedras vermelhas em camadas, moinhos de vento de metal, um poço, tendas dos exploradores e crânios na areia.
+
+**Clima: tempestade de areia.** A cada 55 s, durante 12 s, a tela fica coberta de areia, o mini-mapa mostra só "AREIA!" e o vento empurra o helicóptero (mais fraco no modo fácil). A base avisa 6 s antes.
+
+**Objetivos (ordem livre):**
+1. **Parar a caravana:** 3 carretas-robô dão voltas na estrada em laço e atiram rajadas curtas. Cada uma deixa suprimentos ao ser destruída.
+2. **Torres-espelho:** 4 torres em cima das mesas. Elas miram (linha amarela tracejada por 1,3 s) e disparam um raio de sol nessa linha.
+3. **Salvar os exploradores:** 5 exploradores nos acampamentos, levados à base pelo guincho.
+4. **Verme-Rei:** aparece quando os três primeiros estão feitos.
+
+**Legião das Dunas (inimigos só desta fase):**
+
+| Inimigo | O que faz | Aviso |
+|---|---|---|
+| Escorpião-robô | anda perto de casa e atira um ferrão verde | brilho antes do tiro |
+| Verme de areia | anda por baixo da areia (um monte que se mexe) atrás do helicóptero e morde por baixo; só leva dano quando sai | círculo vermelho piscando |
+| Abutre-drone | voa em círculos e atira | — |
+| Torre-espelho | raio de sol numa linha | linha amarela |
+| Carreta-robô | dá voltas na estrada e atira | — |
+
+**Chefe: Verme-Rei** (900 de vida). Nada debaixo da areia atrás do helicóptero, avisa com um círculo vermelho grande, sai mordendo e fica alguns segundos de fora cuspindo bolas de areia em leque. Debaixo da areia não leva dano. Abaixo da metade da vida fica furioso: chama 3 vermes, nada mais rápido e cospe 5 bolas.
+
+**Estrela opcional:** nenhuma mordida de verme.
+
+**Música:** Ré com a escala árabe (frígio dominante), 108 bpm, com zumbido grave. Som ambiente: vento, que fica forte na tempestade.
+
+### Balanceamento (teste)
+
+- Parado na base: não perde blindagem. Parado no meio do deserto: perde cerca de 57 em 12 s.
+- Parado colado numa torre-espelho, sem atirar: perde quase toda a blindagem em 12 s (parecido com o campo de escudos da Fase 4).
+- A fase foi jogada até a vitória por simulação, sem erros.
+
 ## 10. Progressão e metajogo
 
 - O progresso, as estrelas e o recorde de cada fase ficam salvos no navegador.
@@ -414,7 +448,7 @@ Depois do teste das três primeiras fases (controles, música e dificuldade apro
 
 | Versão | Fase | Ambiente | Ideia principal |
 |---|---|---|---|
-| 0.8 | 5 · Cânion das Dunas | deserto de dia, com tempestades de areia que escondem a tela | Legião das Dunas: escorpiões-robô, vermes de areia e caravanas |
+| 0.8 | 5 · Cânion das Dunas (feito) | deserto de dia, com tempestades de areia que escondem a tela | Legião das Dunas: escorpiões-robô, vermes de areia e caravanas (seção 9e) |
 | 0.9 | 6 · Geleira Polar | neve caindo, gelo que racha e mar congelado | Legião Polar: robôs de neve, quebra-gelos e pesquisadores presos |
 | 0.10 | 7 · Pântano das Tempestades | selva alagada sob chuva, névoa e raios | Legião Verde: robôs camuflados entre árvores gigantes |
 | 0.11 | 8 · Cidadela das Nuvens | cidade no topo de uma montanha, acima das nuvens | fonte do sinal da Legião, chefe final da história e tela de fim da campanha |
@@ -452,6 +486,7 @@ Depois das 8 fases: polimento a partir do que os jogadores disserem, revisão de
 
 ## 20. Histórico do documento
 
+- **0.12 (10 de dezembro de 2026):** Fase 5, Cânion das Dunas (versão 0.8.0 do jogo, seção 9e).
 - **0.11 (10 de dezembro de 2026):** Fase 4, O Núcleo, e o desembarque dos resgatados (versão 0.7.0 do jogo, seção 9d); campanha ampliada para 8 fases (seção 16).
 - **0.10 (10 de dezembro de 2026):** música e som ambiente da versão 0.6.0 do jogo (seção 12).
 - **0.9 (10 de dezembro de 2026):** Fase 3 (Usina Geotérmica) feita na versão 0.5.0 do jogo (seção 9c).

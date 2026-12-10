@@ -879,6 +879,182 @@ def emp():
     m[(0, 0, 3)] = CIANO4
     return m
 
+# ---------------------------------------------------------------- Fase 5: Legião das Dunas (deserto)
+BRONZE5, AREIA5, FERRUGEM5, VERDE5, PRETO5 = '#c08a3e', '#e2c07a', '#9a4a2a', '#b8f04a', '#2b2520'
+
+
+def escorpiao(passo):
+    """Escorpião-robô: corpo de bronze, garras na frente e ferrão verde levantado."""
+    m = Modelo()
+    m.elipsoide(0, 0, 2, 2.6, 1.8, 1.2, BRONZE5)
+    m.pinta(lambda x, y, z: z >= 3, '#d9a65a')
+    for s in (-1, 1):
+        m.caixa(3, 4, 2 * s - (s < 0), 2 * s - (s < 0), 1, 2, FERRUGEM5)
+        m[(5, 2 * s - (s < 0) + (0 if s > 0 else 0), 2)] = PRETO5
+        for k, x in enumerate((-1, 0, 1)):
+            up = (k + passo) % 2
+            yy = 2 if s > 0 else -3
+            m[(x, yy, 1 + up)] = PRETO5
+            m[(x, yy + s, up)] = PRETO5
+    for k in range(5):
+        m[(-3 - min(k, 2), 0, 3 + k)] = BRONZE5
+    m[(-4, 0, 8)] = m[(-3, 0, 8)] = VERDE5
+    return m
+
+
+def verme_cab():
+    """Cabeça do verme de areia: boca redonda com dentes de metal."""
+    m = Modelo().elipsoide(0, 0, 2, 2.2, 2.2, 2.2, FERRUGEM5)
+    m.pinta(lambda x, y, z: z >= 3, '#b5653a')
+    m.caixa(2, 2, -1, 0, 1, 3, PRETO5)
+    m[(2, -2, 2)] = m[(2, 1, 2)] = '#e8e0d0'
+    m[(2, -1, 4)] = m[(2, 0, 4)] = VERDE5
+    return m
+
+
+def verme_seg():
+    m = Modelo().elipsoide(0, 0, 2, 1.8, 1.8, 1.8, '#8a4426')
+    m.pinta(lambda x, y, z: z == 2, BRONZE5)
+    return m
+
+
+def abutre(asa):
+    """Abutre-drone: corpo escuro e asas de placas."""
+    m = Modelo().elipsoide(0, 0, 1, 1.6, 1, 1, '#4a3a30')
+    m[(2, 0, 1)] = m[(2, -1, 1)] = '#e0c060'
+    m[(2, 0, 2)] = '#ff3b2f'
+    for s in (-1, 1):
+        for k in range(1, 5):
+            y = k * s - (s < 0)
+            m[(0, y, 1 + (asa if k > 1 else 0))] = '#6a5040' if k < 4 else BRONZE5
+            m[(-1, y, 1 + (asa if k > 1 else 0))] = '#5a4434'
+    return m
+
+
+def espelho():
+    """Torre-espelho solar: mastro e um disco espelhado que concentra o sol."""
+    m = Modelo()
+    m.caixa(-2, 1, -2, 1, 0, 1, '#6a5a4a')
+    m.cilindro(-.5, -.5, 1, 2, 12, '#a89070')
+    for y in range(-4, 4):
+        for z in range(12, 20):
+            if (y + .5) ** 2 + (z - 15.5) ** 2 < 15:
+                m[(1, y, z)] = '#e8f4ff' if (y + z) % 3 else '#a8d8ff'
+                m[(0, y, z)] = '#7a6a5a'
+    m[(2, -1, 16)] = m[(2, 0, 15)] = '#ffffff'
+    return m
+
+
+def carreta():
+    """Carreta-robô da caravana: caçamba cheia de peças roubadas."""
+    m = Modelo()
+    m.caixa(-5, 4, -2, 1, 1, 3, '#7a5a3a')
+    m.caixa(2, 4, -2, 1, 4, 6, BRONZE5)
+    m[(5, -1, 5)] = m[(5, 0, 5)] = '#ffe080'
+    m.caixa(-5, 1, -2, 1, 4, 4, '#5a4030')
+    for x, y in ((-4, -2), (-3, 0), (-1, -1), (0, 0), (-2, -2)):
+        m[(x, y, 5)] = ['#9aa3ad', '#c9452f', '#3c8ad8'][(x - y) % 3]
+    for x in (-4, -1, 2):
+        for y in (-3, 2):
+            m.caixa(x, x + 1, y, y, 0, 1, PRETO5)
+    return m
+
+
+def tenda(var):
+    """Tenda dos exploradores."""
+    m = Modelo()
+    cor, cor2 = ('#d9c7a0', '#b09870') if var else ('#c9553a', '#a03f2a')
+    for z in range(0, 7):
+        w = 3 - z * .45
+        for x in range(-4, 4):
+            for y in range(-4, 4):
+                if abs(y + .5) <= w:
+                    m[(x, y, z)] = cor if y >= 0 else cor2
+    m.caixa(4, 4, -1, 0, 0, 3, PRETO5)
+    return m
+
+
+def cacto(var):
+    m = Modelo()
+    alto = 9 if var else 6
+    m.caixa(0, 0, 0, 0, 0, alto, '#4f8a3a')
+    m.caixa(-1, -1, 0, 0, 0, alto - 1, '#3f7a30')
+    if var:
+        m.caixa(1, 2, 0, 0, 4, 4, '#4f8a3a'); m.caixa(2, 2, 0, 0, 5, 7, '#4f8a3a')
+        m.caixa(-3, -2, 0, 0, 3, 3, '#3f7a30'); m.caixa(-3, -3, 0, 0, 4, 6, '#3f7a30')
+    else:
+        m.caixa(1, 2, 0, 0, 3, 3, '#4f8a3a'); m.caixa(2, 2, 0, 0, 4, 5, '#4f8a3a')
+        m[(0, 0, alto + 1)] = '#ff6fa0'
+    return m
+
+
+def mesa(var):
+    """Pedra vermelha em camadas."""
+    m = Modelo()
+    for z in range(0, 6 if var else 4):
+        r = 2.4 - z * .25
+        m.cilindro(-.5, -.5, r, z, z, '#b0603a' if z % 2 else '#c87048')
+    return m
+
+
+def cranio():
+    m = Modelo().elipsoide(0, 0, 1, 1.6, 1.2, 1, '#e8e0cc')
+    m[(1, -1, 1)] = m[(1, 0, 1)] = PRETO5
+    for y in (-2, 1):
+        m[(-1, y, 2)] = m[(-2, y, 3)] = '#d8d0bc'
+    return m
+
+
+def poco():
+    """Poço do oásis com telhadinho."""
+    m = Modelo()
+    m.cilindro(-.5, -.5, 2.2, 0, 3, '#a89070')
+    m.cilindro(-.5, -.5, 1.3, 3, 3, '#3a6a8a')
+    for x in (-2, 1):
+        m.caixa(x, x, -1, -1, 4, 8, '#6a4a30')
+    m.caixa(-3, 2, -2, 1, 9, 9, '#c9553a')
+    return m
+
+
+def moinho():
+    """Moinho de vento de metal (decoração fixa)."""
+    m = Modelo()
+    for z in range(0, 22):
+        r = 2 - z * .07
+        for x in (-r, r):
+            for y in (-r, r):
+                m[(round(x), round(y), z)] = '#8a7a6a'
+    m.caixa(-1, 0, -1, 0, 22, 23, '#6a5a4a')
+    for k in range(-5, 6):
+        m[(1, k, 23)] = '#d8d0c0'
+        m[(1, 0, 23 + k)] = '#d8d0c0'
+    return m
+
+
+def vermerei(boca):
+    """Verme-Rei (chefe): cabeça enorme com placas e uma boca que abre."""
+    m = Modelo().elipsoide(0, 0, 5, 5, 5, 5, FERRUGEM5)
+    m.pinta(lambda x, y, z: (x + z) % 4 == 0, '#b5653a')
+    m.pinta(lambda x, y, z: z >= 8, BRONZE5)
+    if boca:
+        m.elipsoide(4.5, 0, 5, 1.2, 3.2, 3.2, '#1a0e08')
+        for a in range(8):
+            import math
+            y = round(3.4 * math.cos(a * math.pi / 4)); z = 5 + round(3.4 * math.sin(a * math.pi / 4))
+            m[(5, y, z)] = '#f0e8d8'
+        m[(4, 0, 5)] = VERDE5
+    else:
+        m.caixa(5, 5, -1, 0, 4, 6, PRETO5)
+    m[(3, -3, 8)] = m[(3, 2, 8)] = VERDE5
+    return m
+
+
+def reiseg():
+    m = Modelo().elipsoide(0, 0, 3, 3.4, 3.4, 3.4, '#8a4426')
+    m.pinta(lambda x, y, z: z == 3 or z == 4, BRONZE5)
+    m.pinta(lambda x, y, z: z >= 6 and (x + y) % 3 == 0, '#d9a65a')
+    return m
+
 # ---------------------------------------------------------------- pessoas (pixel art 2D)
 PESSOA = {
     'acena': ["s.....s", "s.hhh.s", "s.sos.s", "sCCCCCs", ".CCcCC.", ".CcccC.", "..PPP..", "..P.P..", "..P.P..", ".kk.kk."],
@@ -981,6 +1157,29 @@ def main():
         for quadro, nome in enumerate(('parada', 'acena')):
             img, ax, ay = pessoa(PESSOA[nome], pele, '#f0c22e', '#e0702a')
             sprites.append((f'tecnico_{i}_{quadro}', img, ax, ay))
+    # Fase 5
+    add('escorpiao_0', escorpiao(0))
+    add('escorpiao_1', escorpiao(1))
+    add('verme_cab', verme_cab())
+    add('verme_seg', verme_seg())
+    add('abutre_0', abutre(0))
+    add('abutre_1', abutre(1))
+    add('espelho', espelho())
+    add('carreta', carreta())
+    add('moinho', moinho())
+    add('poco', poco())
+    add('cranio', cranio())
+    add('vermerei_0', vermerei(False), ruido=.02)
+    add('vermerei_1', vermerei(True), ruido=.02)
+    add('reiseg', reiseg(), ruido=.02)
+    for v in range(2):
+        add(f'tenda_{v}', tenda(v))
+        add(f'cacto_{v}', cacto(v))
+        add(f'mesa_{v}', mesa(v))
+    for i, pele in enumerate(PELES[1:]):
+        for quadro, nome in enumerate(('parada', 'acena')):
+            img, ax, ay = pessoa(PESSOA[nome], pele, '#c9a25a', '#e0cfa0')
+            sprites.append((f'explorador_{i}_{quadro}', img, ax, ay))
     # Fase 4
     add('aranha_0', aranha(0))
     add('aranha_1', aranha(1))
