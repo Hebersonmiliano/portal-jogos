@@ -29,15 +29,18 @@ func _run() -> void:
 	fighter.vertical_speed = 20.0
 	fighter.combo.request_aerial()
 	var start_x: float = fighter.position.x
+	# CharacterBody2D uses idle delta for movement outside a physics frame.
 	for i in range(4):
-		fighter._physics_process(1.0 / 60.0)
+		await physics_frame
+		fighter._physics_process(fighter.get_physics_process_delta_time())
 	check(fighter.position.x > start_x and fighter.height > 0, "aerial advances without suspending gravity")
 	check(victim.health.current == 18, "live aerial damage")
 	check(lab.impact_fx.bursts.size() == 1, "impact signal creates effect")
 	fighter.hitstop_ticks = 0
 	fighter.height = 1.0
 	fighter.vertical_speed = -200.0
-	fighter._physics_process(1.0 / 60.0)
+	await physics_frame
+	fighter._physics_process(fighter.get_physics_process_delta_time())
 	check(fighter.height == 0.0 and not fighter.combo.busy(), "landing cancels aerial")
 	lab.queue_free()
 	await process_frame

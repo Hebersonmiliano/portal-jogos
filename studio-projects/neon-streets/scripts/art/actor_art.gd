@@ -2,6 +2,12 @@ extends RefCounted
 # Imported SVG atlases rasterized by Godot, nearest filtering at 1:1 logical size.
 const City = preload("res://scripts/art/night_city.gd")
 const WALK_ATLAS = preload("res://assets/characters/walk-m36.png")
+const MOTION_ATLAS = preload("res://assets/characters/motion-m37.png")
+const RUN_FIRST := 62
+const RUN_LAST := 69
+const HERO_ATTACK_ROWS := [12, 24, 28, 32]
+const GUARD_POSES := [8, 10, 11, 9]
+const BRAWLER_GUARD_POSES := [16, 17, 18, 19]
 const PRODUCTION = preload("res://assets/characters/raster-m34.png")
 const RASTER = preload("res://assets/characters/raster-preview.png")
 const RASTER_CELL := 96
@@ -128,26 +134,53 @@ static func pose_scale(frame: int) -> Vector2:
 		return Vector2(1.0, [1.0, 1.008, 1.016, 1.008][frame])
 	return Vector2.ONE
 
+# The intermediate pose IDs come from attack_detailed. The active interval
+# holds the extended pose; damage and hitstop still come from the fighter.
+static func motion_cell(frame: int, enemy: bool) -> int:
+	if frame >= 0 and frame < 4:
+		return BRAWLER_GUARD_POSES[frame] if enemy else GUARD_POSES[frame]
+	if not enemy and frame >= RUN_FIRST and frame <= RUN_LAST:
+		return frame - RUN_FIRST
+	var first_id := 44 if frame >= 44 else 15
+	if frame < first_id or frame >= first_id + 18:
+		return -1
+	var index := floori(float(frame - first_id) / 3.0)
+	if (enemy and index != 0) or index >= HERO_ATTACK_ROWS.size():
+		return -1
+	var base: int = 20 if enemy else HERO_ATTACK_ROWS[index]
+	var phase := (frame - first_id) % 3
+	match phase:
+		0:
+			return base + int(first_id == 44)
+		1:
+			return base + 2
+		_:
+			return base + 3 if first_id == 15 else base
+
+static func motion_region(cell: int) -> Rect2:
+	return Rect2((cell % 4) * RASTER_CELL, floori(float(cell) / 4.0) * RASTER_CELL, RASTER_CELL, RASTER_CELL)
+
 static func paint(actor: Node2D, texture: Texture2D, frame: int, facing: float, elevation: float, flash: bool = false) -> void:
 	# Shadow stays attached to the physics plane, shrinking with height.
 	var shadow_scale := clampf(1.0 - elevation / 250.0, 0.55, 1.0)
 	actor.draw_set_transform(Vector2.ZERO, 0.0, Vector2(shadow_scale, 0.28 * shadow_scale))
 	actor.draw_circle(Vector2.ZERO, 26, Color(0.015, 0.02, 0.035, 0.58))
 	actor.draw_circle(Vector2.ZERO, 17, Color(0.005, 0.01, 0.02, 0.28))
-	var raster := production_frame(frame, texture == BRAWLER)
-	var walking := frame >= 4 and frame <= 11
-	var motion := Vector2.ZERO if walking else pose_offset(frame)
-	var scale := pose_scale(frame)
-	actor.draw_set_transform(Vector2(0, -roundf(elevation)) + motion, 0.0, Vector2(facing * scale.x, scale.y))
+	var enemy := texture == BRAWLER
+	var motion := motion_cell(frame, enemy)
 	var tint := City.light_tint(actor.global_position.x)
 	if flash:
-		tint = tint * Color(1.25, 1.12, 1.12)
-	# Use one cached atlas texture. Draw a dark silhouette outline from the same cell
-	# via four one-pixel logical offsets; the final full-color pass hides its interior.
+		tint *= Color(1.25, 1.12, 1.12)
+	actor.draw_set_transform(Vector2(0, -roundf(elevation)), 0.0, Vector2(facing, 1.0))
 	var dest := Rect2(-PIVOT, Vector2(CELL, CELL))
-	var atlas: Texture2D = WALK_ATLAS if walking else PRODUCTION
-	var src := walk_region(frame, texture == BRAWLER) if walking else production_region(raster)
-	for offset in [Vector2(-2, 0), Vector2(2, 0), Vector2(0, -2), Vector2(0, 2)]:
-		actor.draw_texture_rect_region(atlas, Rect2(dest.position + offset, dest.size), src, Color(0.14, 0.13, 0.20, 0.82))
-	actor.draw_texture_rect_region(atlas, dest, src, tint)
+	if motion >= 0:
+		# The new atlas carries its own dark edge, so it needs one sprite draw.
+		actor.draw_texture_rect_region(MOTION_ATLAS, dest, motion_region(motion), tint)
+	else:
+		var walking := frame >= 4 and frame <= 11
+		var atlas: Texture2D = WALK_ATLAS if walking else PRODUCTION
+		var src := walk_region(frame, enemy) if walking else production_region(production_frame(frame, enemy))
+		for offset in [Vector2(-2, 0), Vector2(2, 0), Vector2(0, -2), Vector2(0, 2)]:
+			actor.draw_texture_rect_region(atlas, Rect2(dest.position + offset, dest.size), src, Color(0.14, 0.13, 0.20, 0.82))
+		actor.draw_texture_rect_region(atlas, dest, src, tint)
 	actor.draw_set_transform(Vector2.ZERO)

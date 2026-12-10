@@ -65,6 +65,7 @@ func receive_hit(amount: int, direction: float) -> void:
 	if recovery_state.protected():
 		return
 	if health.apply_damage(amount):
+		reset_ground_gait()
 		release_grab()
 		combo.cancel()
 		hitstop_ticks = 0
@@ -81,12 +82,12 @@ func _physics_process(delta: float) -> void:
 	flash_ticks = maxi(0, flash_ticks - 1)
 	if health.current <= 0:
 		release_grab()
-		velocity = Vector2.ZERO
+		reset_ground_gait()
 		queue_redraw()
 		return
 	if recovery_state.locked():
 		recovery_state.advance()
-		velocity = Vector2.ZERO
+		reset_ground_gait()
 		queue_redraw()
 		return
 	recovery_state.advance()
@@ -98,7 +99,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if stun_ticks > 0:
 		stun_ticks -= 1
-		velocity = Vector2.ZERO
+		reset_ground_gait()
 		var state := Motion.step_jump(Vector2(height, vertical_speed), delta)
 		height = state.x
 		vertical_speed = state.y
@@ -106,12 +107,12 @@ func _physics_process(delta: float) -> void:
 		return
 	if grapple_recovery > 0:
 		grapple_recovery -= 1
-		velocity = Vector2.ZERO
+		reset_ground_gait()
 		queue_redraw()
 		return
 	var held = grapple.target()
 	if is_instance_valid(held):
-		velocity = Vector2.ZERO
+		reset_ground_gait()
 		if held.held_by != self or held.health.current <= 0 or not grapple.advance():
 			release_grab()
 		elif Input.is_action_just_pressed("grab") or Input.is_action_just_pressed("attack"):
@@ -123,7 +124,7 @@ func _physics_process(delta: float) -> void:
 	if grapple.remaining > 0:
 		release_grab()
 	if Input.is_action_just_pressed("grab") and try_grab():
-		velocity = Vector2.ZERO
+		reset_ground_gait()
 		queue_redraw()
 		return
 	if height <= 0.0 and vertical_speed <= 0.0:
@@ -138,7 +139,7 @@ func _physics_process(delta: float) -> void:
 	elif Input.is_action_just_pressed("kick") and height <= 0.0 and vertical_speed <= 0.0:
 		combo.request_kick()
 	if combo.busy():
-		velocity = Vector2.ZERO
+		reset_ground_gait()
 		if combo.index == 4:
 			velocity = Vector2(facing * 180.0, 0.0)
 			move_and_slide()
@@ -147,6 +148,7 @@ func _physics_process(delta: float) -> void:
 			height = aerial_state.x
 			vertical_speed = aerial_state.y
 			if height <= 0.0:
+				velocity = Vector2.ZERO
 				combo.cancel()
 				queue_redraw()
 				return

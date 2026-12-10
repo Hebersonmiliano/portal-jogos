@@ -43,7 +43,7 @@ func _draw() -> void:
 	draw_string(font, Vector2(590, 45), "PORTAL PIXEL STUDIO", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#67e8f9"))
 	draw_string(font, Vector2(590, 72), options, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#cbd5e1"))
 	draw_rect(Rect2(12, 508, 936, 26), Color(0.035, 0.055, 0.10, 0.92))
-	draw_string(font, Vector2(23, 525), "WASD mover  |  J soco  |  K salto  |  U chute  |  L especial  |  E agarrar  |  R reiniciar", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#e2e8f0"))
+	draw_string(font, Vector2(23, 525), "WASD mover  |  Shift/L3 correr  |  J soco  |  K salto  |  U chute  |  L especial  |  E agarrar  |  R reiniciar", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#e2e8f0"))
 	if not result.is_empty():
 		draw_rect(Rect2(230, 200, 500, 76), Color(0.025, 0.04, 0.08, 0.95))
 		draw_string(font, Vector2(240, 231), result, HORIZONTAL_ALIGNMENT_CENTER, 480, 24, Color("#ffb341"))

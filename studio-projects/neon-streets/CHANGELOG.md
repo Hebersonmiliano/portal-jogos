@@ -107,3 +107,11 @@ M3.6 — caminhada raster e skyline independente. Atlas PNG RGBA 384×384, 16 no
 
 ### Evidência M3.6
 Distribuição confirmada 0.3.6-alpha: 235/235 verificações automatizadas aprovadas (219 + 16), importação, smoke, captura gráfica e exportações Windows/Web aprovadas. Build 7fc95e70b7094cc3f1f7225a68d04d919bb1e4cc, execução https://github.com/Hebersonmiliano/portal-jogos/actions/runs/47928804315. Artefatos Windows 16109545462 (34.975.009 bytes), Web 16107983267 (10.494.828 bytes), prévia 16108942795 (2.389.220 bytes); Godot editável 16108177872, execução 47928804200, 476.966 bytes. ZIPs Windows, editor e prévia baixados, CRC sem erros; BUILD.txt confirma versão/commit/Godot 4.4.1. Capturas de guarda e caminhada inspecionadas; atlas novo visível na arena. Julgamento de fluidez, consistência entre guarda/ataque e caminhada, contato dos pés, profiling e playtest manual pendentes. Dois planos compostos com recorte de skyline repetido, não três camadas originais completas.
+
+## 0.3.7-alpha — M3.7 (2026-12-10)
+
+- Corrida Shift/L3, aceleração progressiva e troca de cadência nas fases de apoio. Parada, reversão e combate sincronizam a pose com o deslocamento efetivo.
+- Atlas raster original com 36 poses para corrida, guardas, três socos e chute do herói, e soco do brigão. A textura usa uma passagem de desenho por sprite para as novas poses.
+- Plano original de telhados com parallax independente. A máscara limita a amostragem dos fundos e a gradação modera os reflexos na faixa jogável.
+- Godot Steam 4.7.2 local executou 273/273 verificações, dois smokes, capturas OpenGL e exportações Windows/Web. A abertura do EXE e do Web em Chrome foi verificada.
+- Comparação gráfica curta registrada no GDD e no QA. Avaliação humana de movimento, acabamento, áudio, controle físico e sessão longa pendente.
