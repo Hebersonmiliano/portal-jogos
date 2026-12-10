@@ -1,8 +1,8 @@
 # GDD — Hélice de Aço
 
-**Versão do documento:** 0.16
+**Versão do documento:** 0.17
 
-**Versão do jogo:** 0.8.4
+**Versão do jogo:** 0.9.0
 
 **Data:** 10 de dezembro de 2026
 
@@ -303,6 +303,20 @@ Liberada ao terminar a Fase 2.
 - Parado colado numa torre-espelho, sem atirar: perde quase toda a blindagem em 12 s (parecido com o campo de escudos da Fase 4).
 - A fase foi jogada até a vitória por simulação, sem erros.
 
+## 9f. Conteúdo da versão 0.9 — Fase 6: Geleira Polar
+
+Ilha de neve no extremo norte, seguindo o sinal que o Núcleo mandou. Lago congelado no meio, geleira azul ao norte, pinheiros nevados, iglus, a Estação Aurora (prédio laranja dos cientistas) e icebergs boiando no mar escuro. Neve cai o tempo todo na tela.
+
+**Mecânica da fase: frio no rotor.** Um termômetro aparece abaixo dos objetivos. Voando longe dos mastros aquecedores (laranja, com um círculo quente no chão) ele sobe; perto deles ou pousado na base ele desce rápido. Bolas de gelo dos criocanhões e o sopro do chefe também esfriam. Com o termômetro cheio o rotor congela e o helicóptero fica com 55% da velocidade até esquentar.
+
+**Aliados no campo.** Três patrulheiros estão presos em blocos de gelo que só quebram com foguete ou míssil. Soltos, eles andam de motoneve laranja: atacam o robô mais perto (até 8,5 de distância) e, sem robôs por perto, seguem o helicóptero. Os robôs atiram neles quando estão mais perto deles do que do helicóptero. Eles se consertam devagar sem inimigos perto e rápido na base. O objetivo opcional "Equipe inteira" pede que nenhum seja derrubado.
+
+**Legião Glacial:** pinguins-robô (perseguem a sombra do helicóptero), morsas-tanque (3 pingentes em leque), corujas-drone (bando de 3) e criocanhões (objetivo, 4; bolas de gelo que esfriam o rotor).
+
+**Objetivos:** soltar os 3 patrulheiros, desligar os 4 criocanhões, levar 5 cientistas para a base e vencer o **Urso-Glacial**, que sai da geleira. Ele anda atrás do helicóptero e alterna sopro gelado em cone (aviso amarelo, depois jato azul que segue devagar), patada (círculo vermelho; dano e um anel de pingentes) e chamado de pinguins. Com metade da vida fica furioso: mais rápido e com mais pingentes.
+
+**Música:** Lá menor a 96 bpm, com sinos (onda quadrada duas oitavas acima) e som ambiente de vento.
+
 ## 10. Progressão e metajogo
 
 ### História, curiosidades e controle (versão 0.8.4)
@@ -530,6 +544,7 @@ Depois das 8 fases: polimento a partir do que os jogadores disserem, revisão de
 
 ## 20. Histórico do documento
 
+- **0.17 (10 de dezembro de 2026):** Fase 6, Geleira Polar, com frio no rotor, patrulheiros aliados e o chefe Urso-Glacial (versão 0.9.0 do jogo, seção 9f).
 - **0.16 (10 de dezembro de 2026):** quadrinhos, curiosidades e controle de videogame (versão 0.8.4 do jogo, seção 10).
 - **0.15 (10 de dezembro de 2026):** troféus, desafio do dia e três melhorias novas na Oficina (versão 0.8.3 do jogo, seção 10).
 - **0.14 (10 de dezembro de 2026):** bomba d'água e modo difícil com platina (versão 0.8.2 do jogo, seção 10).
