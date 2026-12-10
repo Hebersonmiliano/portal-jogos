@@ -112,11 +112,11 @@ button:focus-visible{outline:2px solid var(--tinta);outline-offset:3px}
   <div id="overlay"><div class="card" id="card"></div></div>
 </div>
 
-<script src="sprites.js?v=0.11.0"></script>
+<script src="sprites.js?v=0.12.0"></script>
 <script>
 'use strict';
 // ===================== Constantes e utilidades =====================
-const VERSAO='0.11.0', SAVE='heliceDeAco.v1';
+const VERSAO='0.12.0', SAVE='heliceDeAco.v1';
 let FASE='ilha-do-farol';
 const ORDEM=['ilha-do-farol','estreito-dos-barcos','usina-geotermica','o-nucleo','canion-das-dunas','geleira-polar','pantano-das-tempestades','cidadela-das-nuvens'];
 let N=64;const TAM_MAPA={'cidadela-das-nuvens':96};
@@ -298,6 +298,7 @@ const isLand=(x,y)=>tile(Math.floor(x),Math.floor(y))!==MAR;
 const gz=(x,y)=>isLand(x,y)?LIFT:0;
 let BASE={x:32,y:53};
 // Fase 8: ilhas do céu [x, y, raio] e pontes de corrente [x1, y1, x2, y2]
+let ATO8=1; // ato da Fase 8 que está sendo jogado (o progresso fica em save.atos)
 const ILHAS8=[[48,85,7.5],[48,46,10.5],[78,68,6],[20,46,6],[79,38,6],[26,20,6.5],[71,16,5],[30,66,3.2],[64,58,3],[34,31,2.6],[62,27,2.8],[11,66,3],[88,52,2.6],[60,77,2.6]];
 const PONTES8=[[48,78,48,57],[30,69,42,80],[57,52,73,64],[38,46,26,46],[58,43,73,39],[40,38,31,25],[55,37,67,20]];
 const CARAVANA=[[20,46],[20,28],[30,22],[44,26],[46,40],[34,46]]; // estrada em laço da caravana (Fase 5)
@@ -351,10 +352,12 @@ function gerarMapa(fid){
       let land=false;
       for(const[cx,cy,rr]of ILHAS8){const a=Math.atan2(y-cy,x-cx),R0=rr*(1+.12*Math.sin(3*a+cx)+.08*Math.sin(5*a+cy))+(n-.5)*1.6;if(dist(x,y,cx,cy)<R0)land=true}
       for(const[a,b,c,d]of PONTES8)if(segDist(x,y,a,b,c,d)<.62)land=true;
+      const cid=x>84.5&&y>84.5&&dist(x,y,90,90)<6.4+(n-.5)*1.4;if(cid)land=true;
       map[j*N+i]=land?GRAMA:MAR;varia[j*N+i]=r();
       if(land&&n<.24)map[j*N+i]=ROCHA;
       if(land&&dist(x,y,48,46)<6.5)map[j*N+i]=CONCRETO;
       if(land&&dist(x,y,48,86)<2.2)map[j*N+i]=CONCRETO;
+      if(cid)map[j*N+i]=n<.36?ROCHA:CONCRETO;
     }else if(pant){
       // Pântano: terra baixa cortada por canais escuros, uma lagoa a leste e o píer da base ao sul
       const a=Math.atan2(y-31,x-32),R0=22.5+1.5*Math.sin(3*a+2)+1.2*Math.sin(6*a)+(n-.5)*4;
@@ -412,6 +415,7 @@ function gerarMapa(fid){
     estrada([[32.5,53],[32,40],[23,31],[16,23]]);estrada([[32,40],[43,34],[47,22]]);estrada([[23,31],[28,19]]);
   }else if(ceu){
     for(const[a,b,c,d]of PONTES8)estrada([[a,b],[c,d]]);
+    estrada([[85,90.5],[95,90.5]]);estrada([[90.5,85],[90.5,95]]);
   }else if(pant){
     estrada([[32.5,53],[32,43],[22,37],[15,32]]);estrada([[32,43],[37,35],[33,27],[24,17]]);
   }else if(dunas){
@@ -730,6 +734,7 @@ const TIPOS={
   // Robôs do céu e o Ato 1 da Cidadela (só na Fase 8)
   dirigivel:{hp:260,r:1.2,pts:0,aliado:1,ar:1},
   ilhota:{hp:999,r:1.5,pts:0,imune:1},
+  canhaoaliado:{hp:999,r:1,pts:0,imune:1,aliado:1},
   gaiola:{hp:30,r:.6,pts:0,alvo:1},
   balaomina:{hp:12,r:.5,pts:60,inimigo:1,ar:1},
   gaviaoferro:{hp:30,r:.5,pts:150,inimigo:1,ar:1},
@@ -738,7 +743,7 @@ const TIPOS={
   carreta:{hp:90,r:.8,pts:400,alvo:1,inimigo:1,forte:1},
   vermerei:{hp:900,r:2,pts:7000,inimigo:1,forte:1},
 };
-const NOME_ITEM={gaiola:'Gaiola resgatada',galao:'Combustível +35',muni:'Munição',kit:'Blindagem +30',pessoa:'Morador a bordo',emp:'Carga EMP'};
+const NOME_ITEM={gaiola:'Gaiola resgatada',bateria:'Bateria',galao:'Combustível +35',muni:'Munição',kit:'Blindagem +30',pessoa:'Morador a bordo',emp:'Carga EMP'};
 
 let G=null,h=null,anim=0;
 const want={roc:false,mis:false,winch:false};
@@ -758,7 +763,7 @@ function novaFase(estado){
   const f=FA();
   G={t:0,state:estado||'jogo',score:0,lives:3,livesLost:0,delivered:0,housesLost:0,ents:[],items:[],ps:[],es:[],fx:[],decor:[],agua:[],
      msgs:[],msg:null,dica:null,dicaT:0,dicasVistas:{},dicasFila:[],dicaFixa:false,banner:null,zonasVistas:{},marcas:[],bossMetade:false,shake:0,deathT:0,winT:0,perdaT:0,mapa:false,bossSpawned:false,boss:null,gerador:null,balsa:null,lowFuelAvisado:false,erup:[],valvulas:[],alarmes:0,servidores:[],aneis:[],desemb:[],tempT:0,tempestade:false,
-     obj:f.objetivos(),des:estado==='jogo'?DES_PROX:null,gelados:0,frio:0,raios:[],raioT:5,precisam:10,perfeito:true,gaiolasOk:0};
+     obj:f.objetivos(),des:estado==='jogo'?DES_PROX:null,gelados:0,frio:0,raios:[],raioT:5,precisam:10,perfeito:true,gaiolasOk:0,baixo:false,baixoEntregues:0,escudoCaiu:false,disparo:null,vento:null,canhao:null,ondaT:40};
   h={x:BASE.x,y:BASE.y,vx:0,vy:0,a:-3*Math.PI/4,z:8,armor:100,fuel:100,gun:400,roc:ROCM(),mis:MISM(),agua:AGUAM(),aboard:[],winch:0,wLen:0,wT:0,wTarget:null,
      cdGun:0,cdRoc:0,cdMis:0,emerg:0,vivo:true,inv:0,landed:true,rotor:0,dmgFlash:0,smokeT:0};
   f.montar();G.dificil0=save.dificil;
@@ -1297,75 +1302,91 @@ const FASES={
     vitoria:{tag:'O pântano foi libertado',salvos:'Ribeirinhos salvos',estrela3:'Menos de 12 minutos e o Gavião nunca derrubado'},
   },
   'cidadela-das-nuvens':{n:8,nome:'Cidadela das Nuvens',base:{x:48.5,y:86.5},resgate:10,resgateNome:'Aeronautas',ceu:true,emObras:true,
-    resumo:'Ato 1 de 3, no céu: proteja o dirigível Esperança, pouse na ilha que está caindo e salve quem está nas gaiolas.',
+    get resumo(){return ATO8===1?'Ato 1 de 3, no céu: proteja o dirigível Esperança, pouse na ilha que está caindo e salve quem está nas gaiolas.':'Ato 2 de 3: carregue o canhão aliado, voe pelos anéis de vento e desça abaixo das nuvens para salvar a cidade de baixo.'},
     flora:{grama:'cerejeira',rocha:'cristalceu',areia:'cristalceu',dg:.06,dr:.05,da:.025},
-    decorFixa:[{k:'hangar',x:51.6,y:85.6,livre:2.2},{k:'doca',x:43,y:83.5,livre:1.6},{k:'posto',x:64,y:58,livre:1.6},{k:'posto',x:60,y:77,livre:1.6},{k:'posto',x:30,y:66,livre:1.6},{k:'cidadela',x:48,y:46,livre:9}],
-    objetivos:()=>({escolta:{nome:'Escoltar o dirigível',desc:'Proteja o dirigível Esperança até a doca, ao lado da base. Ele espera quando tem robô perto.',done:false},
+    decorFixa:[{k:'hangar',x:51.6,y:85.6,livre:2.2},{k:'doca',x:43,y:83.5,livre:1.6},{k:'posto',x:64,y:58,livre:1.6},{k:'posto',x:60,y:77,livre:1.6},{k:'posto',x:30,y:66,livre:1.6},{k:'cidadela',x:48,y:46,livre:9},
+      {k:'buraco',x:65.5,y:9.5,livre:1.5},{k:'subida',x:90.5,y:90.5,livre:1.8},{k:'casaantiga',x:87.6,y:87.8,livre:1.8},{k:'casaantiga',x:93,y:87.6,livre:1.8},{k:'casaantiga',x:87.6,y:93,livre:1.8},{k:'torreantiga',x:93,y:93,livre:1.6}],
+    objetivos:()=>ATO8===1?{escolta:{nome:'Escoltar o dirigível',desc:'Proteja o dirigível Esperança até a doca, ao lado da base. Ele espera quando tem robô perto.',done:false},
           ilha:{nome:'A ilha que cai',desc:'Uma ilhota está afundando nas nuvens. Pouse no heliponto dela e todos embarcam de uma vez.',done:false},
           gaiolas:{nome:'Gaiolas penduradas',desc:'Quebre as correntes das 3 gaiolas e pegue cada uma com o guincho antes que caia.',done:false},
           entregar:{nome:'Todos na base',desc:'Leve todos os aeronautas resgatados até a base H.',done:false},
-          chefe:{nome:'Fim do Ato 1',desc:'Os Atos 2 e 3 chegam nas próximas versões.',done:false},
-          semDanos:{nome:'Resgate perfeito',desc:'Ninguém precisa de paraquedas e o dirigível chega com mais da metade da vida.',done:true,opcional:true}}),
+          chefe:{nome:'Fim do Ato 1',desc:'O Ato 2 começa logo em seguida, e o jogo guarda o progresso.',done:false},
+          semDanos:{nome:'Resgate perfeito',desc:'Ninguém precisa de paraquedas e o dirigível chega com mais da metade da vida.',done:true,opcional:true}}
+      :{canhao:{nome:'Carregar o canhão',desc:'Pegue as 3 baterias na Ilha das Baterias, a oeste, e leve uma de cada vez até o canhão aliado.',done:false},
+          vento:{nome:'Anéis de vento',desc:'Passe pelos 6 anéis de vento, na ordem, antes de o tempo acabar.',done:false},
+          cidade:{nome:'Cidade de baixo',desc:'Desça pelo buraco nas nuvens, ao norte, e traga os 4 moradores da cidade de baixo até a base.',done:false},
+          chefe:{nome:'Derrubar o escudo',desc:'Com tudo pronto, o canhão aliado atira na Cidadela.',done:false},
+          semDanos:{nome:'Aliados inteiros',desc:'Nenhum patrulheiro e nem o Gavião podem ser derrubados.',done:true,opcional:true}},
     montar(){
-      const T=(x,y)=>pontoPerto(x,y,false),V=(x,y)=>pontoPerto(x,y,true);
-      add('dirigivel',4,61,{st:'espera',z:ALT+8,a:0,wi:0,rota:[[13,61],[22,59],[29,61.5],[36,70],[41,78],[43.3,82.4]]});
-      {const[sx,sy]=T(18,80);add('ilhota',18,80,{st:'parada',z:0,pessoas:4,pouso:0,sx,sy})}
-      [[78,75],[85,68.5],[83.5,73.5]].forEach(([x,y])=>{const[gx,gy]=V(x,y),[ax,ay]=T(gx,gy);add('gaiola',gx,gy,{ax,ay})});
-      [[11,66],[31,64.5],[74,64],[82,71],[88,52],[34,31],[62,27]].forEach(([x,y])=>add('torrecanhao',...T(x,y)));
-      [[18,58],[25,64],[33,73],[39,74],[72,62],[86,63],[70,74],[56,70],[24,76]].forEach(([x,y])=>add('balaomina',...V(x,y)));
-      [[20,74],[26,86],[70,60],[88,76]].forEach(([x,y])=>add('gaviaoferro',x,y));
-      [[76,61],[80,77],[62,30],[36,36],[58,54]].forEach(([x,y])=>add('engrenagem',x,y,{oa:R()*TAU}));
-      [[31,67.5],[11,65],[78,64],[62,26],[47,79]].forEach(([x,y])=>item('galao',...T(x,y)));
-      [[29.5,65],[76,70],[52,80]].forEach(([x,y])=>item('muni',...T(x,y)));
-      [[10,67],[80,67],[60.5,78]].forEach(([x,y])=>item('kit',...T(x,y)));
+      const T=(x,y)=>pontoPerto(x,y,false);
+      [[31,67.5],[11,65],[78,64],[62,26],[47,79],[21,43]].forEach(([x,y])=>item('galao',...T(x,y)));
+      [[29.5,65],[76,70],[52,80],[27,18]].forEach(([x,y])=>item('muni',...T(x,y)));
+      [[10,67],[80,67],[60.5,78],[36,33]].forEach(([x,y])=>item('kit',...T(x,y)));
+      if(ATO8===1)montarAto1_8();
+      else{add('dirigivel',43.3,82.4,{st:'doca',z:40,a:0,wi:6,rota:[]});montarAto2_8()}
     },
     tick(dt){
-      // postos de combustível no meio do caminho
       const sp=Math.hypot(h.vx,h.vy);
+      // postos de combustível no meio do caminho
       for(const q of FA().decorFixa)if(q.k==='posto'&&h.vivo&&dist(h.x,h.y,q.x,q.y)<1.4&&sp<1.6){h.fuel=Math.min(100,h.fuel+14*dt);h.emerg=0;q.enche=.2;if(h.fuel<99)dica('posto','Posto de combustível: fique parado em cima dele para encher o tanque.')}
-      // o escudo da Cidadela empurra o helicóptero para fora (ele cai no Ato 2)
+      // o escudo da Cidadela empurra o helicóptero para fora até o canhão derrubar
       const dc=dist(h.x,h.y,48,46);
-      if(h.vivo&&dc<10.2){const k=10.2/Math.max(.1,dc);h.x=48+(h.x-48)*k;h.y=46+(h.y-46)*k;h.vx*=-.3;h.vy*=-.3;
-        if(!G.escAviso||G.t-G.escAviso>3){G.escAviso=G.t;SOM.tink();aviso('O escudo da Cidadela está ligado. Ele só cai no Ato 2.')}}
-      // gaiolas caindo depois que a corrente quebra
-      for(const it of G.items)if(it.k==='gaiola'){it.z-=(save.facil?3.5:save.dificil?6:5)*dt;
-        if(it.z<-110){it.perdida=true;G.gaiolasOk++;G.precisam-=2;G.perfeito=false;G.obj.semDanos.done=false;radio('Base: A gaiola sumiu nas nuvens... ainda bem que eles abriram paraquedas! Mas foi por pouco.',4)}}
-      G.items=G.items.filter(i=>!i.perdida);
-      const D=G.ents.find(e=>e.k==='dirigivel');if(D&&D.st==='voa'&&D.longe)dica('perto','A Esperança espera você chegar perto. Volte para junto do dirigível!');
+      if(h.vivo&&!G.escudoCaiu&&dc<10.2){const k=10.2/Math.max(.1,dc);h.x=48+(h.x-48)*k;h.y=46+(h.y-46)*k;h.vx*=-.3;h.vy*=-.3;
+        if(!G.escAviso||G.t-G.escAviso>3){G.escAviso=G.t;SOM.tink();aviso(ATO8===1?'O escudo da Cidadela está ligado. Ele só cai no Ato 2.':'O escudo está ligado. O canhão aliado vai derrubar ele.')}}
+      // a cidade de baixo fica separada do céu por um mar de nuvens
+      if(G.baixo&&h.x+h.y<166)G.baixo=false;
+      if(G.baixo){h.x=clamp(h.x,84.6,95.4);h.y=clamp(h.y,84.6,95.4)}
+      else if(h.x+h.y>157){const k=(h.x+h.y-157)/2;h.x-=k;h.y-=k;if(h.vx+h.vy>0){h.vx*=.5;h.vy*=.5}}
+      if(ATO8===1){
+        // gaiolas caindo depois que a corrente quebra
+        for(const it of G.items)if(it.k==='gaiola'){it.z-=(save.facil?3.5:save.dificil?6:5)*dt;
+          if(it.z<-110){it.perdida=true;G.gaiolasOk++;G.precisam-=2;G.perfeito=false;G.obj.semDanos.done=false;radio('Base: A gaiola sumiu nas nuvens... ainda bem que eles abriram paraquedas! Mas foi por pouco.',4)}}
+        G.items=G.items.filter(i=>!i.perdida);
+        const D=G.ents.find(e=>e.k==='dirigivel');if(D&&D.st==='voa'&&D.longe)dica('perto','A Esperança espera você chegar perto. Volte para junto do dirigível!');
+      }else tickAto2_8(dt,sp);
     },
     checar(O){
-      if(!O.gaiolas.done&&G.gaiolasOk>=3)completar('gaiolas');
-      if(!O.entregar.done&&O.ilha.done&&O.gaiolas.done&&!h.aboard.length&&G.delivered>=G.precisam)completar('entregar');
-      return O.escolta.done&&O.ilha.done&&O.gaiolas.done&&O.entregar.done;
+      if(ATO8===1){
+        if(!O.gaiolas.done&&G.gaiolasOk>=3)completar('gaiolas');
+        if(!O.entregar.done&&O.ilha.done&&O.gaiolas.done&&!h.aboard.length&&G.delivered>=G.precisam)completar('entregar');
+        return O.escolta.done&&O.ilha.done&&O.gaiolas.done&&O.entregar.done}
+      if(!O.canhao.done&&G.canhao&&G.canhao.cargas>=3)completar('canhao');
+      if(!O.cidade.done&&G.baixoEntregues>=4)completar('cidade');
+      return O.canhao.done&&O.vento.done&&O.cidade.done;
     },
     alvos(O,c){
-      if(!O.escolta.done)for(const e of G.ents)if(e.k==='dirigivel'&&e.alive)c.push(e);
-      if(!O.ilha.done)for(const e of G.ents)if(e.k==='ilhota'&&e.pessoas>0)c.push(e);
-      if(!O.gaiolas.done){for(const e of G.ents)if(e.k==='gaiola'&&e.alive)c.push(e);for(const i of G.items)if(i.k==='gaiola')c.push(i)}
-      if(h.aboard.length>=3||(h.aboard.length&&O.ilha.done&&O.gaiolas.done))c.push(baseAlvo());
+      if(ATO8===1){
+        if(!O.escolta.done)for(const e of G.ents)if(e.k==='dirigivel'&&e.alive)c.push(e);
+        if(!O.ilha.done)for(const e of G.ents)if(e.k==='ilhota'&&e.pessoas>0)c.push(e);
+        if(!O.gaiolas.done){for(const e of G.ents)if(e.k==='gaiola'&&e.alive)c.push(e);for(const i of G.items)if(i.k==='gaiola')c.push(i)}
+        if(h.aboard.length>=3||(h.aboard.length&&O.ilha.done&&O.gaiolas.done))c.push(baseAlvo());return}
+      const B=FA().decorFixa.find(q=>q.k==='buraco'),S=FA().decorFixa.find(q=>q.k==='subida'),resta=G.items.some(i=>i.k==='pessoa'&&i.baixo);
+      if(G.baixo){if(h.aboard.length>=3||!resta)c.push(S);else for(const i of G.items)if(i.k==='pessoa'&&i.baixo)c.push(i);return}
+      if(!O.canhao.done){if(h.carga&&h.carga.k==='bateria')c.push(G.canhao);else for(const i of G.items)if(i.k==='bateria')c.push(i)}
+      if(!O.vento.done&&G.vento){const p=G.vento.pts[G.vento.i];c.push({x:p[0],y:p[1]})}
+      if(!O.cidade.done){if(h.aboard.some(p=>p.baixo))c.push(baseAlvo());else if(resta)c.push(B)}
     },
-    hud(O){const D=G.ents.find(e=>e.k==='dirigivel'),ng=G.gaiolasOk;
-      return[[O.escolta.done,O.escolta.done?'Dirigível na doca':`Dirigível ${D&&D.alive?Math.round(D.hp/D.max*100):0}%`],[O.ilha.done,'A ilha que cai'],[O.gaiolas.done,`Gaiolas ${ng}/3`],
-        [O.entregar.done,`Aeronautas ${Math.min(G.precisam,G.delivered)}/${G.precisam}`+(h.aboard.length&&!O.entregar.done?` (+${h.aboard.length})`:'')],[O.chefe.done,'Ato 1 de 3']]},
-    painel:()=>`AERONAUTAS ${Math.min(G.precisam,G.delivered)}/${G.precisam}`,
+    hud(O){
+      if(ATO8===1){const D=G.ents.find(e=>e.k==='dirigivel'),ng=G.gaiolasOk;
+        return[[O.escolta.done,O.escolta.done?'Dirigível na doca':`Dirigível ${D&&D.alive?Math.round(D.hp/D.max*100):0}%`],[O.ilha.done,'A ilha que cai'],[O.gaiolas.done,`Gaiolas ${ng}/3`],
+          [O.entregar.done,`Aeronautas ${Math.min(G.precisam,G.delivered)}/${G.precisam}`+(h.aboard.length&&!O.entregar.done?` (+${h.aboard.length})`:'')],[O.chefe.done,'Ato 1 de 3']]}
+      const C=G.canhao,A=G.vento,nb=h.aboard.filter(p=>p.baixo).length;
+      return[[O.canhao.done,`Baterias ${C?C.cargas:0}/3`+(h.carga&&h.carga.k==='bateria'?' (levando)':'')],[O.vento.done,`Anéis de vento ${A?A.i:0}/6`+(A&&A.ativo?` · ${Math.ceil(A.t)}s`:'')],
+        [O.cidade.done,`Cidade de baixo ${Math.min(4,G.baixoEntregues)}/4`+(nb&&!O.cidade.done?` (+${nb})`:'')],[O.chefe.done,'Derrubar o escudo · Ato 2 de 3']]},
+    painel:()=>ATO8===1?`AERONAUTAS ${Math.min(G.precisam,G.delivered)}/${G.precisam}`:`MORADORES ${Math.min(4,G.baixoEntregues)}/4`,
     chefe(){
-      // Ato 1 não tem chefe: termina aqui e guarda que o jogador já pode seguir para o Ato 2
-      G.bossSpawned=true;G.boss={alive:false,k:'ato'};save.atos=save.atos||{};save.atos[FASE]=Math.max(save.atos[FASE]||1,2);
-      G.banner={txt:'ATO 1 CONCLUÍDO',sub:'A Esperança chegou e todos estão a salvo',t:0};
-      radio('Téo: Conseguimos! A Esperança está na doca e todos estão salvos.',4);
+      if(ATO8===1){iniciarAto2_8();return}
+      // Ato 2: o canhão aliado atira e derruba o escudo da Cidadela
+      G.bossSpawned=true;G.boss={alive:false,k:'ato'};G.disparo=0;save.atos=save.atos||{};save.atos[FASE]=Math.max(save.atos[FASE]||1,3);
+      radio('Base: Canhão carregado, vento aberto e todos a salvo. FOGO!',3);SOM.alarme();
     },
-    zonas:[
-      {id:'rota',nome:'ROTA DO DIRIGÍVEL',sub:'A Esperança vem do oeste',x:10,y:61,r:7,
-       falas:['Téo: Libélula! Estamos aqui! Acompanhe a Esperança até a doca.','Base: Derrube os robôs perto do dirigível. Ele espera quando tem perigo na frente.']},
-      {id:'gaiolas',nome:'ILHA DAS GAIOLAS',sub:'Prisioneiros pendurados',x:79,y:69,r:8,
-       falas:['Aeronauta: Aqui embaixo! Penduraram a gente na beira da ilha!','Base: Atire na corrente e pegue a gaiola com o guincho antes que ela caia nas nuvens.']},
-      {id:'cidadela',nome:'CIDADELA DA LEGIÃO',sub:'Protegida por um escudo',x:48,y:46,r:14,
-       falas:['Iara: Que castelo enorme... e tem um escudo em volta!','Base: Ainda não dá para entrar. Primeiro salve todo mundo.']},
-    ],
-    intro:['Base: Libélula, o último sinal da Legião vem do céu: ilhas flutuando acima das nuvens!','Iara: Uau... e lá no meio tem um castelo de metal.',
-      'Base: O dirigível Esperança vem pelo oeste com nossos amigos. Proteja ele até a doca, ao lado da base.','Base: Esta fase é grande: use os postos de combustível amarelos no caminho!'],
-    fimTexto:'Base: Ato 1 concluído! A Esperança chegou com os amigos. O escudo da Cidadela continua ligado... o Ato 2 vem aí.',
-    vitoria:{tag:'Ato 1 de 3 concluído',salvos:'Aeronautas salvos',estrela3:'Menos de 12 minutos e resgate perfeito'},
+    get zonas(){return ATO8===1?ZONAS8_1:ZONAS8_2},
+    get intro(){return ATO8===1?['Base: Libélula, o último sinal da Legião vem do céu: ilhas flutuando acima das nuvens!','Iara: Uau... e lá no meio tem um castelo de metal.',
+      'Base: O dirigível Esperança vem pelo oeste com nossos amigos. Proteja ele até a doca, ao lado da base.','Base: Esta fase é grande: use os postos de combustível amarelos no caminho!']
+      :['Téo: Os patrulheiros desceram do dirigível para defender as pontes. E eu voo do seu lado no Gavião!','Base: Para derrubar o escudo precisamos de três coisas: o canhão carregado, o caminho de vento aberto e a cidade de baixo salva.',
+      'Base: As baterias estão na ilha a oeste. Leve uma de cada vez até o canhão aliado.','Base: O buraco nas nuvens fica ao norte. Lá embaixo tem uma cidade antiga com moradores presos.']},
+    fimTexto:'Base: O escudo caiu! O portão da Cidadela está aberto... a batalha final, no Ato 3, vem aí.',
+    vitoria:{tag:'Ato 2 de 3 concluído',salvos:'Pessoas salvas',estrela3:'Menos de 12 minutos no Ato 2 e nenhum aliado derrubado'},
   },
 };
 const liberadaSave=fid=>{const i=ORDEM.indexOf(fid);return i<=0||!!save.fases[ORDEM[i-1]]};
@@ -1397,7 +1418,7 @@ function hurt(e,d,explosivo){
   if(!e.alive)return;
   if(e.k==='missil'){e.alive=false;boom(e.x,e.y,e.z,1);return}
   if(e.k==='casa'&&!explosivo)return;
-  if(e.k==='ilhota'||e.k==='dirigivel')return;
+  if(e.k==='ilhota'||e.k==='dirigivel'||e.k==='canhaoaliado')return;
   if((e.k==='urso'||e.k==='garca')&&e.st==='surgir')return;
   if(e.k==='bloco'&&!explosivo){if(anim-(e.tinkT||0)>.25){SOM.tink();e.tinkT=anim;txtFx(e.x,e.y,gz(e.x,e.y)+16,'SÓ FOGUETE','#bfeaff')}dica('bloco','Patrulheiro preso no gelo! Quebre o bloco com foguetes (J) ou mísseis (K).');return}
   if(e.k==='chefe'||e.k==='couracado'){if(e.st==='surgir')return;if(e.st!=='aberto'){d*=e.k==='couracado'?.15:.1;if(anim-(e.tinkT||0)>.15){SOM.tink();e.tinkT=anim;G.fx.push({k:'faisca',x:e.x,y:e.y,z:gz(e.x,e.y)+20,vx:(R()-.5)*3,vy:(R()-.5)*3,vz:30,t:0,max:.4})}}}
@@ -1508,7 +1529,7 @@ function updateHeli(dt){
   if(naBase&&!h.landed){h.landed=true;if(h.aboard.length)SOM.pega()}
   if(!naBase)h.landed=false;
   if(h.landed){
-    if(h.aboard.length){const n=h.aboard.length;G.delivered+=n;G.score+=500*n;save.est.resg+=n;checarConq();gravar();
+    if(h.aboard.length){const n=h.aboard.length;G.delivered+=n;G.baixoEntregues=(G.baixoEntregues||0)+h.aboard.filter(p=>p.baixo).length;G.score+=500*n;save.est.resg+=n;checarConq();gravar();
       const hg=G.decor.find(d=>d.k==='hangar')||{x:BASE.x+2,y:BASE.y};
       h.aboard.forEach((p,i)=>G.desemb.push({k:'pessoa',x:h.x,y:h.y,fase:p.fase||R()*6,equipe:p.equipe,tecnico:p.tecnico,explorador:p.explorador,cientista:p.cientista,ribeirinho:p.ribeirinho,aeronauta:p.aeronauta,roupa:p.roupa,cor:p.cor,
         espera:.4+i*.9,tx:hg.x-.6+i*.35,ty:hg.y+.9,ox:(i-1)*.35,saiu:false,t:0}));h.aboard=[];radio(`Base: ${FA().resgateNome} a salvo! ${Math.min(FA().resgate,G.delivered)}/${FA().resgate}`);checarObjetivos()}
@@ -1540,7 +1561,7 @@ function updateHeli(dt){
   if(h.winch){
     h.wLen=Math.min(1,h.wLen+dt*3);
     if(spd>3.2){h.winch=0;aviso('Guincho recolhido: você acelerou.')}
-    let alvo=null,bd=1.15;for(const it of G.items){if(it.k==='emp'&&h.carga)continue;const d=dist(h.x,h.y,it.x,it.y);if(d<bd){bd=d;alvo=it}}
+    let alvo=null,bd=1.15;for(const it of G.items){if((it.k==='emp'||it.k==='bateria')&&h.carga)continue;const d=dist(h.x,h.y,it.x,it.y);if(d<bd){bd=d;alvo=it}}
     if(alvo!==h.wTarget){h.wTarget=alvo;h.wT=0}
     // ajuda: o helicóptero se encaixa sozinho em cima do que vai pegar
     if(alvo){const k2=1-Math.exp(-5*dt);h.x+=(alvo.x-h.x)*k2*.6;h.y+=(alvo.y-h.y)*k2*.6;h.vx*=1-k2*.5;h.vy*=1-k2*.5}
@@ -1587,6 +1608,7 @@ function pegar(it){
   if(it.k==='kit')h.armor=Math.min(100,h.armor+30);
   if(it.k==='muni'){h.gun=Math.min(400,h.gun+150);h.roc=Math.min(ROCM(),h.roc+8);h.mis=Math.min(MISM(),h.mis+2);h.agua=Math.min(AGUAM(),h.agua+1)}
   if(it.k==='gaiola'){for(let k=0;k<2;k++)h.aboard.push({k:'pessoa',aeronauta:1,x:it.hx,y:it.hy,hx:it.hx,hy:it.hy,fase:R()*6,cor:'#e8b5a0',roupa:'#c8603a'});G.gaiolasOk++;radio('Iara: Gaiola presa no guincho! Abri a porta: mais dois a bordo.',3);checarObjetivos()}
+  if(it.k==='bateria'){h.carga=it;radio('Iara: Bateria presa no guincho! Levando até o canhão aliado.',3);dica('bateria','Leve a bateria até o canhão aliado (seta amarela) e pare em cima dele.')}
   if(it.k==='emp'){h.carga=it;radio('Iara: Carga EMP presa no guincho! Indo para um servidor.');dica('emp','Leve o EMP até um servidor (estrela no mapa) e pare em cima dele.')}
   if(it.k==='pessoa'){h.aboard.push(it);txtFx(it.x,it.y,gz(it.x,it.y)+24,['Obrigado!','Valeu, Iara!','Ufa!','Que alívio!'][Math.floor(R()*4)],'#8fd8ff');if(h.aboard.length>=3)radio('Iara: A bordo cheio! Voltando para a base (H).');else dica('pessoa','Leve os '+FA().resgateNome.toLowerCase()+' até a base (H) e pouse em cima dela.')}
   txtFx(h.x,h.y,h.z+6,NOME_ITEM[it.k],'#bff7d0');
@@ -1697,6 +1719,113 @@ function updateDirigivel(e,dt){
 function onda8(i){const D=G.ents.find(q=>q.k==='dirigivel');if(!D)return;
   if(i===2){for(let k=0;k<3;k++)add('gaviaoferro',D.x+8+k,D.y-6+k*2,{ativo:true});radio('Base: Gaviões-de-ferro voando direto para o dirigível!',3)}
   if(i===4){for(let k=0;k<2;k++)add('engrenagem',D.x+6,D.y+4+k*2,{ativo:true,oa:k*3});for(let k=0;k<2;k++)add('gaviaoferro',D.x+7,D.y-5+k*2,{ativo:true});radio('Base: Mais robôs! Proteja a Esperança!',3)}}
+const ZONAS8_1=[
+  {id:'rota',nome:'ROTA DO DIRIGÍVEL',sub:'A Esperança vem do oeste',x:10,y:61,r:7,
+   falas:['Téo: Libélula! Estamos aqui! Acompanhe a Esperança até a doca.','Base: Derrube os robôs perto do dirigível. Ele espera quando tem perigo na frente.']},
+  {id:'gaiolas',nome:'ILHA DAS GAIOLAS',sub:'Prisioneiros pendurados',x:79,y:69,r:8,
+   falas:['Aeronauta: Aqui embaixo! Penduraram a gente na beira da ilha!','Base: Atire na corrente e pegue a gaiola com o guincho antes que ela caia nas nuvens.']},
+  {id:'cidadela',nome:'CIDADELA DA LEGIÃO',sub:'Protegida por um escudo',x:48,y:46,r:14,
+   falas:['Iara: Que castelo enorme... e tem um escudo em volta!','Base: Ainda não dá para entrar. Primeiro salve todo mundo.']}];
+const ZONAS8_2=[
+  {id:'baterias',nome:'ILHA DAS BATERIAS',sub:'Energia para o canhão',x:20,y:46,r:6,
+   falas:['Iara: Achei as baterias! São pesadas.','Base: Pegue uma de cada vez com o guincho e leve até o canhão aliado.']},
+  {id:'vento',nome:'ILHA DO VENTO',sub:'Anéis de vento',x:28,y:21,r:7,
+   falas:['Iara: Que ventania! Tem uns anéis brilhando no ar.','Base: Passe por todos, na ordem, antes de o tempo acabar. Assim o vento abre o caminho até o portão.']},
+  {id:'buraco',nome:'BURACO NAS NUVENS',sub:'Caminho para a cidade de baixo',x:65.5,y:9.5,r:4,
+   falas:['Iara: Dá para ver luzes lá embaixo, através do buraco!','Base: Pare em cima do buraco para descer.']},
+  {id:'baixo',nome:'CIDADE DE BAIXO',sub:'Uma cidade antiga embaixo das nuvens',x:90.5,y:90.5,r:7,
+   falas:['Morador: Um helicóptero! Aqui em cima do telhado!','Base: Leve os moradores para a base. Para subir, pare na luz verde.']}];
+function montarAto1_8(){
+  const T=(x,y)=>pontoPerto(x,y,false),V=(x,y)=>pontoPerto(x,y,true);
+  add('dirigivel',4,61,{st:'espera',z:ALT+8,a:0,wi:0,rota:[[13,61],[22,59],[29,61.5],[36,70],[41,78],[43.3,82.4]]});
+  {const[sx,sy]=T(18,80);add('ilhota',18,80,{st:'parada',z:0,pessoas:4,pouso:0,sx,sy})}
+  [[78,75],[85,68.5],[83.5,73.5]].forEach(([x,y])=>{const[gx,gy]=V(x,y),[ax,ay]=T(gx,gy);add('gaiola',gx,gy,{ax,ay})});
+  [[11,66],[31,64.5],[74,64],[82,71],[88,52],[62,27]].forEach(([x,y])=>add('torrecanhao',...T(x,y)));
+  [[18,58],[25,64],[33,73],[39,74],[72,62],[86,63],[70,74],[56,70],[24,76]].forEach(([x,y])=>add('balaomina',...V(x,y)));
+  [[20,74],[26,86],[70,60],[88,76]].forEach(([x,y])=>add('gaviaoferro',x,y));
+  [[76,61],[80,77],[62,30],[36,36],[58,54]].forEach(([x,y])=>add('engrenagem',x,y,{oa:R()*TAU}));
+}
+function montarAto2_8(){
+  const T=(x,y)=>pontoPerto(x,y,false),V=(x,y)=>pontoPerto(x,y,true);
+  {const[x,y]=T(34,31);G.canhao=add('canhaoaliado',x,y,{cargas:0,tB:0,a:Math.atan2(46-y,48-x)})}
+  [[18.5,44.5],[20.5,47.5],[22,45]].forEach(([x,y])=>item('bateria',...T(x,y)));
+  G.vento={i:0,t:0,ativo:false,pts:[[31,25],[35,19.5],[41,15.5],[47,17],[53,13.5],[59,17]]};
+  if(!G.ents.some(e=>e.k==='gaviao'&&e.alive))add('gaviao',BASE.x+1.5,BASE.y-1,{st:'voa',z:ALT-4,a:-2.3});
+  [[48,64],[48,71],[31,46]].forEach(([x,y])=>add('patrulheiro',...T(x,y),{a:R()*TAU}));
+  [[18,40],[24,51],[27,14],[31,21],[71,21]].forEach(([x,y])=>add('torrecanhao',...T(x,y)));
+  [[22,41],[29,17],[66,13],[44,20]].forEach(([x,y])=>add('engrenagem',x,y,{oa:R()*TAU}));
+  [[38,15],[50,12],[45,21],[56,20]].forEach(([x,y])=>add('balaomina',...V(x,y)));
+  [[40,23],[58,24]].forEach(([x,y])=>add('gaviaoferro',x,y));
+  // a cidade de baixo
+  [[88.6,86.4],[94,88.6],[86.4,93.8],[91.6,94.2]].forEach(([x,y])=>{const it=item('pessoa',...T(x,y));it.baixo=1});
+  [[94,85.8],[85.8,94]].forEach(([x,y])=>add('torrecanhao',...T(x,y),{baixo:1}));
+  [[88,89],[92.5,91.5],[89.5,93]].forEach(([x,y])=>add('engrenagem',x,y,{oa:R()*TAU,baixo:1}));
+  item('galao',...T(85.6,90.5));item('kit',...T(94.4,90.5));
+  G.ondaT=40;
+}
+function iniciarAto2_8(){
+  ATO8=2;save.atos=save.atos||{};save.atos[FASE]=Math.max(save.atos[FASE]||1,2);gravar();
+  G.obj=FA().objetivos();G.bossSpawned=false;G.boss=null;G.t=0;montarAto2_8();SOM.objetivo();
+  G.banner={txt:'ATO 2: AS DEFESAS',sub:'Progresso salvo! Agora vamos derrubar o escudo da Cidadela',t:0};
+  FA().intro.forEach(t=>radio(t,4.2));
+}
+function tickAto2_8(dt,sp){
+  const O=G.obj,C=G.canhao;
+  // encaixar as baterias no canhão aliado
+  if(C&&h.vivo&&h.carga&&h.carga.k==='bateria'&&dist(h.x,h.y,C.x,C.y)<1.4&&sp<1.6){C.tB+=dt;dica('canhao','Pare em cima do canhão até o círculo encher para encaixar a bateria.');
+    if(C.tB>=1.5){C.tB=0;C.cargas++;h.carga=null;G.score+=500;SOM.zap();txtFx(C.x,C.y,gz(C.x,C.y)+30,`BATERIA ${C.cargas}/3`,'#7be08a');
+      radio(C.cargas<3?`Base: Bateria encaixada! Faltam ${3-C.cargas}.`:'Base: Canhão carregado! Ele só espera o sinal.',3);checarObjetivos()}}
+  else if(C)C.tB=Math.max(0,C.tB-dt);
+  // anéis de vento: o primeiro liga o relógio
+  const A=G.vento;
+  if(A&&!O.vento.done&&h.vivo&&!G.baixo){
+    if(A.ativo){A.t-=dt;if(A.t<=0){A.ativo=false;A.i=0;SOM.alarme();radio('Base: O tempo acabou! Volte ao primeiro anel e tente de novo.',3.5)}}
+    const p=A.pts[A.i];
+    if(dist(h.x,h.y,p[0],p[1])<1.4){if(A.i===0){A.ativo=true;A.t=save.facil?55:save.dificil?32:40;radio('Iara: Primeiro anel! Agora os outros, rápido!',2.5)}
+      A.i++;SOM.pega();txtFx(p[0],p[1],ALT+10,`${A.i}/6`,'#bff8ff');
+      if(A.i>=A.pts.length){A.ativo=false;completar('vento');radio('Base: O vento agora sopra direto para o portão da Cidadela. Caminho aberto!',4);checarObjetivos()}}
+    else if(!A.ativo&&dist(h.x,h.y,A.pts[0][0],A.pts[0][1])<6)dica('vento','Anéis de vento: passe por dentro de todos, na ordem, antes de o tempo acabar.')}
+  // buraco nas nuvens (descer) e a luz verde da cidade de baixo (subir)
+  const B=FA().decorFixa.find(q=>q.k==='buraco'),S=FA().decorFixa.find(q=>q.k==='subida');
+  if(h.vivo&&!h.winch&&sp<1.6&&!G.baixo&&dist(h.x,h.y,B.x,B.y)<1.4){h.buracoT=(h.buracoT||0)+dt;dica('buraco','Fique parado em cima do buraco nas nuvens para descer.');if(h.buracoT>=1.5){h.buracoT=0;irBaixo8(true)}}
+  else if(h.vivo&&!h.winch&&sp<1.6&&G.baixo&&dist(h.x,h.y,S.x,S.y)<1.4){h.fuel=Math.min(100,h.fuel+10*dt);h.buracoT=(h.buracoT||0)+dt;if(h.buracoT>=2){h.buracoT=0;irBaixo8(false)}}
+  else h.buracoT=0;
+  // a Legião manda robôs contra as pontes de tempos em tempos
+  G.ondaT-=dt;
+  if(G.ondaT<=0&&!G.baixo&&!G.bossSpawned){G.ondaT=45;const L=G.ents.filter(e=>e.k==='patrulheiro'&&e.alive);
+    if(L.length&&G.ents.filter(e=>e.alive&&TIPOS[e.k].inimigo).length<45){const P=L[Math.floor(R()*L.length)];
+      for(let k=0;k<3;k++)add('gaviaoferro',P.x+7+k,P.y-6,{ativo:true});add('engrenagem',P.x-6,P.y+6,{ativo:true,oa:0});radio('Base: Robôs atacando as pontes! Ajude os patrulheiros!',3)}}
+  // tiro do canhão no escudo
+  if(G.disparo!=null){G.disparo+=dt;
+    if(G.disparo>1.4&&!G.escudoCaiu){G.escudoCaiu=true;G.shake=6;G.fx.push({k:'clarao',x:48,y:46,z:0,t:0,max:.5});boom(48,46,40,5,true);G.banner={txt:'O ESCUDO CAIU!',sub:'O portão da Cidadela está aberto',t:0}}}
+}
+function irBaixo8(desce){
+  const B=FA().decorFixa.find(q=>q.k==='buraco'),S=FA().decorFixa.find(q=>q.k==='subida'),g=G.ents.find(e=>e.k==='gaviao'&&e.st==='voa');
+  G.fx.push({k:'clarao',x:h.x,y:h.y,z:0,t:0,max:.4});SOM.guincho();
+  if(desce){G.baixo=true;h.x=S.x;h.y=S.y-1.4;G.banner={txt:'CIDADE DE BAIXO',sub:'Embaixo das nuvens, uma cidade antiga',t:0};
+    radio('Iara: Que escuro aqui embaixo... tem gente nos telhados!',3.5);radio('Base: Para voltar ao céu, pare em cima da luz verde no meio da cidade.',4)}
+  else{G.baixo=false;h.x=B.x+1.6;h.y=B.y+1.6;radio('Iara: De volta ao céu!',2)}
+  h.vx=h.vy=0;if(g){g.x=h.x+1.5;g.y=h.y+1}render.ok=false;
+}
+// Fase 8: por cima de tudo, o mar de nuvens que esconde a cidade de baixo, os anéis de vento e o tiro do canhão
+function drawCeu8(){
+  const Y=t=>t*HH-camY+H/2+shY;
+  if(G.baixo){ctx.fillStyle='rgba(12,14,32,.4)';ctx.fillRect(0,0,W,H);const y0=Y(171);
+    if(y0>0){const g=ctx.createLinearGradient(0,y0-70,0,y0);g.addColorStop(0,'rgb(36,36,58)');g.addColorStop(1,'rgba(36,36,58,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,y0)}}
+  else{const y0=Y(160);if(y0<H){const g=ctx.createLinearGradient(0,y0,0,y0+60);g.addColorStop(0,'rgba(255,232,222,0)');g.addColorStop(1,'rgb(255,232,222)');ctx.fillStyle=g;ctx.fillRect(0,y0,W,H-y0)}}
+  const A=G.vento;
+  if(A&&ATO8===2&&!G.obj.vento.done&&!G.baixo){
+    for(let k=A.pts.length-1;k>=A.i;k--){const[x,y]=A.pts[k],c=scr(x,y,ALT),prox=k===A.i;
+      if(k>A.i){const q=scr(A.pts[k-1][0],A.pts[k-1][1],ALT);ctx.globalAlpha=.25;ctx.strokeStyle='#bff8ff';ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(q[0],q[1]);ctx.lineTo(c[0],c[1]);ctx.stroke();ctx.setLineDash([])}
+      ctx.globalAlpha=prox?.9:.35;ctx.strokeStyle=prox?'#ffffff':'#9fe8ff';ctx.lineWidth=prox?3:2;const pul=prox?Math.sin(anim*6)*1.5:0;
+      ctx.beginPath();ctx.ellipse(c[0],c[1],9+pul,15+pul,0,0,TAU);ctx.stroke();
+      if(prox){ctx.strokeStyle='#7ff2ff';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(c[0],c[1],5,10,0,0,TAU);ctx.stroke();luz(c,6,'#bff8ff',.5)}
+      ctx.globalAlpha=1;ctx.font=F(8,1);ctx.textAlign='center';ctx.fillStyle=prox?'#fff':'#bff8ff';ctx.fillText(String(k+1),c[0],c[1]-19);ctx.textAlign='left'}
+    if(A.ativo){ctx.font=F(14,1);ctx.textAlign='center';ctx.fillStyle=A.t<10&&Math.sin(anim*10)>0?'#ff6a5a':'#bff8ff';ctx.fillText(`VENTO  ${Math.ceil(A.t)}s`,W/2,52);ctx.textAlign='left'}}
+  const C=G.canhao;
+  if(C&&G.disparo!=null&&G.disparo<3.4){const a=scr(C.x+Math.cos(C.a)*1.6,C.y+Math.sin(C.a)*1.6,gz(C.x,C.y)+28),b=scr(48,46,gz(48,46)+60),k=Math.min(1,G.disparo/.3);
+    ctx.globalAlpha=.5*k;ctx.strokeStyle='#fff3a0';ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.globalAlpha=k;ctx.strokeStyle='#ffffff';ctx.lineWidth=4;ctx.stroke();ctx.globalAlpha=1;luz(b,18,'#fff3a0',.9);luz(a,8,'#fff3a0',.9)}
+}
 function updateIlhota(e,dt){
   if(e.st==='parada'){if(h.vivo&&dist(h.x,h.y,e.x,e.y)<11){e.st='cai';SOM.alarme();G.banner={txt:'A ILHA ESTÁ CAINDO!',sub:'Pouse no heliponto amarelo antes que ela suma',t:0};
     radio('Aeronauta: Socorro! O motor da nossa ilha quebrou e ela está afundando!',4);radio('Base: Pare em cima do H amarelo da ilhota: todos embarcam de uma vez.',4)}return}
@@ -1908,14 +2037,14 @@ function updateEnts(dt){
       case 'garca':updateGarca(e,dt);break;
       case 'dirigivel':updateDirigivel(e,dt);break;
       case 'ilhota':updateIlhota(e,dt);break;
-      case 'torrecanhao':{const al=alvoAliado(e,10),C=al||h;e.aim+=clamp(angDiff(e.aim,Math.atan2(C.y-e.y,C.x-e.x)),-2*dt,2*dt);
+      case 'torrecanhao':{if(!!e.baixo!==!!G.baixo){e.ativo=false;break}const al=alvoAliado(e,10),C=al||h;e.aim+=clamp(angDiff(e.aim,Math.atan2(C.y-e.y,C.x-e.x)),-2*dt,2*dt);
         atacar(e,dt,10,2.8,.6,()=>{e.burst=3;e.bt=0;e.alvoR=al},al);rajadaA(e,dt,2,9,.1,e.alvoR);break}
-      case 'balaomina':{const al=alvoAliado(e,6),C=al||h;e.bob=(e.bob||R()*6)+dt;
+      case 'balaomina':{if(!!e.baixo!==!!G.baixo){e.ativo=false;break}const al=alvoAliado(e,6),C=al||h;e.bob=(e.bob||R()*6)+dt;
         if(!e.ativo&&(h.vivo&&d<6||al))e.ativo=true;
         if(e.ativo&&(h.vivo||al)){const dd=dist(e.x,e.y,C.x,C.y);if(dd>.05){const s2=Math.min(dd,1.7*dt);e.x+=(C.x-e.x)/dd*s2;e.y+=(C.y-e.y)/dd*s2}
           if(C===h&&dd<.9){dano(14);txtFx(h.x,h.y,h.z+10,'MINA!','#ff8a5a');kill(e)}else if(C!==h&&dd<1.8){danoAliado(C,22);kill(e)}}
         break}
-      case 'gaviaoferro':{const al=alvoAliado(e,14),C=al||h;if(e.warnT>0)e.warnT-=dt;
+      case 'gaviaoferro':{if(!!e.baixo!==!!G.baixo){e.ativo=false;break}const al=alvoAliado(e,14),C=al||h;if(e.warnT>0)e.warnT-=dt;
         if(!e.ativo&&(h.vivo&&d<12||al))e.ativo=true;if(!e.ativo)break;
         e.stT=(e.stT==null?2+R()*2:e.stT)-dt;
         if(e.st!=='mergulho'){e.oa=(e.oa||0)+dt*1.3;const tx=C.x+Math.cos(e.oa)*4.5,ty=C.y+Math.sin(e.oa)*4.5,dd=dist(e.x,e.y,tx,ty);
@@ -1927,7 +2056,7 @@ function updateEnts(dt){
             else if(e.alvoM.alive&&dist(e.x,e.y,e.alvoM.x,e.alvoM.y)<1.6){danoAliado(e.alvoM,10);e.acertou=true}}
           if(e.stT<=0){e.st='circula';e.stT=2.5+R()*2;e.oa=Math.atan2(e.y-C.y,e.x-C.x)}}
         break}
-      case 'engrenagem':{const al=alvoAliado(e,12),C=al||h;
+      case 'engrenagem':{if(!!e.baixo!==!!G.baixo){e.ativo=false;break}const al=alvoAliado(e,12),C=al||h;
         if(!e.ativo&&(h.vivo&&d<11||al))e.ativo=true;
         if(e.ativo&&(h.vivo||al)){e.oa+=dt*.9;const tx=C.x+Math.cos(e.oa)*3.6,ty=C.y+Math.sin(e.oa)*3.6,dd=dist(e.x,e.y,tx,ty);
           if(dd>.05){const s2=Math.min(dd,3.4*dt);e.x+=(tx-e.x)/dd*s2;e.y+=(ty-e.y)/dd*s2}
@@ -2209,6 +2338,9 @@ function drawEntSpr(e,z,fl){
       if(e.hp<e.max){const p=scr(e.x,e.y,z+14);ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(p[0]-8,p[1],16,3);ctx.fillStyle='#ff8a2a';ctx.fillRect(p[0]-8,p[1],16*e.hp/e.max,3)}return true}
     case 'urso':return drawUrso(e,z,fl);
     case 'garca':return drawGarca(e,z,fl);
+    case 'canhaoaliado':{sombra(e.x,e.y,1);spr('canhaoaliado_'+direcao(e.a,8),e.x,e.y,z,fl);
+      for(let k=0;k<3;k++){const q=scr(e.x-.55,e.y-.5+k*.38,z+14);ctx.fillStyle=k<e.cargas?'#7be08a':'#3a3f46';ctx.fillRect(q[0]-2,q[1]-2,4,4);if(k<e.cargas)luz(q,2.5,'#7be08a',.7)}
+      if(e.tB>0){const c=scr(e.x,e.y,z+34);ctx.strokeStyle='#7be08a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(c[0],c[1],6,-Math.PI/2,-Math.PI/2+TAU*Math.min(1,e.tB/1.5));ctx.stroke()}return true}
     case 'torrecanhao':sombra(e.x,e.y,.6);spr('torrecanhao_'+direcao(e.aim,8),e.x,e.y,z,fl);aviso(z+18);return true;
     case 'gaiola':{const sw=Math.sin(anim*1.5+e.x)*.12,cx=e.x+sw,zz=-30,a=scr(e.ax,e.ay,0),b=scr(cx,e.y,zz+22);
       ctx.strokeStyle='#a8aebb';ctx.lineWidth=1.5;ctx.setLineDash([2,1.5]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.setLineDash([]);
@@ -2411,12 +2543,16 @@ function drawItem(it){
 function drawDecor(d){
   const z=gz(d.x,d.y),p=scr(d.x,d.y,z);
   if(d.k==='nucleoDorme'){sombra(d.x,d.y,2.2);spr('mente_0',d.x,d.y,z,false,.9);luz(scr(d.x+.9,d.y,z+22),3+Math.sin(anim*2)*1.5,'#ff3fa8',.6);return}
+  if(d.k==='buraco'){if(ATO8<2)return;const c=scr(d.x,d.y,0);for(let k=0;k<4;k++){ctx.globalAlpha=.5-k*.1;ctx.fillStyle=k%2?'#4a3a6a':'#2a2040';ctx.beginPath();ctx.ellipse(c[0],c[1],(28-k*6)*(1+.05*Math.sin(anim*2+k)),(14-k*3),anim*.3*(k%2?1:-1),0,TAU);ctx.fill()}
+    ctx.globalAlpha=1;luz(c,6,'#9f8aff',.5);if(G.baixo)return;ctx.font=F(8,1);ctx.textAlign='center';ctx.fillStyle='#e8dcff';ctx.fillText('BURACO',c[0],c[1]-18);ctx.textAlign='left';return}
+  if(d.k==='subida'){const c=scr(d.x,d.y,z);ctx.globalAlpha=.25+.1*Math.sin(anim*4);ctx.fillStyle='#7be08a';ctx.fillRect(c[0]-7,c[1]-70,14,70);ctx.globalAlpha=.8;ctx.strokeStyle='#7be08a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(c[0],c[1],16,8,0,0,TAU);ctx.stroke();ctx.globalAlpha=1;luz(c,8,'#7be08a',.6);return}
+  if(d.k==='casaantiga'||d.k==='torreantiga'){sombra(d.x,d.y,.9);spr(d.k,d.x,d.y,z);if(Math.sin(anim*.8+d.x)>-.7)luz(scr(d.x+.4,d.y,z+12),3,'#ffcf6a',.7);return}
   if(d.k==='cerejeira'){sombra(d.x,d.y,.4);spr('cerejeira_'+(d.f>.5?1:0),d.x,d.y,z);return}
   if(d.k==='cristalceu'){spr('cristalceu_'+(d.f>.5?1:0),d.x,d.y,z+Math.sin(anim*1.5+d.x)*1.2);return}
   if(d.k==='doca'){sombra(d.x,d.y,.6);spr('doca',d.x,d.y,z);if(Math.sin(anim*3)>0)luz(scr(d.x,d.y,z+40),2.5,'#7be08a',.8);return}
   if(d.k==='posto'){spr('posto',d.x,d.y,z);if(d.enche>0){d.enche-=1/60;luz(scr(d.x,d.y,z+10),5,'#ffd23f',.7)}return}
   if(d.k==='cidadela'){spr('cidadela',d.x,d.y,z);luz(scr(d.x+.65,d.y,z+74),3+Math.sin(anim*3)*1.5,'#ff3b2f',.9);
-    const c=scr(d.x,d.y,z),rx=10.2*HW*1.42,ry=10.2*HH*1.42;ctx.save();ctx.globalAlpha=.1+.04*Math.sin(anim*2);ctx.fillStyle='#7ff2ff';ctx.beginPath();ctx.ellipse(c[0],c[1],rx,ry,0,0,TAU);ctx.fill();
+    if(G.escudoCaiu)return;const c=scr(d.x,d.y,z),rx=10.2*HW*1.42,ry=10.2*HH*1.42;ctx.save();ctx.globalAlpha=.1+.04*Math.sin(anim*2);ctx.fillStyle='#7ff2ff';ctx.beginPath();ctx.ellipse(c[0],c[1],rx,ry,0,0,TAU);ctx.fill();
     ctx.beginPath();ctx.ellipse(c[0],c[1],rx,rx*.8,0,Math.PI,TAU);ctx.fill();ctx.globalAlpha=.45;ctx.strokeStyle='#bff8ff';ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(c[0],c[1],rx,rx*.8,0,Math.PI,TAU);ctx.stroke();
     ctx.globalAlpha=.25;ctx.beginPath();ctx.ellipse(c[0],c[1],rx,ry,0,0,TAU);ctx.stroke();ctx.restore();return}
   if(d.k==='mangue'){sombra(d.x,d.y,.4);spr('mangue_'+(d.f>.5?1:0),d.x,d.y,z);return}
@@ -2502,7 +2638,7 @@ function drawHeliSombra(){
 }
 function drawGuincho(){
   if(h.vivo&&h.carga){const a=scr(h.x,h.y,h.z-3),b=scr(h.x,h.y,h.z-10);ctx.strokeStyle='#d9d9d9';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
-    if(!spr('emp',h.x,h.y,h.z-14))boxC(h.x,h.y,.15,.15,h.z-14,4,'#f0c22e');if(Math.sin(anim*10)>0)luz(scr(h.x,h.y,h.z-8),2.5,'#3ff0ff',.9)}
+    if(!spr(h.carga.k,h.x,h.y,h.z-14))boxC(h.x,h.y,.15,.15,h.z-14,4,'#f0c22e');if(Math.sin(anim*10)>0)luz(scr(h.x,h.y,h.z-8),2.5,'#3ff0ff',.9)}
   if(!h.vivo||h.wLen<=0)return;const z=gz(h.x,h.y),a=scr(h.x,h.y,h.z-3),b=scr(h.x,h.y,lerp(h.z-3,z+2,h.wLen));
   ctx.strokeStyle='#d9d9d9';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.fillStyle='#ffc24b';ctx.fillRect(b[0]-2,b[1]-2,4,3);
 }
@@ -2620,6 +2756,7 @@ function render(){
   if(FA().tempestade)drawTempestade();
   if(FA().neve)drawNeve();
   if(FA().chuva)drawChuva();
+  if(FA().ceu)drawCeu8();
   if(G.state==='capa'){drawCapa();return}
   // clarão rápido das explosões grandes
   for(const f of G.fx)if(f.k==='clarao'){ctx.globalAlpha=.18*(1-f.t/f.max);ctx.fillStyle='#fff6dc';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
@@ -2799,9 +2936,10 @@ function drawMini(ox,oy,k,grande){
   ctx.save();ctx.setTransform(k,k*.5,-k,k*.5,ox,oy);ctx.globalAlpha=grande?1:.92;ctx.drawImage(mini,0,0);ctx.restore();
   const P=(x,y)=>[ox+(x-y)*k,oy+(x+y)*k*.5],s=grande?2.5:1;
   const ponto=(x,y,cor,r)=>{const p=P(x,y);ctx.fillStyle=cor;ctx.fillRect(p[0]-r/2,p[1]-r/2,r,r)};
-  for(const it of G.items){if(it.k==='pessoa')ponto(it.x,it.y,'#7ff2ff',2*s);if(it.k==='emp')ponto(it.x,it.y,'#3ff0ff',2.5*s);if(it.k==='gaiola')ponto(it.x,it.y,'#7ff2ff',2.6*s)}
+  for(const it of G.items){if(it.k==='pessoa')ponto(it.x,it.y,'#7ff2ff',2*s);if(it.k==='emp')ponto(it.x,it.y,'#3ff0ff',2.5*s);if(it.k==='gaiola')ponto(it.x,it.y,'#7ff2ff',2.6*s);if(it.k==='bateria')ponto(it.x,it.y,'#ffd23f',2.6*s)}
+  if(FA().ceu&&ATO8===2){const B=FA().decorFixa.find(q=>q.k==='buraco');ponto(B.x,B.y,'#b89aff',3*s);if(G.vento&&!G.obj.vento.done){const p=G.vento.pts[G.vento.i];ponto(p[0],p[1],'#bff8ff',2.6*s)}}
   ctx.textAlign='center';
-  for(const e of G.ents){if(!e.alive)continue;if(e.k==='dirigivel'){ponto(e.x,e.y,'#7be08a',4*s);continue}if(e.k==='gaiola'||e.k==='ilhota'&&e.pessoas>0){ponto(e.x,e.y,'#7ff2ff',2.6*s);continue}if(e.k==='patrulheiro'||e.k==='gaviao'&&!e.fora){ponto(e.x,e.y,e.k==='gaviao'?'#7be08a':'#ff8a2a',2.2*s);continue}if(TIPOS[e.k].forte)ponto(e.x,e.y,'#ff3b2f',2.5*s);
+  for(const e of G.ents){if(!e.alive)continue;if(e.k==='dirigivel'||e.k==='canhaoaliado'){ponto(e.x,e.y,'#7be08a',4*s);continue}if(e.k==='gaiola'||e.k==='ilhota'&&e.pessoas>0){ponto(e.x,e.y,'#7ff2ff',2.6*s);continue}if(e.k==='patrulheiro'||e.k==='gaviao'&&!e.fora){ponto(e.x,e.y,e.k==='gaviao'?'#7be08a':'#ff8a2a',2.2*s);continue}if(TIPOS[e.k].forte)ponto(e.x,e.y,'#ff3b2f',2.5*s);
     if(e.k==='balsa')ponto(e.x,e.y,'#7be08a',3.5*s);
     if(e.k==='antena'||e.k==='gerador'||e.k==='chefe'||e.k==='couracado'||e.k==='bomba'||e.k==='forja'||e.k==='pilone'||e.k==='mente'||(e.k==='servidor'&&!e.off)||e.k==='espelho'||e.k==='carreta'||e.k==='vermerei'){const p=P(e.x,e.y);ctx.fillStyle='#ffc24b';ctx.font=F(grande?14:8,1);ctx.fillText('★',p[0],p[1]+3*s)}}
   for(const v of G.valvulas)if(!v.fechada){const p=P(v.x,v.y);ctx.fillStyle='#ffc24b';ctx.font=F(grande?14:8,1);ctx.fillText('★',p[0],p[1]+3*s)}
@@ -2830,12 +2968,12 @@ function telaTitulo(){
   carregarFase();novaFase('menu');
   conqAntigas();conqNovas=[];
   const des=desafioDoDia(),desFeito=save.diaFeito===des.dia;
-  const acoes={ofi:telaOficina,trof:telaTrofeus,hist:telaHistoria,des:()=>iniciar(des.fase,des),facil:()=>{const pode=venceuAlguma();if(!save.facil&&!save.dificil)save.facil=true;else if(save.facil){save.facil=false;save.dificil=pode}else save.dificil=false;gravar();telaTitulo()},ctrl:()=>{save.ctrl=save.ctrl==='tela'?'classico':'tela';gravar();telaTitulo()}};
+  const acoes={ofi:telaOficina,trof:telaTrofeus,hist:telaHistoria,des:()=>{ATO8=1;iniciar(des.fase,des)},facil:()=>{const pode=venceuAlguma();if(!save.facil&&!save.dificil)save.facil=true;else if(save.facil){save.facil=false;save.dificil=pode}else save.dificil=false;gravar();telaTitulo()},ctrl:()=>{save.ctrl=save.ctrl==='tela'?'classico':'tela';gravar();telaTitulo()}};
   const helis=HELIS.map(q=>{const lib=heliLiberado(q);acoes['h_'+q.id]=()=>{save.heli=q.id;gravar();SOM.guincho();telaTitulo()};
     const notas=Object.entries(q.nota).map(([k,v])=>`<span>${k}</span><i>${'■'.repeat(v)}<u>${'■'.repeat(5-v)}</u></i>`).join('');
     return`<button class="heli${HELI().id===q.id?' sel':''}" data-act="h_${q.id}"${lib?'':' disabled'}><canvas width="48" height="32" data-spr="${q.spr}_0"${lib?'':' data-sombra="1"'}></canvas>
       <b>${lib?q.nome:'???'}</b><small>${lib?q.tipo:'🔒 Termine o jogo para liberar'}</small>${lib?`<span class="hbar">${notas}</span>`:''}</button>`}).join('');
-  const fases=ORDEM.map(fid=>{const f=FASES[fid],rr=save.fases[fid],lib=liberada(fid);acoes['f'+f.n]=()=>iniciar(fid);
+  const fases=ORDEM.map(fid=>{const f=FASES[fid],rr=save.fases[fid],lib=liberada(fid);acoes['f'+f.n]=()=>fid==='cidadela-das-nuvens'?escolherAto8(fid):iniciar(fid);
     return`<button class="fase" data-act="f${f.n}"${lib?'':' disabled'}><b>Fase ${f.n} · ${f.nome}</b><span>${!lib?'🔒 Termine a fase anterior para liberar':rr?`${medalhaDe(rr)} ${'★'.repeat(rr.estrelas||0)}${'☆'.repeat(3-(rr.estrelas||0))} · recorde ${rr.recorde||0}`:f.resumo}</span></button>`}).join('');
   showCard(`<p class="tag">Arquipélago Basalto</p><h1>Hélice de Aço</h1>
   <p>Os robôs da <b>Legião Engrenagem</b> entraram em pane e tomaram as ilhas. Escolha seu helicóptero e liberte o arquipélago, uma fase de cada vez.</p>
@@ -2884,6 +3022,12 @@ function iniciar(fid,des){
   FA().intro.forEach((t,i)=>radio(t,i===1?3:4.2));
   G.dica=save.ctrl!=='tela'?(touchUI?'Arraste para cima para ir em frente e para os lados para girar.':'Cima vai para onde o bico aponta; esquerda e direita giram o helicóptero.'):(touchUI?'Arraste o dedo no lado esquerdo da tela para pilotar.':'Use WASD ou as setas para pilotar o helicóptero.');G.dicaT=6;G.dicaFixa=true;G.dicasVistas.inicio=1;
 }
+// Fase 8: quem já terminou um ato pode continuar dele (ponto de controle)
+const ATOS8_PRONTOS=2;
+function escolherAto8(fid){const max=Math.min(ATOS8_PRONTOS,(save.atos||{})[fid]||1);if(max<2){ATO8=1;iniciar(fid);return}
+  const ac={menu:telaTitulo};let bt='';
+  for(let a=max;a>=1;a--){ac['a'+a]=()=>{ATO8=a;iniciar(fid)};bt+=`<button class="${a===max?'go':'sec'}" data-act="a${a}">${a===1?'Começar do Ato 1':'Continuar do Ato '+a}</button>`}
+  showCard(`<p class="tag">Fase 8 · ${FASES[fid].nome}</p><h2>De qual ato?</h2><p>Você já terminou o Ato ${max-1}. Pode continuar de onde parou ou jogar tudo desde o começo.</p><div class="linha">${bt}<button class="sec" data-act="menu">Voltar</button></div>`,ac)}
 function listaObjetivos(){return`<ul class="obj">${Object.values(G.obj).map(o=>{const cls=o.opcional?(o.done?'ok':'x'):(o.done?'ok':'no'),ic=o.opcional?(o.done?'✔':'✘'):(o.done?'✔':'○');
   return`<li><span class="${cls}">${ic}</span><span><b>${o.nome}</b>${o.opcional?' (opcional)':''}: ${o.desc}</span></li>`}).join('')}</ul>`}
 function pausar(){
@@ -2913,7 +3057,7 @@ function vitoria(){
   const desOk=desafioCumprido(e2),desPremio=desOk&&save.diaFeito!==G.des.dia;if(desPremio){save.diaFeito=G.des.dia;save.est.dias++;save.pecas+=DES_PECAS}
   save.est.helis[HELI().id]=1;if(FASE===ORDEM[0])conquistar('voo');if(e2)conquistar('semvida');if(n===3)conquistar('tres');if(platina)conquistar('platina');if(G.t<420)conquistar('rapido');if(FASE===ultima)conquistar('fim');checarConq();gravar();
   const st=(ok,t)=>`<li><span class="${ok?'ok':'no'}">${ok?'★':'☆'}</span><span>${t}</span></li>`;
-  const V=FA().vitoria,prox=ORDEM[ORDEM.indexOf(FASE)+1],acoes={re:()=>iniciar(),menu:telaTitulo,ofi:telaOficina,fim:telaFinal};if(prox)acoes.prox=()=>iniciar(prox);
+  const V=FA().vitoria,prox=ORDEM[ORDEM.indexOf(FASE)+1],acoes={re:()=>iniciar(),menu:telaTitulo,ofi:telaOficina,fim:telaFinal};if(prox)acoes.prox=()=>prox==='cidadela-das-nuvens'?escolherAto8(prox):iniciar(prox);
   showCard(`<p class="tag">${V.tag}</p><h2>Missão cumprida!</h2>
   <div class="estrelas">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></div><p>Medalha: ${platina?PLATINA:medalhaHtml(n)}${novaPlatina?' <b style="color:#bfeaff">Nova medalha de platina!</b>':''}</p>
   <ul class="obj">${st(true,'Concluir a fase')}${st(e2,'Sem perder nenhuma vida')}${st(e3,V.estrela3)}</ul>

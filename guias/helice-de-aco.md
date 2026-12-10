@@ -1,8 +1,8 @@
 # GDD — Hélice de Aço
 
-**Versão do documento:** 0.19
+**Versão do documento:** 0.20
 
-**Versão do jogo:** 0.11.0
+**Versão do jogo:** 0.12.0
 
 **Data:** 10 de dezembro de 2026
 
@@ -351,6 +351,18 @@ Se a ilha ou uma gaiola sumir nas nuvens, as pessoas se salvam de paraquedas, ma
 
 **Música:** Ré maior, 128 bpm, mais épica.
 
+## 9i. Conteúdo da versão 0.12 — Fase 8, Ato 2: As defesas
+
+Ao terminar o Ato 1, a fase **continua sem parar**: aparece "ATO 2: AS DEFESAS", o progresso é salvo (`save.atos`) e os objetivos mudam. O ato que está sendo jogado fica em `ATO8`, e a definição da fase muda objetivos, montagem, alvos, painel, zonas e falas conforme o ato. Quem já terminou o Ato 1 vê, ao escolher a Fase 8, a tela **"De qual ato?"** (continuar do Ato 2 ou começar do Ato 1). "Tentar de novo" recomeça do ato atual.
+
+**Objetivos do Ato 2:**
+- **Carregar o canhão:** 3 baterias na Ilha das Baterias (oeste). Cada uma vai no guincho, como as cargas EMP da Fase 4, até o canhão aliado; parar em cima por 1,5 segundo encaixa a bateria.
+- **Anéis de vento:** 6 anéis no ar perto da Ilha do Vento. Passar pelo primeiro liga um relógio (40 segundos; 55 no fácil, 32 no difícil). É preciso passar por todos na ordem; se o tempo acabar, volta para o primeiro.
+- **Cidade de baixo:** parar 1,5 segundo em cima do buraco nas nuvens (ao norte) leva o helicóptero para uma cidade antiga embaixo das nuvens, escura, com casas de pedra e uma torre do relógio. Lá há 4 moradores, torres-canhão e engrenagens. Para voltar, para-se 2 segundos na luz verde do meio da cidade (ela também enche o tanque). A cidade fica num canto do mesmo mapa, escondida por um mar de nuvens. Os robôs de cima não descem e os de baixo não sobem.
+- **Derrubar o escudo:** com os três prontos, o canhão aliado atira um raio na Cidadela e o escudo cai.
+
+**Aliados nas pontes:** o Gavião (Téo) voa com o helicóptero e 3 patrulheiros ficam nas pontes. A cada 45 segundos a Legião manda gaviões-de-ferro e uma engrenagem contra um patrulheiro. A 3ª estrela pede que nenhum aliado seja derrubado.
+
 ## 10. Progressão e metajogo
 
 ### História, curiosidades e controle (versão 0.8.4)
@@ -578,6 +590,7 @@ Depois das 8 fases: polimento a partir do que os jogadores disserem, revisão de
 
 ## 20. Histórico do documento
 
+- **0.20 (10 de dezembro de 2026):** Fase 8, Ato 2: baterias para o canhão aliado, anéis de vento, cidade embaixo das nuvens, aliados nas pontes e escolha de ato com progresso salvo (versão 0.12.0 do jogo, seção 9i).
 - **0.19 (10 de dezembro de 2026):** Fase 8, Cidadela das Nuvens, Ato 1: mapa maior (96 × 96), dirigível para escoltar, ilha que cai, gaiolas penduradas e robôs do céu (versão 0.11.0 do jogo, seção 9h).
 - **0.18 (10 de dezembro de 2026):** Fase 7, Pântano das Tempestades, com raios e para-raios, o Gavião (helicóptero aliado) e a chefe Garça-Trovão (versão 0.10.0 do jogo, seção 9g).
 - **0.17 (10 de dezembro de 2026):** Fase 6, Geleira Polar, com frio no rotor, patrulheiros aliados e o chefe Urso-Glacial (versão 0.9.0 do jogo, seção 9f).
