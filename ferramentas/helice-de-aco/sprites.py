@@ -1069,6 +1069,178 @@ def reiseg():
     m.pinta(lambda x, y, z: z >= 6 and (x + y) % 3 == 0, '#d9a65a')
     return m
 
+
+# ---------------------------------------------------------------- Fase 6: Legião Glacial (geleira polar)
+GELO6, NEVE6, GRAF6, CIANO6, LARANJA6 = '#9fd4f2', '#eef5fb', '#2c3440', '#7ff2ff', '#ff8a2a'
+
+
+def pinguim(passo):
+    """Pinguim-robô: corpo grafite, barriga branca, olho ciano e pés laranja."""
+    m = Modelo().elipsoide(0, 0, 3, 1.8, 1.8, 3, GRAF6)
+    m.pinta(lambda x, y, z: x >= 1 and z <= 4, NEVE6)
+    m[(2, 0, 5)] = m[(2, -1, 5)] = CIANO6
+    m[(2, 0, 4)] = m[(3, 0, 4)] = '#f0b040'
+    for s in (-1, 1):
+        y = 2 if s > 0 else -3
+        m[(0, y, 2 + passo)] = m[(-1, y, 2 + passo)] = GRAF6
+        m[(1 if passo else 0, s if s > 0 else -1, 0)] = '#f0b040'
+    return m
+
+
+def morsa():
+    """Morsa-tanque: corpo de aço gordo, presas brancas e um canhão de gelo nas costas."""
+    m = Modelo().elipsoide(0, 0, 2, 4, 2.6, 2.4, '#6a7480')
+    m.pinta(lambda x, y, z: z >= 3, '#7f8a96')
+    m.elipsoide(4, 0, 3, 1.6, 1.8, 1.6, '#7f8a96')
+    for y in (-1, 1):
+        yy = y if y > 0 else -1
+        m[(5, yy, 1)] = m[(5, yy, 0)] = '#f4f4ee'
+    m[(5, -1, 4)] = m[(5, 0, 4)] = CIANO6
+    m.caixa(-2, 0, -1, 0, 5, 6, GRAF6)
+    m.caixa(1, 3, -1, 0, 6, 6, GELO6)
+    return m
+
+
+def coruja(asa):
+    """Coruja-drone das neves."""
+    m = Modelo().elipsoide(0, 0, 1, 1.5, 1.2, 1.4, '#e6eef4')
+    m[(1, 0, 2)] = m[(1, -1, 2)] = '#ffd23f'
+    m[(1, 0, 1)] = GRAF6
+    for s in (-1, 1):
+        for k in range(1, 5):
+            y = k * s - (s < 0)
+            m[(0, y, 1 + (asa if k > 1 else 0))] = '#d0dce6' if k < 4 else '#8aa0b4'
+            m[(-1, y, 1 + (asa if k > 1 else 0))] = '#b8c8d6'
+    return m
+
+
+def criocanhao():
+    """Criocanhão: torre que atira bolas de gelo."""
+    m = Modelo()
+    m.caixa(-3, 2, -3, 2, 0, 2, '#4a5868')
+    m.cilindro(-.5, -.5, 2.4, 3, 6, '#5f6f80')
+    m.pinta(lambda x, y, z: z == 6, '#7f90a0')
+    for k in range(6):
+        m.caixa(1 + k, 2 + k, -1, 0, 6 + k, 7 + k, GRAF6)
+    m.caixa(7, 7, -1, 0, 12, 12, CIANO6)
+    for x, y in ((-2, -2), (1, -2), (-2, 1), (1, 1)):
+        m[(x, y, 7)] = GELO6
+    return m
+
+
+def bloco(vazio):
+    """Bloco de gelo com um patrulheiro preso dentro."""
+    m = Modelo()
+    for x in range(-3, 3):
+        for y in range(-3, 3):
+            for z in range(0, 7):
+                borda = x in (-3, 2) or y in (-3, 2) or z in (0, 6)
+                frente = (x == 2 or y == 2) and 0 < z < 6 and -3 < x < 2 + (y != 2) and -3 < y < 2 + (x != 2)
+                if borda and not (frente and (x + y + z) % 2):
+                    m[(x, y, z)] = '#cfeaff' if (x + y + z) % 3 else '#a6d4f2'
+    if not vazio:
+        m.caixa(-1, 1, -1, 0, 1, 2, LARANJA6)
+        m.caixa(0, 0, -1, 0, 3, 4, '#3a4a5a')
+    return m
+
+
+def motoneve():
+    """Motoneve laranja dos patrulheiros (aliados)."""
+    m = Modelo()
+    m.caixa(-3, 3, -2, 1, 0, 0, '#3a3f48')
+    m.caixa(-2, 2, -1, 0, 1, 2, LARANJA6)
+    m.caixa(3, 4, -2, 1, 0, 1, '#d8dde2')
+    m.caixa(-1, 0, -1, 0, 3, 4, '#2f5fa8')
+    m[(1, -1, 3)] = m[(1, 0, 3)] = '#ffd23f'
+    m[(-1, -1, 5)] = m[(-1, 0, 5)] = LARANJA6
+    m[(0, 0, 5)] = '#f0c8a0'
+    return m
+
+
+def urso(boca):
+    """Urso-Glacial (chefe): urso polar de aço com placas de gelo e boca que abre."""
+    m = Modelo().elipsoide(0, 0, 6, 6.5, 4, 4.5, '#d8e2ea')
+    m.pinta(lambda x, y, z: (x + z) % 5 == 0, '#b8c8d6')
+    m.pinta(lambda x, y, z: z >= 9, '#eef4f8')
+    for x in (-4, 3):
+        for y in (-3, 2):
+            m.caixa(x, x + 1, y, y + 1, 0, 3, '#9aa8b6')
+    m.elipsoide(7, 0, 8, 2.8, 2.6, 2.6, '#e2eaf0')
+    m[(6, -3, 10)] = m[(6, 2, 10)] = '#c8d4de'
+    m[(9, -1, 9)] = m[(9, 0, 9)] = CIANO6
+    m[(10, 0, 8)] = m[(10, -1, 8)] = GRAF6
+    if boca:
+        m.caixa(9, 10, -1, 0, 6, 7, '#18222c')
+        m[(10, -1, 7)] = m[(10, 0, 7)] = '#ffffff'
+    for k in range(4):
+        m[(-2 + k * 2, 0, 11)] = GELO6
+    return m
+
+
+def pinheiro(var):
+    m = Modelo()
+    m.caixa(0, 0, 0, 0, 0, 2, '#5a4030')
+    alto = 10 if var else 8
+    for z in range(2, alto):
+        r = (alto - z) * .45 + .4
+        for x in range(-3, 4):
+            for y in range(-3, 4):
+                if (x) ** 2 + (y) ** 2 <= r * r:
+                    m[(x, y, z)] = '#f2f8ff' if z % 2 == 0 and x + y >= 0 else '#2f5a44'
+    m[(0, 0, alto)] = '#f2f8ff'
+    return m
+
+
+def iglu():
+    m = Modelo()
+    for x in range(-4, 5):
+        for y in range(-4, 5):
+            for z in range(0, 5):
+                if x * x + y * y + (z * 1.1) ** 2 <= 17 and x * x + y * y + (z * 1.1) ** 2 >= 9:
+                    m[(x, y, z)] = '#f2f8ff' if (z + (x if z % 2 else y)) % 3 else '#c8dcec'
+    m.caixa(4, 5, -1, 0, 0, 2, '#d8e6f2')
+    m.caixa(5, 5, -1, 0, 0, 1, '#2a3440')
+    return m
+
+
+def estacao():
+    """Estação Aurora: prédio de pesquisa laranja sobre pernas, com antena."""
+    m = Modelo()
+    for x in (-5, 4):
+        for y in (-3, 2):
+            m.caixa(x, x, y, y, 0, 2, '#4a5260')
+    m.caixa(-5, 4, -3, 2, 3, 8, '#e06a2a')
+    m.pinta(lambda x, y, z: z == 8, '#eef4f8')
+    m.caixa(-4, 3, -3, 2, 5, 5, '#c85a22')
+    for x in (-3, 0, 3):
+        m[(x, 2, 6)] = m[(x, -3, 6)] = '#8fe0ff'
+    m.caixa(-4, -4, 0, 0, 9, 15, '#9aa3ad')
+    m[(-4, 0, 16)] = '#ff3b2f'
+    m.elipsoide(2, 0, 10, 1.6, 1.6, 1, '#d8dde2')
+    return m
+
+
+def aquecedor():
+    """Mastro aquecedor: lâmpada laranja que derrete o gelo do rotor."""
+    m = Modelo()
+    m.caixa(-1, 0, -1, 0, 0, 0, '#4a5260')
+    m.caixa(0, 0, 0, 0, 1, 9, '#7a8490')
+    m.caixa(-1, 1, -1, 1, 10, 11, '#ff8a2a')
+    m[(0, 0, 12)] = '#ffd27a'
+    return m
+
+
+def iceberg(var):
+    m = Modelo()
+    alto = 7 if var else 5
+    for x in range(-5, 5):
+        for y in range(-4, 4):
+            for z in range(0, alto):
+                r = 4.6 - z * .55 + ((x * 7 + y * 3 + var) % 3) * .3
+                if x * x * .7 + y * y <= r * r:
+                    m[(x, y, z)] = '#f4faff' if z >= alto - 2 else ('#cfeaff' if (x + z) % 2 else '#b0dcf4')
+    return m
+
 # ---------------------------------------------------------------- pessoas (pixel art 2D)
 PESSOA = {
     'acena': ["s.....s", "s.hhh.s", "s.sos.s", "sCCCCCs", ".CCcCC.", ".CcccC.", "..PPP..", "..P.P..", "..P.P..", ".kk.kk."],
@@ -1196,6 +1368,28 @@ def main():
         for quadro, nome in enumerate(('parada', 'acena')):
             img, ax, ay = pessoa(PESSOA[nome], pele, '#c9a25a', '#e0cfa0')
             sprites.append((f'explorador_{i}_{quadro}', img, ax, ay))
+    # Fase 6
+    add('pinguim_0', pinguim(0))
+    add('pinguim_1', pinguim(1))
+    add('morsa', morsa())
+    add('coruja_0', coruja(0))
+    add('coruja_1', coruja(1))
+    add('criocanhao', criocanhao())
+    add('bloco', bloco(False))
+    add('bloco_vazio', bloco(True))
+    direcoes('motoneve', motoneve(), 8)
+    direcoes('urso', urso(False), 8)
+    direcoes('ursoboca', urso(True), 8)
+    for v in range(2):
+        add(f'pinheiro_{v}', pinheiro(v))
+        add(f'iceberg_{v}', iceberg(v))
+    add('iglu', iglu())
+    add('estacao', estacao(), ruido=.02)
+    add('aquecedor', aquecedor())
+    for i, pele in enumerate(PELES[:2]):
+        for quadro, nome in enumerate(('parada', 'acena')):
+            img, ax, ay = pessoa(PESSOA[nome], pele, '#e9eef2', '#d8452f')
+            sprites.append((f'cientista_{i}_{quadro}', img, ax, ay))
     # Fase 4
     add('aranha_0', aranha(0))
     add('aranha_1', aranha(1))
