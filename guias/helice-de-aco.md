@@ -1,10 +1,10 @@
 # GDD — Hélice de Aço
 
-**Versão do documento:** 0.8
+**Versão do documento:** 0.9
 
-**Versão do jogo:** 0.4.0
+**Versão do jogo:** 0.5.0
 
-**Data:** 8 de dezembro de 2026
+**Data:** 10 de dezembro de 2026
 
 **Autor e propriedade intelectual:** Heberson Miliano / Portal Pixel
 
@@ -196,6 +196,41 @@ Ilhas de basalto vulcânico ao pôr do sol (luz roxa e laranja por cima de tudo)
 - Destruindo minas e lanchas: cerca de 134 (ganha a estrela).
 - Defendendo tudo: cerca de 198.
 
+## 9c. Conteúdo da versão 0.5 — Fase 3: Usina Geotérmica
+
+Liberada ao terminar a Fase 2.
+
+### Ambiente
+
+**Noite** numa ilha vulcânica: a tela fica escura e só aparece o que tem luz (farol do helicóptero, lava, base, inimigos, itens, explosões, cristais). Chão de cinzas, rocha escura, **dois rios de lava** que descem da cratera ao norte e uma poça de lava ao sul. No meio, a **usina geotérmica** (concreto, duas torres de resfriamento soltando vapor). Plantas: árvores queimadas e cristais que brilham. Fumarolas soltam fumaça. Tile novo `LAVA` (conta como chão para voar; inimigos de terra não entram, só as salamandras).
+
+### Inimigos: Legião Térmica (só nesta fase)
+
+| Inimigo | O que faz |
+|---|---|
+| Holofote | Varre o chão com um cone de luz (6,2 de alcance). Se pegar o helicóptero: **alarme** por 6 s, a luz fica vermelha e segue você, chovem 3 bombas de vapor a cada 2,1 s e as mariposas perto acordam. |
+| Salamandra de lava | Anda rápido, até em cima da lava; cospe 2 bolas de fogo |
+| Tatu blindado | Rola como bola atrás de você (recebe só 20% do dano) e abre para atirar rajadas |
+| Mariposa-drone | Voa em volta e atira; acorda mais perto (9) que os outros drones |
+| Torre tesla | Carrega (aviso azul) e solta um raio se você estiver a menos de 6,4 |
+| Canhão de vapor | Bola de vapor pesada, com aviso, alcance 12 |
+| Tanque de resfriamento | Construção com suprimentos dentro |
+
+### Objetivos
+
+1. **Desligar as bombas:** 4 bombas de magma (130 de vida cada).
+2. **Fechar as válvulas:** 3 válvulas de vapor. Mecânica nova: parar em cima (velocidade baixa) por 2,5 s; o círculo verde mostra o progresso. A cada 6,5 s a válvula **borbulha** (aviso vermelho, 1,2 s) e solta um **jato** que tira 7 de blindagem de quem estiver em cima; durante o jato o progresso não anda.
+3. **Resgatar os técnicos:** 5 técnicos de capacete amarelo; levar até a base H.
+4. **Chefe — Forja Viva (800 de vida), em duas etapas:**
+   - **Etapa 1:** sai do lago de lava da cratera. Ciclo: **erupções** (4 círculos vermelhos no chão, um embaixo de você; depois de 1,3 s sobe uma coluna de lava que tira 12) → porta da fornalha aberta 3,5 s → **leque** de 3 rajadas de 7 bolas de fogo → porta aberta → erupções. Fechada, recebe 12% do dano.
+   - **Etapa 2 (metade da vida):** a carcaça quebra e o **Núcleo Ardente** sai voando em volta do helicóptero. A cada ciclo carrega (aviso), solta um raio (10 de dano se você estiver a menos de 7) e um anel de 8 bolas de fogo; a cada 3 ciclos chama 2 mariposas. Sem carcaça, recebe dano cheio.
+5. **Sem alarme:** não deixar nenhum holofote ver você (opcional, vale estrela).
+
+### Balanceamento (teste)
+
+- Parado no meio da usina, sem atirar: cai em cerca de 9 s (com alarme). Parado perto da base: perde cerca de 20 de blindagem em 12 s.
+- A fase foi jogada até a vitória por simulação, com as duas etapas do chefe, sem erros.
+
 ## 10. Progressão e metajogo
 
 - O progresso, as estrelas e o recorde de cada fase ficam salvos no navegador.
@@ -310,9 +345,9 @@ Missão sobre o mar: escoltar uma balsa de moradores, afundar barcos-patrulha e 
 - **Medalhas:** 1 estrela = bronze, 2 = prata, 3 = ouro; aparecem na tela de vitória e na escolha de fase.
 - A Oficina abre na tela inicial, na vitória e na derrota. Tudo fica salvo em `heliceDeAco.v1` (`pecas` e `oficina`).
 
-### 0.5 — Fase 3: Usina Geotérmica
+### 0.5 — Fase 3: Usina Geotérmica (feito)
 
-Missão noturna com holofotes inimigos e um chefe em duas etapas.
+Missão noturna com holofotes inimigos, válvulas de vapor e um chefe em duas etapas (seção 9c).
 
 ### 1.0 — O Núcleo
 
@@ -347,6 +382,7 @@ Fase final na cratera do vulcão, créditos e recordes de todas as fases.
 
 ## 20. Histórico do documento
 
+- **0.9 (10 de dezembro de 2026):** Fase 3 (Usina Geotérmica) feita na versão 0.5.0 do jogo (seção 9c).
 - **0.8 (8 de dezembro de 2026):** Oficina e medalhas feitas na versão 0.4.0 do jogo (seção 16, 0.4).
 - **0.1 (2 de dezembro de 2026):** primeira versão. Define o conceito, os controles, os recursos, os inimigos, a Fase 1 e o roadmap.
 - **0.3 (2 de dezembro de 2026):** sprites em pixel art gerados por voxels para o helicóptero, os inimigos, o chefe, as construções, os itens, as palmeiras e os moradores.

@@ -512,6 +512,198 @@ def basalto(var):
     return m
 
 
+# ---------------------------------------------------------------- Fase 3: Legião Térmica e usina
+FERRO, FERRO_ESC, BRASA, CALOR, AMARELO_Q = '#4a3f3a', '#2a2422', '#c8321e', '#ff7a1a', '#ffd23f'
+COBRE3, TESLA = '#c77a3a', '#7fd8ff'
+
+
+def salamandra(passo):
+    """Salamandra de lava: robô comprido e baixo, com costas em brasa; anda até em cima da lava."""
+    m = Modelo()
+    m.elipsoide(0, 0, 2, 4.2, 1.6, 1.2, FERRO)
+    m.elipsoide(4.4, 0, 2.2, 1.6, 1.2, 1, FERRO_ESC)                 # cabeça
+    for x in range(-7, -3):
+        m.caixa(x, x, -1 if x > -6 else 0, 0, 1, 2 if x > -6 else 1, FERRO)   # cauda
+    m.pinta(lambda x, y, z: z >= 3 and x % 2 == 0 and x < 3, CALOR)
+    m.pinta(lambda x, y, z: z >= 3 and x % 2 != 0 and x < 3, BRASA)
+    for i, (x, y) in enumerate(((2, -2), (2, 2), (-2, -2), (-2, 2))):
+        up = (i + passo) % 2
+        m.caixa(x, x, y if y < 0 else y - 1, y if y < 0 else y - 1, up, 1 + up, FERRO_ESC)
+        m[(x + (1 if up else -1), y if y < 0 else y - 1, 0)] = FERRO_ESC
+    m[(6, -1, 3)] = m[(6, 0, 3)] = AMARELO_Q                        # olhos
+    m[(6, 0, 2)] = m[(6, -1, 2)] = BRASA
+    return m
+
+
+def tatu(bola):
+    """Tatu blindado: rola como uma bola de placas e abre para atirar."""
+    m = Modelo()
+    if bola:
+        m.elipsoide(0, 0, 3, 3.2, 3.2, 3.1, '#6d6a66')
+        m.pinta(lambda x, y, z: (x + 100) % 2 == 0, '#55524f')
+        m.pinta(lambda x, y, z: z >= 5 and x % 4 == 0, CALOR)
+        return m
+    m.elipsoide(0, 0, 2, 4, 3, 2.6, '#6d6a66')
+    m.pinta(lambda x, y, z: (x + 100) % 2 == 0 and z >= 2, '#55524f')
+    m.pinta(lambda x, y, z: z <= 1, FERRO_ESC)
+    m.elipsoide(4, 0, 1.6, 1.4, 1.2, 1.1, '#8a8580')                 # cabeça
+    m[(5, -1, 2)] = m[(5, 0, 2)] = '#ff3b2f'
+    m.caixa(-1, 1, -1, 0, 5, 5, FERRO_ESC)                           # canhão nas costas
+    m.caixa(2, 4, -1, 0, 5, 5, '#2a2d33')
+    m[(1, -1, 6)] = CALOR
+    return m
+
+
+def mariposa(asa):
+    """Mariposa-drone: atraída pela luz do helicóptero; asas largas com olhos laranja."""
+    m = Modelo()
+    m.elipsoide(0, 0, 2, 2.6, 1, 1, '#5a4e44')
+    m[(3, 0, 2)] = m[(3, -1, 2)] = AMARELO_Q
+    for s in (-1, 1):
+        for t in range(1, 6):
+            z = 2 + (1 if asa and t > 2 else 0) + (1 if asa and t > 4 else 0) - (0 if asa else (1 if t > 3 else 0))
+            y = s * (t + 1) if s > 0 else -(t + 1)
+            for x in range(-2 + (t > 3), 3 - (t > 4)):
+                m[(x, y, z)] = '#b9ab98' if (x + t) % 3 else '#9c8e7c'
+        m[(0, s * 4 if s > 0 else -4, 2 + (1 if asa else 0))] = CALOR
+    return m
+
+
+def canhao():
+    """Canhão de vapor: caldeira com um cano grosso que dispara bolas de vapor fervente."""
+    m = Modelo()
+    m.caixa(-4, 3, -3, 2, 0, 2, FERRO_ESC)
+    m.cilindro(-1.5, -.5, 2.4, 3, 7, '#6d6a66')
+    m.pinta(lambda x, y, z: z == 5, COBRE3)
+    for x in range(0, 6):
+        m.caixa(x, x, -1, 0, 6 + x // 2, 7 + x // 2, '#3a3534')
+    m.caixa(6, 6, -1, 0, 9, 10, CALOR)
+    m.caixa(-3, -2, 1, 2, 8, 10, '#8a8580')
+    return m
+
+
+def tesla():
+    """Torre tesla: bobinas de cobre e uma esfera que solta raios em quem chega perto."""
+    m = Modelo()
+    m.caixa(-3, 2, -3, 2, 0, 1, FERRO_ESC)
+    m.cilindro(-.5, -.5, 1.3, 2, 13, '#5a5f69')
+    for z in range(3, 13, 2):
+        m.cilindro(-.5, -.5, 2.1, z, z, COBRE3)
+    m.elipsoide(-.5, -.5, 16, 2.4, 2.4, 2.2, TESLA)
+    m.pinta(lambda x, y, z: z >= 17 and (x + y) % 2 == 0, '#d6f6ff')
+    return m
+
+
+def holofote():
+    """Torre de holofote: pernas de treliça e um farol amarelo que varre o chão."""
+    m = Modelo()
+    for x, y in ((-2, -2), (1, -2), (-2, 1), (1, 1)):
+        for z in range(0, 14):
+            if z % 3 != 2 or (x < 0 and y < 0):
+                m[(x, y, z)] = '#5a5650'
+    m.caixa(-2, 1, -2, 1, 14, 14, FERRO_ESC)
+    m.caixa(-1, 1, -1, 0, 15, 17, '#6d6a66')
+    m.caixa(2, 2, -1, 0, 15, 17, AMARELO_Q)
+    m[(0, 0, 18)] = '#ff3b2f'
+    return m
+
+
+def bomba_magma():
+    """Bomba de magma: dois pistões gigantes que empurram lava para o vulcão (objetivo)."""
+    m = Modelo()
+    m.caixa(-6, 5, -5, 4, 0, 2, '#55524f')
+    m.pinta(lambda x, y, z: z == 2 and (x in (-6, 5) or y in (-5, 4)) and (x + y) % 2 == 0, ALERTA)
+    for cx in (-3, 2):
+        m.cilindro(cx, -.5, 2.2, 3, 12, '#6d6a66')
+        m.cilindro(cx, -.5, 1.2, 13, 15, '#a3a7ae')
+        m.pinta(lambda x, y, z, cx=cx: z in (6, 9) and abs(x + .5 - cx) < 2.4, COBRE3)
+    m.caixa(-1, 0, -2, 1, 3, 8, FERRO_ESC)
+    m.caixa(-1, 0, -3, -3, 4, 7, CALOR)                              # janela do núcleo em brasa
+    m.caixa(-1, 0, -3, -3, 5, 6, AMARELO_Q)
+    m.caixa(-5, 4, 2, 3, 3, 4, BRASA)                                # cano de lava
+    return m
+
+
+def tanque():
+    """Tanque de resfriamento: cilindro listrado com escada; guarda suprimentos."""
+    m = Modelo()
+    m.cilindro(0, 0, 3.4, 0, 9, '#c9ccd0')
+    m.pinta(lambda x, y, z: z in (3, 6), '#2f7fb8')
+    m.cilindro(0, 0, 3.4, 10, 10, '#a3a7ae')
+    m.cilindro(0, 0, 1, 11, 11, '#6d6a66')
+    for z in range(0, 10):
+        m[(3, 1, z)] = '#3a3d44'
+    return m
+
+
+def chamine():
+    """Torre de resfriamento da usina: concreto em forma de ampulheta."""
+    m = Modelo()
+    for z in range(0, 24):
+        t = abs(z - 15) / 15
+        r = 3.4 + 2.6 * t * t
+        m.cilindro(0, 0, r, z, z, '#8d8f93' if z % 6 else '#7a7c80')
+    m.cilindro(0, 0, 3.2, 23, 23, '#2a2422')
+    m.pinta(lambda x, y, z: z in (4, 5) and x > 0 and abs(y) < 1, BRASA)
+    return m
+
+
+def tronco(var):
+    """Árvore queimada pelas cinzas: tronco preto com galhos secos."""
+    m = Modelo()
+    alt = 8 + var * 3
+    m.caixa(0, 0, 0, 0, 0, alt, '#2a2422')
+    for z, dx, dy in ((alt - 3, 1, 0), (alt - 1, -1, 0), (alt - 5 + var, 0, 1), (alt, 0, -1)):
+        for k in range(1, 3 + var):
+            m[(dx * k, dy * k, z + k // 2)] = '#3a3130'
+    m[(0, 0, 0)] = m[(1, 0, 0)] = '#1c1716'
+    return m
+
+
+def cristal(var):
+    """Cristais geotérmicos: prismas finos que brilham no escuro."""
+    rnd = random.Random(80 + var)
+    m = Modelo()
+    for cx, cy in ((0, 0), (1, -1), (-1, 1), (1, 1))[:2 + var * 2]:
+        hgt = rnd.randint(3, 6 + var * 2)
+        for z in range(0, hgt + 1):
+            m[(cx, cy, z)] = '#5ff0e0' if z < hgt else '#d6fff8'
+    m.pinta(lambda x, y, z: z < 2, '#2f8a86')
+    return m
+
+
+def forja(aberto):
+    """Forja Viva (chefe da Fase 3): fornalha gigante blindada que vive no lago de lava."""
+    m = Modelo()
+    m.elipsoide(0, 0, 5, 8, 7, 5, FERRO)
+    m.pinta(lambda x, y, z: (x * 3 + y * 5 + z * 7) % 11 == 0, BRASA)
+    m.pinta(lambda x, y, z: z <= 1, FERRO_ESC)
+    for cy in (-3, 2):                                               # chaminés
+        m.cilindro(-3, cy + .5, 1.4, 9, 15, '#3a3534')
+        m.cilindro(-3, cy + .5, 1.4, 16, 16, CALOR)
+    for s in (-1, 1):                                                # pinças
+        y = 7 if s > 0 else -8
+        m.caixa(3, 9, y, y + (1 if s > 0 else 1), 3, 5, '#6d6a66')
+        m.caixa(9, 11, y - 1, y + 2, 3, 6, FERRO_ESC)
+    porta = AMARELO_Q if aberto else '#3a3534'
+    m.caixa(7, 8, -2, 1, 3, 8, porta)                                # porta da fornalha
+    if aberto:
+        m.caixa(7, 8, -1, 0, 4, 7, '#fff4c0')
+    else:
+        m.pinta(lambda x, y, z: x == 8 and -2 <= y <= 1 and z in (4, 6), '#6d6a66')
+    m[(7, -3, 9)] = m[(7, 2, 9)] = '#ff3b2f'                         # olhos
+    return m
+
+
+def nucleo_ardente():
+    """Núcleo Ardente: o coração da Forja, que voa depois que a carcaça quebra."""
+    m = Modelo()
+    m.elipsoide(0, 0, 4, 3.6, 3.6, 3.6, CALOR)
+    m.pinta(lambda x, y, z: (x * x + y * y + (z - 4) ** 2) < 5, AMARELO_Q)
+    m.pinta(lambda x, y, z: z in (4,) , FERRO_ESC)
+    m.pinta(lambda x, y, z: x == 0 and z in (3, 5), FERRO_ESC)
+    return m
+
 # ---------------------------------------------------------------- pessoas (pixel art 2D)
 PESSOA = {
     'acena': ["s.....s", "s.hhh.s", "s.sos.s", "sCCCCCs", ".CCcCC.", ".CcccC.", "..PPP..", "..P.P..", "..P.P..", ".kk.kk."],
@@ -591,6 +783,29 @@ def main():
         add(f'basalto_{v}', basalto(v))
     add('chefe_0', chefe(False), ruido=.03)
     add('chefe_1', chefe(True), ruido=.03)
+    # Fase 3
+    add('salamandra_0', salamandra(0))
+    add('salamandra_1', salamandra(1))
+    add('tatu_0', tatu(False))
+    add('tatu_1', tatu(True))
+    add('mariposa_0', mariposa(0))
+    add('mariposa_1', mariposa(1))
+    add('canhao', canhao())
+    add('tesla', tesla())
+    add('holofote', holofote())
+    add('bomba', bomba_magma())
+    add('tanque', tanque(), ruido=.02)
+    add('chamine', chamine(), ruido=.02)
+    for v in range(2):
+        add(f'tronco_{v}', tronco(v))
+        add(f'cristal_{v}', cristal(v))
+    add('forja_0', forja(False), ruido=.03)
+    add('forja_1', forja(True), ruido=.03)
+    add('nucleo', nucleo_ardente(), ruido=.03)
+    for i, pele in enumerate(PELES[:2]):
+        for quadro, nome in enumerate(('parada', 'acena')):
+            img, ax, ay = pessoa(PESSOA[nome], pele, '#f0c22e', '#e0702a')
+            sprites.append((f'tecnico_{i}_{quadro}', img, ax, ay))
     for i, pele in enumerate(PELES):
         for j, roupa in enumerate(ROUPAS):
             for quadro, nome in enumerate(('parada', 'acena')):
