@@ -1,8 +1,8 @@
 # GDD — Hélice de Aço
 
-**Versão do documento:** 0.9
+**Versão do documento:** 0.10
 
-**Versão do jogo:** 0.5.0
+**Versão do jogo:** 0.6.0
 
 **Data:** 10 de dezembro de 2026
 
@@ -258,7 +258,20 @@ Liberada ao terminar a Fase 2.
 ## 12. Áudio
 
 - Sons gerados na hora com Web Audio, sem arquivos: hélice (zumbido contínuo que muda com a velocidade), tiros, explosões, alarme de combustível, guincho e voz de rádio (bipes).
-- Música curta em loop, de ritmo animado, com um volume separado.
+- **Música gerada na hora** (versão 0.6), sem arquivos. Cada trilha tem 4 compassos de acordes, duas melodias que se revezam (8 compassos até repetir), baixo, acompanhamento e bateria sintetizada. As trilhas ficam no objeto `TRILHAS` e as melodias são escritas como texto (`"E5:2"` = nota Mi 5 durante 2 semicolcheias, `".:4"` = pausa).
+
+| Trilha | Clima | Tom e andamento | Instrumentos |
+|---|---|---|---|
+| Fase 1 · Ilha do Farol | aventura tropical, alegre | Dó maior, 120 bpm | melodia quadrada, arpejo, baixo saltitante, bateria completa |
+| Fase 2 · Estreito dos Barcos | pôr do sol, melancólica | Ré menor, 104 bpm | melodia suave (triângulo), colchão de acordes, tambores |
+| Fase 3 · Usina Geotérmica | noite tensa | Mi frígio, 92 bpm | baixo pulsando, zumbido grave, melodia com eco, batidas de metal |
+| Chefe | urgente | Lá menor, 138 bpm, muda de tom em cada fase | baixo em oitavas, arpejo rápido |
+| Menu e Oficina | tranquila | Sol maior, 84 bpm | melodia suave e arpejo |
+
+- Vinhetas curtas de vitória (fanfarra) e de derrota (notas descendo).
+- **Som ambiente:** ondas do mar nas fases 1 e 2 e o ronco grave do vulcão na fase 3, com borbulhas de lava de vez em quando.
+- Explosões com uma batida grave por baixo do chiado; jato de vapor das válvulas com chiado próprio.
+- O som começa no primeiro toque ou tecla, e a música do menu já toca na tela inicial.
 - Botão de som ligado/desligado na pausa, e a escolha fica salva.
 
 ## 13. Arquitetura técnica
@@ -349,6 +362,10 @@ Missão sobre o mar: escoltar uma balsa de moradores, afundar barcos-patrulha e 
 
 Missão noturna com holofotes inimigos, válvulas de vapor e um chefe em duas etapas (seção 9c).
 
+### 0.6 — Som e música (feito)
+
+Uma trilha por fase, música de chefe e de menu, vinhetas e som ambiente (seção 12).
+
 ### 1.0 — O Núcleo
 
 Fase final na cratera do vulcão, créditos e recordes de todas as fases.
@@ -382,6 +399,7 @@ Fase final na cratera do vulcão, créditos e recordes de todas as fases.
 
 ## 20. Histórico do documento
 
+- **0.10 (10 de dezembro de 2026):** música e som ambiente da versão 0.6.0 do jogo (seção 12).
 - **0.9 (10 de dezembro de 2026):** Fase 3 (Usina Geotérmica) feita na versão 0.5.0 do jogo (seção 9c).
 - **0.8 (8 de dezembro de 2026):** Oficina e medalhas feitas na versão 0.4.0 do jogo (seção 16, 0.4).
 - **0.1 (2 de dezembro de 2026):** primeira versão. Define o conceito, os controles, os recursos, os inimigos, a Fase 1 e o roadmap.

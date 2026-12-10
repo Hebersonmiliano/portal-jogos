@@ -85,7 +85,7 @@ button:focus-visible{outline:2px solid var(--tinta);outline-offset:3px}
 <script>
 'use strict';
 // ===================== Constantes e utilidades =====================
-const VERSAO='0.5.0', SAVE='heliceDeAco.v1';
+const VERSAO='0.6.0', SAVE='heliceDeAco.v1';
 let FASE='ilha-do-farol';
 const ORDEM=['ilha-do-farol','estreito-dos-barcos','usina-geotermica'];
 const W=640,H=360,N=64,HW=16,HH=8,ALT=30,LIFT=4;
@@ -240,6 +240,7 @@ function audioInit(){
     const A=new(window.AudioContext||window.webkitAudioContext)();AU.ctx=A;
     AU.master=A.createGain();AU.master.gain.value=save.som?.45:0;AU.master.connect(A.destination);
     AU.mus=A.createGain();AU.mus.gain.value=save.musica?.12:0;AU.mus.connect(A.destination);
+    const dl=A.createDelay(1);dl.delayTime.value=.33;const fb=A.createGain();fb.gain.value=.35;dl.connect(fb);fb.connect(dl);dl.connect(AU.mus);AU.eco=dl;
     const b=A.createBuffer(1,A.sampleRate,A.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AU.noise=b;
     const src=A.createBufferSource();src.buffer=b;src.loop=true;
     const lp=A.createBiquadFilter();lp.type='lowpass';lp.frequency.value=360;
@@ -248,6 +249,9 @@ function audioInit(){
     const g=A.createGain();g.gain.value=0;
     src.connect(lp);lp.connect(amp);amp.connect(g);g.connect(AU.master);src.start();lfo.start();
     AU.rotorG=g;AU.rotorF=lfo;
+    const as=A.createBufferSource();as.buffer=b;as.loop=true;const af=A.createBiquadFilter();af.type='lowpass';af.frequency.value=500;const ag=A.createGain();ag.gain.value=0;
+    const al=A.createOscillator();al.frequency.value=.12;const alg=A.createGain();alg.gain.value=0;al.connect(alg);alg.connect(ag.gain);
+    as.connect(af);af.connect(ag);ag.connect(AU.master);as.start();al.start();AU.amb={g:ag,f:af,lfo:al,lfoG:alg};
   }catch(e){AU.ctx=null}
 }
 function ruido(dur,freq,vol,type,slide,dest){const A=AU.ctx;if(!A)return;const t=A.currentTime,s=A.createBufferSource();s.buffer=AU.noise;
@@ -260,7 +264,7 @@ const SOM={
   tiro:()=>ruido(.05,2600,.08,'highpass'),
   foguete:()=>ruido(.4,2000,.22,'bandpass',260),
   missil:()=>{tom(260,.45,.06,'sawtooth',900);ruido(.35,1400,.12,'bandpass',500)},
-  boom:v=>ruido(.7,1000,v||.45,'lowpass',50),
+  boom:v=>{ruido(.7,1000,v||.45,'lowpass',50);tom(120,.4,(v||.45)*.7,'sine',35)},
   dano:()=>tom(150,.1,.12,'square',70),
   tink:()=>tom(2300,.05,.04,'triangle'),
   pega:()=>{tom(660,.08,.08);tom(990,.12,.08,'square',0,.08)},
@@ -272,18 +276,83 @@ const SOM={
   zap:()=>{ruido(.2,4200,.14,'highpass');tom(95,.18,.07,'sawtooth',55)},
   sirene:()=>{tom(620,.35,.06,'sawtooth',940);tom(940,.35,.06,'sawtooth',620,.38)},
 };
-const MUS={step:0,next:0};
-const PROG=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]];
+// ===================== Música (gerada na hora: uma trilha por fase, chefe e menu) =====================
+const MUS={step:0,next:0,id:null};
 const mf=n=>440*Math.pow(2,(n-69)/12);
+const NOTA={C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11};
+// melodia em texto: "E5:2" = nota Mi 5 por 2 passos (semicolcheias); ".:4" = pausa
+function melodia(txt){const out=[];for(const tk of txt.trim().split(/\s+/)){const[n,d]=tk.split(':'),dur=+d||1;
+  if(n==='.'){for(let k=0;k<dur;k++)out.push(0);continue}
+  const m=n.match(/^([A-G]#?)(\d)$/);out.push([12*(+m[2]+1)+NOTA[m[1]],dur]);for(let k=1;k<dur;k++)out.push(0)}return out}
+const TRILHAS={
+  // Fase 1: aventura tropical, alegre (Dó maior)
+  'ilha-do-farol':{bpm:120,acordes:[[60,'M'],[57,'m'],[53,'M'],[55,'M']],
+    mel:[melodia('E5:2 G5:2 C6:4 B5:2 G5:2 E5:4 A5:4 C6:2 A5:2 E5:4 G5:4 F5:2 A5:2 C6:4 D6:2 C6:2 A5:4 B5:4 D6:4 G5:8'),
+         melodia('C6:2 .:2 G5:2 E5:2 G5:4 C6:4 E6:4 D6:2 C6:2 B5:4 A5:4 A5:2 C6:2 F6:4 E6:2 D6:2 C6:4 D6:4 B5:4 G5:4 .:4')],
+    lead:{tipo:'square',vol:.1,lp:3200},baixo:{p:'x...x.5.x...x.o.',tipo:'triangle',vol:.45,dur:3},
+    arp:{cada:2,tipo:'triangle',vol:.12,oit:12},bat:{k:'x.......x.x.....',s:'....x.......x...',h:'x.x.x.x.x.x.x.x.'}},
+  // Fase 2: pôr do sol no mar, mais calma e melancólica (Ré menor)
+  'estreito-dos-barcos':{bpm:104,acordes:[[62,'m'],[58,'M'],[53,'M'],[60,'M']],
+    mel:[melodia('D5:6 F5:2 A5:4 G5:4 F5:4 D5:4 A#4:8 C5:2 F5:2 A5:4 C6:4 A5:4 G5:6 E5:2 C5:8'),
+         melodia('A5:4 D6:4 C6:4 A5:4 A#5:6 A5:2 F5:8 F5:2 G5:2 A5:4 C6:2 A5:2 F5:4 E5:4 G5:4 E5:2 D5:2 C5:4')],
+    lead:{tipo:'triangle',vol:.22,ataque:.03},baixo:{p:'x.......5.......',tipo:'triangle',vol:.45,dur:7},
+    pad:{tipo:'sawtooth',vol:.05,lp:700},bat:{k:'x.......x.......',s:'........x.......',h:'..x...x...x...x.',t:'.............x.x'}},
+  // Fase 3: noite no vulcão, tensa, com eco e batidas de metal (Mi frígio)
+  'usina-geotermica':{bpm:92,acordes:[[52,'m'],[53,'M'],[52,'m'],[50,'M']],
+    mel:[melodia('.:8 E5:2 F5:2 G5:4 A5:8 G5:4 F5:4 E5:4 .:4 B4:4 E5:4 D5:8 .:8'),
+         melodia('B5:4 .:2 B5:2 C6:4 B5:4 A5:6 G5:2 F5:8 G5:2 F5:2 E5:4 .:4 E5:4 F5:4 D5:4 A4:8')],
+    lead:{tipo:'square',vol:.07,lp:1800,eco:1},baixo:{p:'x.x.x.x.x.x.x.x.',tipo:'sawtooth',vol:.22,dur:1,lp:420},
+    drone:{tipo:'sawtooth',vol:.06,lp:260},bat:{k:'x.....x...x.....',m:'....x.......x..x'}},
+  // Chefe: rápida e forte; muda de tom em cada fase
+  chefe:{bpm:138,acordes:[[57,'m'],[53,'M'],[55,'M'],[52,'M']],
+    mel:[melodia('A5:2 A5:2 C6:2 A5:2 E6:4 D6:4 C6:2 C6:2 A5:2 F5:2 A5:4 C6:4 B5:2 B5:2 D6:2 B5:2 G5:4 B5:4 G#5:4 B5:4 E6:8'),
+         melodia('A5:2 A5:2 C6:2 A5:2 E6:4 D6:4 C6:2 C6:2 A5:2 F5:2 A5:4 C6:4 B5:2 B5:2 D6:2 B5:2 G5:4 B5:4 E6:2 D6:2 C6:2 B5:2 G#5:8')],
+    lead:{tipo:'square',vol:.1,lp:2600},baixo:{p:'xoxoxoxoxoxoxoxo',tipo:'sawtooth',vol:.2,dur:1,lp:900},
+    arp:{cada:1,tipo:'square',vol:.04,oit:24},bat:{k:'x...x...x...x...',s:'....x.......x...',h:'.x.x.x.x.x.x.x.x'}},
+  // Menu e Oficina: tranquila (Sol maior)
+  menu:{bpm:84,acordes:[[55,'M'],[52,'m'],[48,'M'],[50,'M']],
+    mel:[melodia('D5:4 G5:4 B5:8 A5:4 G5:4 E5:8 E5:4 G5:4 C6:4 B5:4 A5:8 F#5:4 D5:4')],
+    lead:{tipo:'triangle',vol:.3,ataque:.02},baixo:{p:'x.......5.......',tipo:'triangle',vol:.5,dur:7},
+    arp:{cada:2,tipo:'triangle',vol:.12,oit:12},bat:{h:'..x...x...x...x.'}},
+};
+const TRANSP_CHEFE={'ilha-do-farol':0,'estreito-dos-barcos':-7,'usina-geotermica':-5};
+function synth(f,dur,vol,tipo,t,o){const A=AU.ctx,os=A.createOscillator();os.type=tipo;os.frequency.setValueAtTime(f,t);
+  const g=A.createGain(),at=(o&&o.ataque)||.005;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+at);g.gain.exponentialRampToValueAtTime(.001,t+Math.max(at+.03,dur));
+  let n=os;if(o&&o.lp){const fl=A.createBiquadFilter();fl.type='lowpass';fl.frequency.value=o.lp;os.connect(fl);n=fl}
+  n.connect(g);g.connect(AU.mus);if(o&&o.eco&&AU.eco)g.connect(AU.eco);os.start(t);os.stop(t+Math.max(at+.03,dur)+.05)}
+function bumbo(t){const A=AU.ctx,o=A.createOscillator(),g=A.createGain();o.type='sine';o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);
+  g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g);g.connect(AU.mus);o.start(t);o.stop(t+.22)}
+function tambor(t){const A=AU.ctx,o=A.createOscillator(),g=A.createGain();o.type='sine';o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(75,t+.2);
+  g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);g.connect(AU.mus);o.start(t);o.stop(t+.27)}
+function chiado(t,freq,dur,vol,tipo){const A=AU.ctx,s=A.createBufferSource();s.buffer=AU.noise;const f=A.createBiquadFilter();f.type=tipo||'highpass';f.frequency.value=freq;
+  const g=A.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(AU.mus);s.start(t,Math.random()*.5);s.stop(t+dur+.02)}
+function trilha(){if(!G)return null;if(G.state==='menu')return'menu';if(G.state!=='jogo'||G.mapa)return null;if(G.bossSpawned&&G.boss&&G.boss.alive)return'chefe';return FASE}
+// som ambiente de cada fase: ondas do mar (1 e 2) ou o ronco do vulcão (3)
+const AMB={'ilha-do-farol':{lp:520,v:.05,lfo:.12,d:.035},'estreito-dos-barcos':{lp:420,v:.07,lfo:.09,d:.05},'usina-geotermica':{lp:130,v:.16,lfo:.25,d:.05}};
+function ambTick(){const A=AU.ctx,M=AU.amb;if(!M)return;const on=!!(G&&G.state==='jogo'&&!G.mapa&&save.som),c=AMB[FASE]||AMB['ilha-do-farol'],t=A.currentTime;
+  M.g.gain.setTargetAtTime(on?c.v:0,t,.4);M.f.frequency.setTargetAtTime(c.lp,t,.4);M.lfo.frequency.setTargetAtTime(c.lfo,t,.4);M.lfoG.gain.setTargetAtTime(on?c.d:0,t,.4);
+  if(on&&FASE==='usina-geotermica'&&Math.random()<.004)tom(50+Math.random()*40,.6,.09,'sine',28)}
 function musTick(){
-  const A=AU.ctx;if(!A||!save.musica||!G||G.state!=='jogo'||G.mapa)return;
-  const spb=60/116/4;if(MUS.next<A.currentTime)MUS.next=A.currentTime+.05;
-  while(MUS.next<A.currentTime+.25){const s=MUS.step%64,ch=PROG[Math.floor(s/16)],st=s%16,t=MUS.next;
-    if(st%4===0)tom(mf(ch[0]-24),spb*3.2,.5,'triangle',0,t,AU.mus);
-    if(st%2===0)tom(mf(ch[(st/2)%3]+12),spb*.8,.14,'square',0,t,AU.mus);
-    if(st===4||st===12){const src=A.createBufferSource();src.buffer=AU.noise;const f=A.createBiquadFilter();f.type='highpass';f.frequency.value=3000;const g=A.createGain();g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.08);src.connect(f);f.connect(g);g.connect(AU.mus);src.start(t);src.stop(t+.1)}
+  const A=AU.ctx;if(!A)return;ambTick();
+  const id=save.musica?trilha():null;if(!id){MUS.id=null;return}
+  if(id!==MUS.id){MUS.id=id;MUS.step=0;MUS.next=A.currentTime+.1}
+  const T=TRILHAS[id],tr=id==='chefe'?(TRANSP_CHEFE[FASE]||0):0,spb=60/T.bpm/4;if(MUS.next<A.currentTime)MUS.next=A.currentTime+.05;
+  while(MUS.next<A.currentTime+.25){const t=MUS.next,s=MUS.step,bar=Math.floor(s/16)%4,st=s%16,r=T.acordes[bar][0]+tr,ch=[r,r+(T.acordes[bar][1]==='m'?3:4),r+7];
+    const mel=T.mel[Math.floor(s/64)%T.mel.length][s%64];
+    if(mel)synth(mf(mel[0]+tr),mel[1]*spb*.95,T.lead.vol,T.lead.tipo,t,T.lead);
+    const bc=T.baixo.p[st];if(bc&&bc!=='.')synth(mf(bc==='o'?r:bc==='5'?r-5:r-12),T.baixo.dur*spb,T.baixo.vol,T.baixo.tipo,t,T.baixo);
+    if(T.arp&&st%T.arp.cada===0)synth(mf(ch[(st/T.arp.cada)%3]+T.arp.oit),spb*.9,T.arp.vol,T.arp.tipo,t);
+    if(T.pad&&st===0)for(const n of ch)synth(mf(n),16*spb,T.pad.vol,T.pad.tipo,t,{lp:T.pad.lp,ataque:.4});
+    if(T.drone&&st===0)synth(mf(r-24),16*spb,T.drone.vol,T.drone.tipo,t,{lp:T.drone.lp,ataque:.3});
+    const B=T.bat;if(B.k&&B.k[st]==='x')bumbo(t);if(B.s&&B.s[st]==='x')chiado(t,1800,.13,.3,'bandpass');
+    if(B.h&&B.h[st]==='x')chiado(t,7000,.04,.12);if(B.t&&B.t[st]==='x')tambor(t);if(B.m&&B.m[st]==='x')chiado(t,3200,.3,.16,'bandpass');
     MUS.next+=spb;MUS.step++}
 }
+// vinhetas de vitória e derrota
+function vinheta(tipo){const A=AU.ctx;if(!A||!save.musica)return;const t=A.currentTime+.05;
+  const N=tipo==='vitoria'?[[72,.12],[76,.12],[79,.12],[84,.3],[79,.12],[84,.7]]:[[67,.3],[66,.3],[65,.3],[62,1]];let k=0;
+  for(const[n,d]of N){synth(mf(n),d*1.6,.22,tipo==='vitoria'?'square':'triangle',t+k,{lp:3000});synth(mf(n-12),d*1.6,.3,'triangle',t+k);k+=d}}
+addEventListener('pointerdown',()=>audioInit());addEventListener('keydown',()=>audioInit());
 function aplicarSom(){if(!AU.ctx)return;AU.master.gain.value=save.som?.45:0;AU.mus.gain.value=save.musica?.12:0}
 
 // ===================== Tipos de objeto =====================
@@ -537,7 +606,7 @@ const FASES={
       for(const v of G.valvulas){
         if(v.fechada)continue;
         v.ciclo+=dt;const c=v.ciclo%6.5;v.estado=c<4.2?'calma':c<5.4?'aviso':'jato';
-        if(v.estado==='jato'){if(!v.jatoFeito){v.jatoFeito=1;if(h.vivo&&dist(h.x,h.y,v.x,v.y)<1.2){dano(7);aviso('O jato de vapor queima! Espere ele acabar e volte.')}}
+        if(v.estado==='jato'){if(!v.jatoFeito){v.jatoFeito=1;if(vis(v.x,v.y))ruido(.9,2600,.1,'highpass',900);if(h.vivo&&dist(h.x,h.y,v.x,v.y)<1.2){dano(7);aviso('O jato de vapor queima! Espere ele acabar e volte.')}}
           if(R()<.5&&vis(v.x,v.y))G.fx.push({k:'fumo',x:v.x+(R()-.5)*.4,y:v.y+(R()-.5)*.4,z:gz(v.x,v.y)+R()*8,vz:34,t:0,max:1,r:2.4})}
         else{v.jatoFeito=0;if(R()<(v.estado==='aviso'?.3:.05)&&vis(v.x,v.y))G.fx.push({k:'fumo',x:v.x+(R()-.5)*.3,y:v.y+(R()-.5)*.3,z:gz(v.x,v.y)+2,vz:8,t:0,max:.9,r:1.4})}
         if(h.vivo&&dist(h.x,h.y,v.x,v.y)<1.6)dica('valvula','Pare em cima da válvula até o círculo encher. Quando ela borbulhar, saia: vem um jato de vapor!');
@@ -1596,13 +1665,13 @@ function continuar(){G.state='jogo';esconderCard()}
 const DICAS_FIM=['Pouse na base H sempre que puder: ela enche o tanque, conserta e recarrega a munição.','Quando a luz vermelha piscar num inimigo, saia da frente: o ataque forte vem logo depois.',
   'Mísseis seguem o alvo sozinhos e são ótimos contra torres e lançadores.','Os mísseis inimigos podem ser derrubados com a metralhadora.','O modo fácil (na tela inicial ou na pausa) diminui o dano que o helicóptero leva.'];
 function fimDeJogo(motivo){
-  if(G.state==='fim')return;G.state='fim';const bal=motivo==='balsa';
+  if(G.state==='fim')return;G.state='fim';vinheta('derrota');const bal=motivo==='balsa';
   const ganho=Math.floor(G.score/2000);save.pecas+=ganho;gravar();
   showCard(`<p class="tag">Missão fracassada</p><h2>${bal?'A balsa afundou':'Libélula abatido'}</h2><p>${bal?'Os barcos e drones afundaram a balsa dos moradores. Fique sempre perto dela durante a travessia.':'Os três helicópteros caíram.'} Veja o que ficou feito:</p>${listaObjetivos()}
   <p>Pontos: <b>${G.score}</b> · Tempo: <b>${mmss(G.t)}</b>${ganho?` · Peças para a Oficina: <span class="pecas">+${ganho}</span>`:''}</p><p><b>Dica:</b> ${DICAS_FIM[Math.floor(R()*DICAS_FIM.length)]}</p><div class="linha"><button class="go" data-act="re">Tentar de novo</button><button class="sec" data-act="ofi">🔧 Oficina</button><button class="sec" data-act="menu">Início</button></div>`,{re:()=>iniciar(),menu:telaTitulo,ofi:telaOficina});
 }
 function vitoria(){
-  G.state='fim';const bonus=Math.round((h.armor+h.fuel)*10);G.score+=bonus;
+  G.state='fim';vinheta('vitoria');const bonus=Math.round((h.armor+h.fuel)*10);G.score+=bonus;
   const e2=G.livesLost===0,e3=G.t<720&&G.obj.semDanos.done,n=1+(e2?1:0)+(e3?1:0);
   const r=save.fases[FASE]||{},novo=G.score>(r.recorde||0),eraBloq=FASES[ORDEM[ORDEM.indexOf(FASE)+1]]&&!liberada(ORDEM[ORDEM.indexOf(FASE)+1]);
   const novas=Math.max(0,n-(r.estrelas||0)),ganho=Math.floor(G.score/1000)+novas*5;save.pecas+=ganho;
