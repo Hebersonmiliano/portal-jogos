@@ -704,6 +704,181 @@ def nucleo_ardente():
     m.pinta(lambda x, y, z: x == 0 and z in (3, 5), FERRO_ESC)
     return m
 
+# ---------------------------------------------------------------- Fase 4: Guarda do Núcleo (fortaleza de metal)
+BRANCO4, PRATA4, GRAFITE4, CIANO4, MAGENTA4 = '#d6dde3', '#9aa3ad', '#2c3038', '#3ff0ff', '#ff3fa8'
+
+
+def aranha(passo):
+    """Aranha-robô: corpo prateado com olho magenta e oito pernas finas."""
+    m = Modelo()
+    m.elipsoide(0, 0, 3, 2.6, 2.4, 1.4, PRATA4)
+    m.pinta(lambda x, y, z: z >= 4, BRANCO4)
+    m[(2, 0, 3)] = m[(2, -1, 3)] = MAGENTA4
+    for s in (-1, 1):
+        for k, x in enumerate((-2, -1, 0, 1)):
+            up = (k + passo + (s > 0)) % 2
+            y0 = 2 if s > 0 else -3
+            m[(x, y0 + s, 3)] = GRAFITE4
+            m[(x, y0 + 2 * s, 2 + up)] = GRAFITE4
+            m[(x, y0 + 3 * s, up)] = GRAFITE4
+    return m
+
+
+def vigia():
+    """Olho-vigia: esfera branca que flutua e mira um laser."""
+    m = Modelo().elipsoide(0, 0, 2, 2.4, 2.4, 2.4, BRANCO4)
+    m.pinta(lambda x, y, z: z == 2, PRATA4)
+    m.caixa(2, 2, -1, 0, 2, 3, CIANO4)
+    m[(3, -1, 2)] = m[(3, 0, 3)] = GRAFITE4
+    for y in (-3, 2):
+        m.caixa(-1, 0, y, y, 2, 2, GRAFITE4)
+    return m
+
+
+def emissor():
+    """Emissor de laser: mastro alto com um anel ciano que gira o raio."""
+    m = Modelo()
+    m.caixa(-2, 1, -2, 1, 0, 1, GRAFITE4)
+    m.cilindro(-.5, -.5, 1.1, 2, 12, PRATA4)
+    m.pinta(lambda x, y, z: z in (5, 9), GRAFITE4)
+    m.cilindro(-.5, -.5, 2.2, 13, 13, CIANO4)
+    m.cilindro(-.5, -.5, 1.1, 14, 15, MAGENTA4)
+    return m
+
+
+def hovertanque():
+    """Tanque flutuante: casco branco, torre com canhão de plasma e luz ciano embaixo."""
+    m = Modelo()
+    m.elipsoide(0, 0, 2, 6, 4, 1.6, BRANCO4)
+    m.pinta(lambda x, y, z: z <= 1, GRAFITE4)
+    m.pinta(lambda x, y, z: z == 1 and (abs(y) >= 3 or abs(x) >= 5), CIANO4)
+    m.caixa(-2, 1, -2, 1, 4, 5, PRATA4)
+    m.caixa(2, 6, -1, 0, 5, 5, GRAFITE4)
+    m[(6, -1, 5)] = m[(6, 0, 5)] = MAGENTA4
+    return m
+
+
+def nanodrone():
+    m = Modelo().elipsoide(0, 0, 1, 1.3, 1.3, 1, MAGENTA4)
+    m[(1, 0, 1)] = CIANO4
+    m[(0, 1, 2)] = m[(0, -2, 2)] = GRAFITE4
+    return m
+
+
+def portal():
+    """Portal-fábrica: um arco que monta aranhas novas."""
+    m = Modelo()
+    m.caixa(-3, 2, -5, 4, 0, 1, GRAFITE4)
+    for y in (-5, 4):
+        m.caixa(-1, 0, y, y, 2, 12, PRATA4)
+    m.caixa(-1, 0, -5, 4, 13, 13, PRATA4)
+    m.pinta(lambda x, y, z: z == 13 and y % 2 == 0, MAGENTA4)
+    for y in range(-4, 4):
+        for z in range(2, 13):
+            if (y + z) % 3:
+                m[(0, y, z)] = CIANO4
+    return m
+
+
+def pilone():
+    """Pilone de escudo: obelisco escuro com faixas ciano e um cristal no topo."""
+    m = Modelo()
+    for z in range(0, 18):
+        r = 2.4 - z * .08
+        m.cilindro(-.5, -.5, r, z, z, GRAFITE4 if z % 4 else CIANO4)
+    m.elipsoide(-.5, -.5, 20, 1.4, 1.4, 2.2, CIANO4)
+    m.pinta(lambda x, y, z: z >= 21, '#c8ffff')
+    return m
+
+
+def jaula(aberta):
+    """Jaula onde a equipe da base está presa."""
+    m = Modelo()
+    m.caixa(-3, 2, -3, 2, 0, 0, GRAFITE4)
+    for x in (-3, -1, 1, 2):
+        for y in (-3, 2):
+            if aberta and (x + y) % 3 == 0:
+                continue
+            m.caixa(x, x, y, y, 1, 3 if aberta else 7, PRATA4)
+    for y in (-1, 1):
+        for x in (-3, 2):
+            if not aberta:
+                m.caixa(x, x, y, y, 1, 7, PRATA4)
+    if not aberta:
+        m.caixa(-3, 2, -3, 2, 8, 8, GRAFITE4)
+        m[(0, 0, 9)] = MAGENTA4
+    return m
+
+
+def servidor(desligado):
+    """Servidor da Guarda: armário com luzes; desligado pelo EMP."""
+    m = Modelo().caixa(-2, 1, -2, 1, 0, 11, GRAFITE4)
+    led = '#4a4f58' if desligado else CIANO4
+    m.pinta(lambda x, y, z: x == 1 and z % 2 == 1 and z < 11 and y != -2, led)
+    m.pinta(lambda x, y, z: y == 1 and z % 3 == 0 and z < 11 and x != -2, '#4a4f58' if desligado else MAGENTA4)
+    m.caixa(-2, 1, -2, 1, 12, 12, PRATA4)
+    return m
+
+
+def mente(aberto):
+    """O Núcleo (chefe final): esfera gigante sobre um pedestal, com um olho que abre."""
+    m = Modelo()
+    m.cilindro(0, 0, 5, 0, 2, GRAFITE4)
+    m.cilindro(0, 0, 3.5, 3, 4, PRATA4)
+    m.elipsoide(0, 0, 11, 6.5, 6.5, 6.5, BRANCO4)
+    m.pinta(lambda x, y, z: z == 11 or (x + y) % 7 == 0, PRATA4)
+    if aberto:
+        m.elipsoide(5.2, 0, 11, 1.6, 3.4, 3.4, MAGENTA4)
+        m.elipsoide(6, 0, 11, 1, 1.8, 1.8, CIANO4)
+        m.caixa(7, 7, -1, 0, 10, 11, '#ffffff')
+    else:
+        m.caixa(5, 6, -3, 2, 11, 11, GRAFITE4)
+    return m
+
+
+def orbe():
+    m = Modelo().elipsoide(0, 0, 2, 2, 2, 2, MAGENTA4)
+    m.pinta(lambda x, y, z: z == 2, BRANCO4)
+    m[(1, 0, 3)] = CIANO4
+    return m
+
+
+def painel(var):
+    """Painel solar inclinado."""
+    m = Modelo()
+    for x in range(-3, 3):
+        for y in range(-2, 2):
+            z = 2 + (x + 3) // 2
+            m[(x, y, z)] = '#1f3a6a' if (x + y) % 2 else '#28508a'
+    m.caixa(-1, 0, -1, 0, 0, 2, PRATA4)
+    if var:
+        m.pinta(lambda x, y, z: z >= 4 and y == -2, CIANO4)
+    return m
+
+
+def cubo(var):
+    """Pilha de módulos de metal."""
+    m = Modelo().caixa(-2, 1, -2, 1, 0, 3, PRATA4)
+    m.pinta(lambda x, y, z: z == 2, CIANO4 if var else MAGENTA4)
+    if var:
+        m.caixa(-1, 1, -1, 1, 4, 6, '#7d8590')
+    return m
+
+
+def poste():
+    m = Modelo().caixa(0, 0, 0, 0, 0, 9, PRATA4)
+    m.caixa(0, 1, 0, 0, 10, 10, GRAFITE4)
+    m[(1, 0, 9)] = CIANO4
+    return m
+
+
+def emp():
+    """Carga EMP: caixa listrada com luz azul (item para o guincho)."""
+    m = Modelo().caixa(-1, 1, -1, 1, 0, 2, '#f0c22e')
+    m.pinta(lambda x, y, z: (x + z) % 2 == 0, '#2a2d33')
+    m[(0, 0, 3)] = CIANO4
+    return m
+
 # ---------------------------------------------------------------- pessoas (pixel art 2D)
 PESSOA = {
     'acena': ["s.....s", "s.hhh.s", "s.sos.s", "sCCCCCs", ".CCcCC.", ".CcccC.", "..PPP..", "..P.P..", "..P.P..", ".kk.kk."],
@@ -806,6 +981,31 @@ def main():
         for quadro, nome in enumerate(('parada', 'acena')):
             img, ax, ay = pessoa(PESSOA[nome], pele, '#f0c22e', '#e0702a')
             sprites.append((f'tecnico_{i}_{quadro}', img, ax, ay))
+    # Fase 4
+    add('aranha_0', aranha(0))
+    add('aranha_1', aranha(1))
+    add('vigia', vigia())
+    add('emissor', emissor())
+    add('hovertanque', hovertanque())
+    add('nanodrone', nanodrone())
+    add('portal', portal())
+    add('pilone', pilone())
+    add('jaula_0', jaula(False))
+    add('jaula_1', jaula(True))
+    add('servidor_0', servidor(False))
+    add('servidor_1', servidor(True))
+    add('mente_0', mente(False), ruido=.02)
+    add('mente_1', mente(True), ruido=.02)
+    add('orbe', orbe())
+    for v in range(2):
+        add(f'painel_{v}', painel(v))
+        add(f'cubo_{v}', cubo(v))
+    add('poste', poste())
+    add('emp', emp())
+    for i, pele in enumerate(PELES[:2]):
+        for quadro, nome in enumerate(('parada', 'acena')):
+            img, ax, ay = pessoa(PESSOA[nome], pele, '#e6e9ee', '#2f6fd0')
+            sprites.append((f'equipe_{i}_{quadro}', img, ax, ay))
     for i, pele in enumerate(PELES):
         for j, roupa in enumerate(ROUPAS):
             for quadro, nome in enumerate(('parada', 'acena')):
