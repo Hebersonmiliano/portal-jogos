@@ -38,6 +38,14 @@ button.fase b{font-family:var(--display);font-size:1rem;letter-spacing:.06em;col
 button.fase span{font-size:.95rem;color:var(--muted)}
 button.fase:hover:not(:disabled){background:rgba(255,194,75,.25)}
 button.fase:disabled{opacity:.5;cursor:not-allowed}
+button.desafio{display:grid;gap:.15rem;width:100%;text-align:left;font-family:var(--body);background:rgba(120,200,255,.12);color:var(--tinta);border:1px dashed rgba(143,216,255,.7);border-radius:4px;padding:.55rem .8rem;cursor:pointer;margin:.5rem 0}
+button.desafio b{color:#8fd8ff}button.desafio span{font-size:.85rem;color:var(--muted)}button.desafio.feito{border-style:solid;border-color:rgba(123,224,138,.6);background:rgba(123,224,138,.1)}
+.trof{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.45rem}
+.trof div{display:grid;grid-template-columns:2rem 1fr;gap:0 .5rem;align-items:center;background:rgba(255,255,255,.06);border-radius:4px;padding:.45rem .6rem}
+.trof i{grid-row:1/4;font-style:normal;font-size:1.5rem;text-align:center}.trof b{font-family:var(--display);letter-spacing:.05em;color:var(--ambar);font-size:.9rem}
+.trof span{font-size:.82rem;color:var(--muted)}.trof small{font-size:.75rem;color:#8fd8ff}
+.trof .nao{opacity:.55}.trof .nao i{filter:grayscale(1)}.trof .nao b{color:var(--muted)}
+.novas{background:rgba(255,194,75,.12);border:1px solid rgba(255,194,75,.5);border-radius:4px;padding:.45rem .6rem;color:#ffc24b}
 .helis{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem}
 button.heli{display:grid;justify-items:center;align-content:start;gap:.15rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:4px;padding:.45rem .3rem;color:var(--tinta);font-family:var(--body);cursor:pointer}
 button.heli.sel{border-color:var(--ambar);background:rgba(255,194,75,.16);box-shadow:0 0 0 1px var(--ambar) inset}
@@ -95,11 +103,11 @@ button:focus-visible{outline:2px solid var(--tinta);outline-offset:3px}
   <div id="overlay"><div class="card" id="card"></div></div>
 </div>
 
-<script src="sprites.js?v=0.8.2"></script>
+<script src="sprites.js?v=0.8.3"></script>
 <script>
 'use strict';
 // ===================== Constantes e utilidades =====================
-const VERSAO='0.8.2', SAVE='heliceDeAco.v1';
+const VERSAO='0.8.3', SAVE='heliceDeAco.v1';
 let FASE='ilha-do-farol';
 const ORDEM=['ilha-do-farol','estreito-dos-barcos','usina-geotermica','o-nucleo','canion-das-dunas'];
 const W=640,H=360,N=64,HW=16,HH=8,ALT=30,LIFT=4;
@@ -117,19 +125,70 @@ function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.i
 const R=Math.random;
 const mmss=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 
-let save={fases:{},som:true,musica:true,facil:false,dificil:false,ctrl:'classico',pecas:0,oficina:{}};
+let save={fases:{},som:true,musica:true,facil:false,dificil:false,ctrl:'classico',pecas:0,oficina:{},conq:{},est:{}};
 try{const s=JSON.parse(localStorage.getItem(SAVE));if(s&&typeof s==='object')save=Object.assign(save,s);if(!save.fases)save.fases={};if(!save.oficina||typeof save.oficina!=='object')save.oficina={};save.pecas=Math.max(0,save.pecas|0)}catch(e){}
+if(!save.conq||typeof save.conq!=='object')save.conq={};save.est=Object.assign({rob:0,resg:0,gelo:0,dias:0,chefes:{},helis:{}},save.est||{});
 function gravar(){try{localStorage.setItem(SAVE,JSON.stringify(save))}catch(e){}}
 // Oficina: melhorias do helicóptero, pagas com peças ganhas nas missões
 const OFICINA=[
   {id:'blind',nome:'Blindagem',desc:'O helicóptero leva menos dano.',efeito:n=>`−${n*12}% de dano`},
   {id:'tanque',nome:'Tanque',desc:'Gasta menos combustível no voo.',efeito:n=>`−${n*15}% de consumo`},
   {id:'met',nome:'Metralhadora',desc:'Cada bala causa mais dano.',efeito:n=>`+${n*25}% de dano`},
-  {id:'ars',nome:'Arsenal',desc:'Carrega mais foguetes e mísseis.',efeito:n=>`${24+n*6} foguetes · ${6+n*2} mísseis`}];
+  {id:'ars',nome:'Arsenal',desc:'Carrega mais foguetes e mísseis.',efeito:n=>`${24+n*6} foguetes · ${6+n*2} mísseis`},
+  {id:'motor',nome:'Motor',desc:'O helicóptero voa mais rápido.',efeito:n=>`+${n*6}% de velocidade`},
+  {id:'guin',nome:'Guincho',desc:'Pega as pessoas mais depressa.',efeito:n=>`−${n*15}% de tempo`},
+  {id:'agua',nome:"Tanque d'água",desc:"Leva mais bombas d'água.",efeito:n=>`${3+n} bombas`}];
 const CUSTO=[6,12,20],NIV_MAX=3;
 const UP=id=>clamp(save.oficina[id]|0,0,NIV_MAX);
-const AGUAM=3; // bombas d'água por tanque
-const ROCM=()=>24+UP('ars')*6+HELI().roc,MISM=()=>6+UP('ars')*2;
+// No desafio "Só metralhadora" as outras armas ficam vazias
+const soMet=()=>!!(G&&G.des&&G.des.id==='metralha');
+const AGUAM=()=>soMet()?0:3+UP('agua'); // bombas d'água por tanque
+const ROCM=()=>soMet()?0:24+UP('ars')*6+HELI().roc,MISM=()=>soMet()?0:6+UP('ars')*2;
+// Troféus (conquistas): cada um dá 5 peças. meta() devolve [feito, alvo] para a barra de progresso
+const CONQ_PECAS=5,CHEFES_TODOS=['chefe','couracado','forja','mente','vermerei'];
+const nivelOficina=()=>OFICINA.reduce((a,u)=>a+UP(u.id),0);
+const CONQ=[
+  {id:'voo',ic:'🚁',nome:'Primeiro voo',desc:'Vença a primeira fase.'},
+  {id:'chefe',ic:'👑',nome:'Caça-chefão',desc:'Derrote um chefe.'},
+  {id:'semvida',ic:'💚',nome:'Intocável',desc:'Vença uma fase sem perder nenhuma vida.'},
+  {id:'tres',ic:'⭐',nome:'Três estrelas',desc:'Ganhe 3 estrelas em uma fase.'},
+  {id:'rapido',ic:'⏱️',nome:'Voo relâmpago',desc:'Vença uma fase em menos de 7 minutos.'},
+  {id:'resg50',ic:'🛟',nome:'Socorrista',desc:'Leve 50 pessoas para a base (somando todas as partidas).',meta:()=>[save.est.resg,50]},
+  {id:'resg200',ic:'🦸',nome:'Herói do arquipélago',desc:'Leve 200 pessoas para a base.',meta:()=>[save.est.resg,200]},
+  {id:'rob100',ic:'🤖',nome:'Desliga-robôs',desc:'Derrube 100 robôs.',meta:()=>[save.est.rob,100]},
+  {id:'rob500',ic:'⚙️',nome:'Ferro-velho',desc:'Derrube 500 robôs.',meta:()=>[save.est.rob,500]},
+  {id:'gelo30',ic:'❄️',nome:'Geladeira voadora',desc:"Congele 30 robôs com a bomba d'água.",meta:()=>[save.est.gelo,30]},
+  {id:'chefes',ic:'🏰',nome:'Rei dos chefões',desc:'Derrote os 5 chefes diferentes.',meta:()=>[CHEFES_TODOS.filter(k=>save.est.chefes[k]).length,5]},
+  {id:'mec',ic:'🔧',nome:'Mecânico',desc:'Compre 5 melhorias na Oficina.',meta:()=>[nivelOficina(),5]},
+  {id:'mec2',ic:'🛠️',nome:'Oficina completa',desc:'Deixe todas as melhorias da Oficina no nível máximo.',meta:()=>[nivelOficina(),OFICINA.length*NIV_MAX]},
+  {id:'helis',ic:'🎖️',nome:'Piloto versátil',desc:'Vença fases com 2 helicópteros diferentes.',meta:()=>[Object.keys(save.est.helis).length,2]},
+  {id:'dia1',ic:'📅',nome:'Desafiante',desc:'Complete um desafio do dia.',meta:()=>[save.est.dias,1]},
+  {id:'dia7',ic:'🗓️',nome:'Semana de desafios',desc:'Complete 7 desafios do dia.',meta:()=>[save.est.dias,7]},
+  {id:'ouro',ic:'🥇',nome:'Colecionador de ouro',desc:'Tenha medalha de ouro em todas as fases.',meta:()=>[ORDEM.filter(f=>(save.fases[f]||{}).estrelas===3).length,ORDEM.length]},
+  {id:'platina',ic:'💎',nome:'Platina',desc:'Ganhe uma medalha de platina no modo difícil.'},
+  {id:'fim',ic:'🏆',nome:'Libertador',desc:'Vença a última fase do jogo.'}];
+let conqNovas=[];
+function conquistar(id){if(save.conq[id])return;const c=CONQ.find(q=>q.id===id);if(!c)return;save.conq[id]=1;save.pecas+=CONQ_PECAS;conqNovas.push(c);gravar();
+  if(G&&G.state==='jogo'){radio(`Base: Troféu conquistado: ${c.nome}! +${CONQ_PECAS} peças`,3.4);SOM.objetivo()}}
+function checarConq(){for(const c of CONQ)if(c.meta&&!save.conq[c.id]){const[a,b]=c.meta();if(a>=b)conquistar(c.id)}}
+// Troféus de quem já jogava antes da versão 0.8.3
+function conqAntigas(){if(save.fases[ORDEM[0]])conquistar('voo');const rs=Object.values(save.fases);if(rs.some(r=>r&&r.estrelas===3))conquistar('tres');if(rs.some(r=>r&&r.platina))conquistar('platina');if(save.fenix)conquistar('fim');checarConq()}
+const novasHtml=()=>{if(!conqNovas.length)return'';const t=`<p class="novas">🏆 <b>${conqNovas.length>1?'Troféus novos':'Troféu novo'}:</b> ${conqNovas.map(c=>c.ic+' '+c.nome).join(' · ')} (+${conqNovas.length*CONQ_PECAS} peças)</p>`;conqNovas=[];return t};
+// Desafio do dia: muda todo dia (sorteado pela data), vale 15 peças uma vez por dia
+const DESAFIOS=[
+  {id:'metralha',nome:'Só metralhadora',desc:"Sem foguetes, mísseis nem bombas d'água. Vença a fase só com a metralhadora."},
+  {id:'seco',nome:'Tanque furado',desc:'O helicóptero gasta 60% mais combustível. Vença a fase.'},
+  {id:'vida',nome:'Sem cair',desc:'Vença a fase sem perder nenhuma vida.'},
+  {id:'relogio',nome:'Contra o relógio',desc:'Vença a fase em menos de 10 minutos.'},
+  {id:'blindados',nome:'Robôs blindados',desc:'Os robôs têm 60% mais vida. Vença a fase.'},
+  {id:'gelo',nome:"Mestre da água",desc:"Congele 8 robôs com a bomba d'água e vença a fase."}];
+const DES_PECAS=15;
+const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function desafioDoDia(){const dia=hoje();let x=0;for(const ch of 'helice'+dia)x=(x*31+ch.charCodeAt(0))>>>0;x^=x>>>13;x=(x*2654435761)>>>0;
+  const fs=ORDEM.filter(liberadaSave),d=DESAFIOS[x%DESAFIOS.length];return Object.assign({dia,fase:fs[(x>>>8)%fs.length]},d)}
+function desafioCumprido(e2){const d=G.des;if(!d)return false;
+  if(d.id==='vida')return e2;if(d.id==='relogio')return G.t<600;if(d.id==='gelo')return (G.gelados||0)>=8;return true}
+let DES_PROX=null;
 const MEDALHA=['','Bronze','Prata','Ouro'];
 // Helicópteros que o jogador pode escolher (a Fênix é secreta: libera ao vencer a última fase)
 const HELIS=[
@@ -502,7 +561,7 @@ const want={roc:false,mis:false,winch:false};
 const keys={};let tGun=false;
 const stick={id:null,ox:0,oy:0,x:0,y:0};
 
-function add(k,x,y,p){const T=TIPOS[k],hp=Math.round(T.hp*(save.dificil&&T.inimigo?1.3:1));const e=Object.assign({k,x,y,hx:x,hy:y,hp,max:hp,r:T.r,alive:true,cd:1+R()*2,warnT:0,burst:0,bt:0,flash:0,a:R()*TAU,aim:R()*TAU},p||{});G.ents.push(e);return e}
+function add(k,x,y,p){const T=TIPOS[k],hp=Math.round(T.hp*(save.dificil&&T.inimigo?1.3:1)*(G.des&&G.des.id==='blindados'&&T.inimigo?1.6:1));const e=Object.assign({k,x,y,hx:x,hy:y,hp,max:hp,r:T.r,alive:true,cd:1+R()*2,warnT:0,burst:0,bt:0,flash:0,a:R()*TAU,aim:R()*TAU},p||{});G.ents.push(e);return e}
 function item(k,x,y){const it={k,x,y,hx:x,hy:y,cor:['#e8b5a0','#c58c6a','#8d5a3b'][Math.floor(R()*3)],roupa:['#e2574c','#3c8ad8','#f0b33a','#8b5fd0'][Math.floor(R()*4)],fase:R()*TAU};G.items.push(it);return it}
 function marAchar(x,y){let best=null,bd=1e9;for(let j=0;j<N;j++)for(let i=0;i<N;i++){if(tile(i,j)!==MAR||raso[j*N+i])continue;const d=dist(i+.5,j+.5,x,y);if(d<bd){bd=d;best=[i+.5,j+.5]}}return best}
 
@@ -515,8 +574,8 @@ function novaFase(estado){
   const f=FA();
   G={t:0,state:estado||'jogo',score:0,lives:3,livesLost:0,delivered:0,housesLost:0,ents:[],items:[],ps:[],es:[],fx:[],decor:[],agua:[],
      msgs:[],msg:null,dica:null,dicaT:0,dicasVistas:{},dicasFila:[],dicaFixa:false,banner:null,zonasVistas:{},marcas:[],bossMetade:false,shake:0,deathT:0,winT:0,perdaT:0,mapa:false,bossSpawned:false,boss:null,gerador:null,balsa:null,lowFuelAvisado:false,erup:[],valvulas:[],alarmes:0,servidores:[],aneis:[],desemb:[],tempT:0,tempestade:false,
-     obj:f.objetivos()};
-  h={x:BASE.x,y:BASE.y,vx:0,vy:0,a:-3*Math.PI/4,z:8,armor:100,fuel:100,gun:400,roc:ROCM(),mis:MISM(),agua:AGUAM,aboard:[],winch:0,wLen:0,wT:0,wTarget:null,
+     obj:f.objetivos(),des:estado==='jogo'?DES_PROX:null,gelados:0};
+  h={x:BASE.x,y:BASE.y,vx:0,vy:0,a:-3*Math.PI/4,z:8,armor:100,fuel:100,gun:400,roc:ROCM(),mis:MISM(),agua:AGUAM(),aboard:[],winch:0,wLen:0,wT:0,wTarget:null,
      cdGun:0,cdRoc:0,cdMis:0,emerg:0,vivo:true,inv:0,landed:true,rotor:0,dmgFlash:0,smokeT:0};
   f.montar();G.dificil0=save.dificil;
   // Decoração: palmeiras e pedras
@@ -911,6 +970,7 @@ const FASES={
     vitoria:{tag:'O deserto foi libertado',salvos:'Exploradores salvos',estrela3:'Menos de 12 minutos e sem nenhuma mordida de verme'},
   },
 };
+const liberadaSave=fid=>{const i=ORDEM.indexOf(fid);return i<=0||!!save.fases[ORDEM[i-1]]};
 const liberada=fid=>{const i=ORDEM.indexOf(fid);return i<=0||/[?&](todas|fase=\d)/.test(location.search)||!!save.fases[ORDEM[i-1]]};
 
 // ===================== Mensagens =====================
@@ -954,6 +1014,7 @@ function kill(e){
   if(!T.ar&&e.k!=='sentinela')e.fogoT=T.forte||e.k==='gerador'?14:8;
   boom(e.x,e.y,e.voa?(e.z||20):z,e.k==='chefe'||e.k==='couracado'||e.k==='forja'||e.k==='mente'||e.k==='vermerei'?5:T.forte||e.k==='gerador'?3:e.k==='sentinela'||e.k==='drone'?1:2);
   if(T.pts){G.score+=T.pts;txtFx(e.x,e.y,z+14,'+'+T.pts,'#ffc24b')}
+  if(T.inimigo&&G.state==='jogo'){save.est.rob++;if(CHEFES_TODOS.includes(e.k)){save.est.chefes[e.k]=1;conquistar('chefe')}checarConq()}
   if(e.k==='casa'){G.housesLost++;if(FA().casasOpcional)G.obj.semDanos.done=false;G.score=Math.max(0,G.score-500);txtFx(e.x,e.y,z+14,'-500','#ff7a6b');radio('Base: Cuidado! Uma casa da vila foi destruída.')}
   if((e.k==='armazem'||e.k==='galpao'||e.k==='tanque')&&e.drop){item(e.drop,e.x+.3,e.y+.9);radio(`Base: O ${({galpao:'galpão',armazem:'armazém',tanque:'tanque'})[e.k]} tinha suprimentos. Use o guincho para pegar.`)}
   if(e.k==='antena'){const n=G.ents.filter(a=>a.k==='antena'&&a.alive).length;if(n>0)radio(`Base: Antena destruída. Faltam ${n}.`)}
@@ -1018,7 +1079,7 @@ function updateHeli(dt){
     if(mag>.08){const x=ix/32+iy/16,y=-ix/32+iy/16,l=Math.hypot(x,y);wx=x/l*mag;wy=y/l*mag}else mag=0;
   }
   const strafe=save.ctrl==='tela'&&(shift||(touchUI&&tGun));
-  const SPD=4.6*HELI().vel*(h.winch?.45:1)*(h.emerg>0?.6:1);
+  const SPD=4.6*HELI().vel*(1+UP('motor')*.06)*(h.winch?.45:1)*(h.emerg>0?.6:1);
   const k=1-Math.exp(-3.2*dt);h.vx+=(wx*SPD-h.vx)*k;h.vy+=(wy*SPD-h.vy)*k;
   if(save.ctrl==='tela'&&mag>.2&&!strafe)h.a+=clamp(angDiff(h.a,Math.atan2(wy,wx)),-4.2*dt,4.2*dt);
   // Ímã do chefe
@@ -1038,16 +1099,16 @@ function updateHeli(dt){
   if(naBase&&!h.landed){h.landed=true;if(h.aboard.length)SOM.pega()}
   if(!naBase)h.landed=false;
   if(h.landed){
-    if(h.aboard.length){const n=h.aboard.length;G.delivered+=n;G.score+=500*n;
+    if(h.aboard.length){const n=h.aboard.length;G.delivered+=n;G.score+=500*n;save.est.resg+=n;checarConq();gravar();
       const hg=G.decor.find(d=>d.k==='hangar')||{x:BASE.x+2,y:BASE.y};
       h.aboard.forEach((p,i)=>G.desemb.push({k:'pessoa',x:h.x,y:h.y,fase:p.fase||R()*6,equipe:p.equipe,tecnico:p.tecnico,explorador:p.explorador,roupa:p.roupa,cor:p.cor,
         espera:.4+i*.9,tx:hg.x-.6+i*.35,ty:hg.y+.9,ox:(i-1)*.35,saiu:false,t:0}));h.aboard=[];radio(`Base: ${FA().resgateNome} a salvo! ${Math.min(FA().resgate,G.delivered)}/${FA().resgate}`);checarObjetivos()}
     h.fuel=Math.min(100,h.fuel+12*dt);h.armor=Math.min(100,h.armor+6*dt);
     // a base também recarrega a munição aos poucos
     h.rearm=(h.rearm||0)+dt;if(h.rearm>=.25){h.rearm=0;h.gun=Math.min(400,h.gun+10);h.cargaR=(h.cargaR||0)+1;
-      if(h.cargaR%2===0)h.roc=Math.min(ROCM(),h.roc+1);if(h.cargaR%8===0)h.mis=Math.min(MISM(),h.mis+1);if(h.cargaR%6===3)h.agua=Math.min(AGUAM,h.agua+1)}
+      if(h.cargaR%2===0)h.roc=Math.min(ROCM(),h.roc+1);if(h.cargaR%8===0)h.mis=Math.min(MISM(),h.mis+1);if(h.cargaR%6===3)h.agua=Math.min(AGUAM(),h.agua+1)}
     if(h.fuel>=20)G.lowFuelAvisado=false;
-  }else h.fuel-=.2*(save.facil?.6:1)*(1-UP('tanque')*.15)*HELI().comb*(save.dificil?1.25:1)*dt;
+  }else h.fuel-=.2*(save.facil?.6:1)*(1-UP('tanque')*.15)*HELI().comb*(save.dificil?1.25:1)*(G.des&&G.des.id==='seco'?1.6:1)*dt;
   // Combustível
   if(h.fuel<=0){h.fuel=0;if(h.emerg===0)radio('Iara: Sem combustível! Descendo... preciso de um galão!',3);h.emerg+=dt;if(h.emerg>=5){cair();return}}
   else h.emerg=0;
@@ -1076,7 +1137,7 @@ function updateHeli(dt){
     if(alvo){const k2=1-Math.exp(-5*dt);h.x+=(alvo.x-h.x)*k2*.6;h.y+=(alvo.y-h.y)*k2*.6;h.vx*=1-k2*.5;h.vy*=1-k2*.5}
     if(alvo&&h.wLen>=1){
       if(alvo.k==='pessoa'&&h.aboard.length>=3){aviso('Cabem só 3 pessoas. Leve-as até a base (H).')}
-      else{h.wT+=dt;const need=alvo.k==='pessoa'?1.5*HELI().guincho:.8;
+      else{h.wT+=dt;const need=alvo.k==='pessoa'?1.5*HELI().guincho*(1-UP('guin')*.15):.8;
         if(h.wT>=need){pegar(alvo);h.winch=0;h.wT=0;h.wTarget=null}}
     }
   }else{h.wTarget=null;h.wT=0;h.wLen=Math.max(0,h.wLen-dt*4)}
@@ -1115,7 +1176,7 @@ function pegar(it){
   G.items.splice(G.items.indexOf(it),1);SOM.pega();
   if(it.k==='galao'){h.fuel=Math.min(100,h.fuel+35);h.emerg=0}
   if(it.k==='kit')h.armor=Math.min(100,h.armor+30);
-  if(it.k==='muni'){h.gun=Math.min(400,h.gun+150);h.roc=Math.min(ROCM(),h.roc+8);h.mis=Math.min(MISM(),h.mis+2);h.agua=Math.min(AGUAM,h.agua+1)}
+  if(it.k==='muni'){h.gun=Math.min(400,h.gun+150);h.roc=Math.min(ROCM(),h.roc+8);h.mis=Math.min(MISM(),h.mis+2);h.agua=Math.min(AGUAM(),h.agua+1)}
   if(it.k==='emp'){h.carga=it;radio('Iara: Carga EMP presa no guincho! Indo para um servidor.');dica('emp','Leve o EMP até um servidor (estrela no mapa) e pare em cima dele.')}
   if(it.k==='pessoa'){h.aboard.push(it);txtFx(it.x,it.y,gz(it.x,it.y)+24,['Obrigado!','Valeu, Iara!','Ufa!','Que alívio!'][Math.floor(R()*4)],'#8fd8ff');if(h.aboard.length>=3)radio('Iara: A bordo cheio! Voltando para a base (H).');else dica('pessoa','Leve os '+FA().resgateNome.toLowerCase()+' até a base (H) e pouse em cima dela.')}
   txtFx(h.x,h.y,h.z+6,NOME_ITEM[it.k],'#bff7d0');
@@ -1194,7 +1255,7 @@ function splash(x,y){
   for(const e of G.ents)if(!e.alive&&e.fogoT>0&&dist(e.x,e.y,x,y)<R2)e.fogoT=0;
   const n0=G.es.length;G.es=G.es.filter(s=>dist(s.x,s.y,x,y)>R2);const apagou=n0-G.es.length;
   if(G.erup)G.erup=G.erup.filter(q=>dist(q.x,q.y,x,y)>R2);
-  if(gelou){txtFx(x,y,z+24,gelou>1?`${gelou} CONGELADOS`:'CONGELADO','#bfeaff');G.score+=25*gelou}
+  if(gelou){G.gelados+=gelou;save.est.gelo+=gelou;checarConq();txtFx(x,y,z+24,gelou>1?`${gelou} CONGELADOS`:'CONGELADO','#bfeaff');G.score+=25*gelou}
   else if(apagou)txtFx(x,y,z+24,'APAGADO','#bfeaff');
   dica('agua',"A bomba d'água congela os robôs por alguns segundos: eles param de andar e de atirar. Pouse na base para encher o tanque.");
 }
@@ -1743,7 +1804,7 @@ function drawItem(it){
     else if(it.k==='muni'){boxC(it.x,it.y,.25,.17,z,4,'#3c8f4a');const q=scr(it.x,it.y,z+4);ctx.fillStyle='#e9f5d0';ctx.fillRect(q[0]-3,q[1]-1,6,1)}
     else{boxC(it.x,it.y,.2,.2,z,4,'#f2f2f2');const q=scr(it.x,it.y,z+4);ctx.fillStyle='#d9372b';ctx.fillRect(q[0]-1,q[1]-3,2,6);ctx.fillRect(q[0]-3,q[1]-1,6,2)}
   }
-  if(h.wTarget===it&&h.winch){const need=it.k==='pessoa'?1.5*HELI().guincho:.8;ctx.strokeStyle='#7be08a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p[0],p[1]-20,5,-Math.PI/2,-Math.PI/2+TAU*Math.min(1,h.wT/need));ctx.stroke()}
+  if(h.wTarget===it&&h.winch){const need=it.k==='pessoa'?1.5*HELI().guincho*(1-UP('guin')*.15):.8;ctx.strokeStyle='#7be08a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p[0],p[1]-20,5,-Math.PI/2,-Math.PI/2+TAU*Math.min(1,h.wT/need));ctx.stroke()}
 }
 function drawDecor(d){
   const z=gz(d.x,d.y),p=scr(d.x,d.y,z);
@@ -2016,7 +2077,7 @@ function barra(x,y,w,v,cor,rot,alerta){ctx.font=F(8,1);ctx.textAlign='left';ctx.
   ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(x,y+9,w,5);ctx.fillStyle=alerta&&Math.sin(anim*10)>0?'#ff3b2f':cor;ctx.fillRect(x,y+9,w*clamp(v/100,0,1),5)}
 function drawHUD(){
   // nome do jogo no canto superior esquerdo, com o painel logo abaixo
-  ctx.font=F(12,1);ctx.textAlign='left';ctx.fillStyle='#000';ctx.fillText('HÉLICE DE AÇO',8,17);ctx.fillStyle='#ffc24b';ctx.fillText('HÉLICE DE AÇO',7,16);if(save.dificil){ctx.font=F(8,1);ctx.fillStyle='#ff7a4a';ctx.fillText('DIFÍCIL',108,16)}
+  ctx.font=F(12,1);ctx.textAlign='left';ctx.fillStyle='#000';ctx.fillText('HÉLICE DE AÇO',8,17);ctx.fillStyle='#ffc24b';ctx.fillText('HÉLICE DE AÇO',7,16);if(save.dificil){ctx.font=F(8,1);ctx.fillStyle='#ff7a4a';ctx.fillText('DIFÍCIL',108,16)}if(G.des){ctx.font=F(8,1);ctx.fillStyle='#8fd8ff';ctx.fillText('DESAFIO: '+G.des.nome.toUpperCase()+(G.des.id==='gelo'?` ${Math.min(8,G.gelados)}/8`:''),save.dificil?150:108,16)}
   ctx.save();ctx.translate(0,16);
   painel(6,6,132,62);
   barra(12,10,120,h.armor,'#7be08a','BLINDAGEM',h.armor<30);
@@ -2029,7 +2090,7 @@ function drawHUD(){
   const x0=W-138;painel(x0,6,132,42);
   const arma=(x,rot,v,max,cor)=>{ctx.font=F(8,1);ctx.fillStyle='#c9d6e0';ctx.fillText(rot,x,16);ctx.fillStyle=v===0?'#ff7a6b':cor;ctx.font=F(11,1);ctx.fillText(v,x,28);
     ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(x,31,26,2);ctx.fillStyle=cor;ctx.fillRect(x,31,26*v/max,2)};
-  arma(x0+6,'MET',h.gun,400,'#fff4a3');arma(x0+38,'FOG',h.roc,ROCM(),'#ff9a3c');arma(x0+70,'MÍS',h.mis,MISM(),'#f2f2f2');arma(x0+102,'ÁGUA',h.agua,AGUAM,'#8fd8ff');
+  arma(x0+6,'MET',h.gun,400,'#fff4a3');arma(x0+38,'FOG',h.roc,ROCM(),'#ff9a3c');arma(x0+70,'MÍS',h.mis,MISM(),'#f2f2f2');arma(x0+102,'ÁGUA',h.agua,AGUAM(),'#8fd8ff');
   ctx.font=F(8,1);ctx.fillStyle='#c9d6e0';ctx.fillText('A BORDO',x0+6,44);for(let k=0;k<3;k++){ctx.fillStyle=k<h.aboard.length?'#7be08a':'rgba(255,255,255,.15)';ctx.fillRect(x0+46+k*8,38,6,6)}
   ctx.fillStyle='#c9d6e0';ctx.textAlign='right';ctx.fillText(FA().painel(),x0+126,44);ctx.textAlign='left';
   if(G.tempestade){const c=[W-62,54+28];ctx.fillStyle='rgba(150,110,60,.85)';ctx.beginPath();ctx.moveTo(c[0],c[1]-28);ctx.lineTo(c[0]+56,c[1]);ctx.lineTo(c[0],c[1]+28);ctx.lineTo(c[0]-56,c[1]);ctx.fill();ctx.fillStyle='#ffe9b0';ctx.font=F(8,1);ctx.textAlign='center';ctx.fillText('AREIA!',c[0],c[1]+3);ctx.textAlign='left'}
@@ -2100,7 +2161,9 @@ function esconderCard(){$('overlay').hidden=true;$('touch').hidden=!touchUI;$('b
 function recordeTxt(fid){const r=save.fases[fid||FASE];return r?`Recorde: <b>${r.recorde||0}</b> pontos · ${'★'.repeat(r.estrelas||0)}${'☆'.repeat(3-(r.estrelas||0))}${r.tempo?` · melhor tempo ${mmss(r.tempo)}`:''}`:''}
 function telaTitulo(){
   carregarFase();novaFase('menu');
-  const acoes={ofi:telaOficina,facil:()=>{const pode=venceuAlguma();if(!save.facil&&!save.dificil)save.facil=true;else if(save.facil){save.facil=false;save.dificil=pode}else save.dificil=false;gravar();telaTitulo()},ctrl:()=>{save.ctrl=save.ctrl==='tela'?'classico':'tela';gravar();telaTitulo()}};
+  conqAntigas();conqNovas=[];
+  const des=desafioDoDia(),desFeito=save.diaFeito===des.dia;
+  const acoes={ofi:telaOficina,trof:telaTrofeus,des:()=>iniciar(des.fase,des),facil:()=>{const pode=venceuAlguma();if(!save.facil&&!save.dificil)save.facil=true;else if(save.facil){save.facil=false;save.dificil=pode}else save.dificil=false;gravar();telaTitulo()},ctrl:()=>{save.ctrl=save.ctrl==='tela'?'classico':'tela';gravar();telaTitulo()}};
   const helis=HELIS.map(q=>{const lib=heliLiberado(q);acoes['h_'+q.id]=()=>{save.heli=q.id;gravar();SOM.guincho();telaTitulo()};
     const notas=Object.entries(q.nota).map(([k,v])=>`<span>${k}</span><i>${'■'.repeat(v)}<u>${'■'.repeat(5-v)}</u></i>`).join('');
     return`<button class="heli${HELI().id===q.id?' sel':''}" data-act="h_${q.id}"${lib?'':' disabled'}><canvas width="48" height="32" data-spr="${q.spr}_0"${lib?'':' data-sombra="1"'}></canvas>
@@ -2115,7 +2178,8 @@ function telaTitulo(){
   <div class="itens"><span><i class="dot" style="background:#ffd23f"></i>Galão: combustível</span><span><i class="dot" style="background:#3fbf5a"></i>Munição</span><span><i class="dot" style="background:#3f8bff"></i>Conserto</span><span><i class="dot" style="background:#7ff2ff"></i>Morador</span></div>
   <p>Cuide do <b>combustível</b>: pouse na base <b>H</b> para abastecer e entregar quem você resgatou.</p>
   <div class="fases">${fases}</div>
-  <div class="linha"><button class="go" data-act="ofi">🔧 Oficina · ${save.pecas} peças</button></div>
+  <button class="desafio${desFeito?' feito':''}" data-act="des"><span>📅 Desafio do dia · Fase ${FASES[des.fase].n} · ${FASES[des.fase].nome}</span><b>${des.nome}</b><span>${des.desc} ${desFeito?'✔ Feito hoje! Volte amanhã para um desafio novo.':`Prêmio: ${DES_PECAS} peças.`}</span></button>
+  <div class="linha"><button class="go" data-act="ofi">🔧 Oficina · ${save.pecas} peças</button><button class="go" data-act="trof">🏆 Troféus · ${CONQ.filter(c=>save.conq[c.id]).length}/${CONQ.length}</button></div>
   <div class="linha"><button class="sec" data-act="facil">Dificuldade: ${save.facil?'fácil':save.dificil?'🔥 difícil':'normal'}</button><button class="sec" data-act="ctrl">Direcional: ${save.ctrl!=='tela'?'clássico':'pela tela'}</button></div>
   <p style="font-size:.8rem">${save.facil?'Modo fácil: o helicóptero leva quase metade do dano e gasta menos combustível. ':save.dificil?'Modo difícil: robôs 30% mais resistentes e mais rápidos no ataque; você leva mais dano e gasta mais combustível. Vencer uma fase com 3 estrelas no difícil dá a medalha de <b>platina</b>. ':venceuAlguma()?'':'O modo difícil libera depois que você vencer uma fase. '}Versão ${VERSAO}</p>`,acoes);
   desenharHelis();
@@ -2123,21 +2187,32 @@ function telaTitulo(){
 function desenharHelis(){const cs=document.querySelectorAll('#card canvas[data-spr]');if(!cs.length)return;if(!SP.ok){setTimeout(desenharHelis,200);return}
   cs.forEach(c=>{const g=c.getContext('2d'),d=SP.s[c.dataset.spr];if(!d)return;g.imageSmoothingEnabled=false;g.clearRect(0,0,c.width,c.height);if(c.dataset.sombra)g.filter='brightness(0) opacity(.75)';
     const k=Math.min(1,(c.width-2)/d[2],(c.height-2)/d[3]);g.drawImage(SP.img,d[0],d[1],d[2],d[3],Math.round((c.width-d[2]*k)/2),Math.round((c.height-d[3]*k)/2),Math.round(d[2]*k),Math.round(d[3]*k))})}
+function telaTrofeus(){
+  const n=CONQ.filter(c=>save.conq[c.id]).length;
+  const lista=CONQ.map(c=>{const ok=save.conq[c.id],m=c.meta&&!ok?c.meta():null;
+    return`<div class="${ok?'sim':'nao'}"><i>${c.ic}</i><b>${c.nome}</b><span>${c.desc}</span>${ok?'<small>✔ Conquistado</small>':m?`<small>${Math.min(m[0],m[1])} de ${m[1]}</small>`:''}</div>`}).join('');
+  showCard(`<p class="tag">Sala de troféus</p><h2>🏆 Troféus · ${n} de ${CONQ.length}</h2>
+  <p>Cada troféu conquistado vale <span class="pecas">${CONQ_PECAS} peças</span> para a Oficina. Os números contam todas as partidas.</p>
+  <div class="trof">${lista}</div>
+  <p style="font-size:.85rem">Robôs derrubados: <b>${save.est.rob}</b> · Pessoas salvas: <b>${save.est.resg}</b> · Robôs congelados: <b>${save.est.gelo}</b> · Desafios do dia: <b>${save.est.dias}</b></p>
+  <div class="linha"><button class="sec" data-act="volta">Voltar</button></div>`,{volta:telaTitulo});
+}
 function telaOficina(){
   const acoes={volta:telaTitulo};
   const ups=OFICINA.map(u=>{const n=UP(u.id),c=CUSTO[n],max=n>=NIV_MAX,pode=!max&&save.pecas>=c;
-    acoes['c_'+u.id]=()=>{if(UP(u.id)>=NIV_MAX||save.pecas<CUSTO[UP(u.id)])return;save.pecas-=CUSTO[UP(u.id)];save.oficina[u.id]=UP(u.id)+1;gravar();SOM.objetivo();telaOficina()};
+    acoes['c_'+u.id]=()=>{if(UP(u.id)>=NIV_MAX||save.pecas<CUSTO[UP(u.id)])return;save.pecas-=CUSTO[UP(u.id)];save.oficina[u.id]=UP(u.id)+1;checarConq();gravar();SOM.objetivo();telaOficina()};
     return`<div class="up"><b>${u.nome}</b><button class="${pode?'go':'sec'}" data-act="c_${u.id}"${pode?'':' disabled'}>${max?'Completo':`Melhorar · ${c}`}</button>
       <span class="niv">${'■'.repeat(n)}<i>${'■'.repeat(NIV_MAX-n)}</i> nível ${n} de ${NIV_MAX}</span><span>${u.desc} ${n?`Agora: ${u.efeito(n)}.`:''}${max?'':` Próximo: ${u.efeito(n+1)}.`}</span></div>`}).join('');
   showCard(`<p class="tag">Hangar da base</p><h2>🔧 Oficina</h2>
-  <p>Você tem <span class="pecas">${save.pecas} peças</span>. Ganhe peças terminando missões: cada 1000 pontos vale 1 peça, e cada estrela nova vale 5. Até uma missão perdida rende metade.</p>
-  <div class="ofi">${ups}</div>
+  <p>Você tem <span class="pecas">${save.pecas} peças</span>. Ganhe peças terminando missões: cada 1000 pontos vale 1 peça, e cada estrela nova vale 5. Até uma missão perdida rende metade. Troféus e o desafio do dia também dão peças.</p>
+  ${novasHtml()}<div class="ofi">${ups}</div>
   <p style="font-size:.85rem">As melhorias valem em todas as fases e ficam salvas neste navegador.</p>
   <div class="linha"><button class="sec" data-act="volta">Voltar</button></div>`,acoes);
 }
-function iniciar(fid){
-  carregarFase(typeof fid==='string'?fid:null);novaFase('jogo');esconderCard();MUS.step=0;render.ok=false;
-  G.banner={txt:`FASE ${FA().n}: ${FA().nome.toUpperCase()}`,sub:FA().resumo,t:0};
+function iniciar(fid,des){
+  DES_PROX=des||(typeof fid==='string'?null:(G&&G.des)||null);conqNovas=[];
+  carregarFase(typeof fid==='string'?fid:null);novaFase('jogo');DES_PROX=null;esconderCard();MUS.step=0;render.ok=false;
+  G.banner={txt:`FASE ${FA().n}: ${FA().nome.toUpperCase()}`,sub:G.des?'Desafio do dia: '+G.des.desc:FA().resumo,t:0};
   FA().intro.forEach((t,i)=>radio(t,i===1?3:4.2));
   G.dica=save.ctrl!=='tela'?(touchUI?'Arraste para cima para ir em frente e para os lados para girar.':'Cima vai para onde o bico aponta; esquerda e direita giram o helicóptero.'):(touchUI?'Arraste o dedo no lado esquerdo da tela para pilotar.':'Use WASD ou as setas para pilotar o helicóptero.');G.dicaT=6;G.dicaFixa=true;G.dicasVistas.inicio=1;
 }
@@ -2157,7 +2232,7 @@ function fimDeJogo(motivo){
   if(G.state==='fim')return;G.state='fim';vinheta('derrota');const bal=motivo==='balsa';
   const ganho=Math.floor(G.score/2000);save.pecas+=ganho;gravar();
   showCard(`<p class="tag">Missão fracassada</p><h2>${bal?'A balsa afundou':`${HELI().nome} abatido`}</h2><p>${bal?'Os barcos e drones afundaram a balsa dos moradores. Fique sempre perto dela durante a travessia.':'Os três helicópteros caíram.'} Veja o que ficou feito:</p>${listaObjetivos()}
-  <p>Pontos: <b>${G.score}</b> · Tempo: <b>${mmss(G.t)}</b>${ganho?` · Peças para a Oficina: <span class="pecas">+${ganho}</span>`:''}</p><p><b>Dica:</b> ${DICAS_FIM[Math.floor(R()*DICAS_FIM.length)]}</p><div class="linha"><button class="go" data-act="re">Tentar de novo</button><button class="sec" data-act="ofi">🔧 Oficina</button><button class="sec" data-act="menu">Início</button></div>`,{re:()=>iniciar(),menu:telaTitulo,ofi:telaOficina});
+  <p>Pontos: <b>${G.score}</b> · Tempo: <b>${mmss(G.t)}</b>${ganho?` · Peças para a Oficina: <span class="pecas">+${ganho}</span>`:''}</p>${novasHtml()}<p><b>Dica:</b> ${DICAS_FIM[Math.floor(R()*DICAS_FIM.length)]}</p><div class="linha"><button class="go" data-act="re">Tentar de novo</button><button class="sec" data-act="ofi">🔧 Oficina</button><button class="sec" data-act="menu">Início</button></div>`,{re:()=>iniciar(),menu:telaTitulo,ofi:telaOficina});
 }
 function vitoria(){
   G.state='fim';vinheta('vitoria');const bonus=Math.round((h.armor+h.fuel)*10);G.score+=bonus;
@@ -2166,13 +2241,16 @@ function vitoria(){
   const novas=Math.max(0,n-(r.estrelas||0)),ganho=Math.floor(G.score/1000)+novas*5;save.pecas+=ganho;
   const platina=save.dificil&&G.dificil0&&n===3,novaPlatina=platina&&!r.platina;
   const liberaFenix=FASE===ORDEM[ORDEM.length-1]&&!save.fenix;if(liberaFenix)save.fenix=true;
-  save.fases[FASE]={platina:!!(r.platina||platina),recorde:Math.max(r.recorde||0,G.score),estrelas:Math.max(r.estrelas||0,n),tempo:r.tempo?Math.min(r.tempo,Math.floor(G.t)):Math.floor(G.t)};gravar();
+  save.fases[FASE]={platina:!!(r.platina||platina),recorde:Math.max(r.recorde||0,G.score),estrelas:Math.max(r.estrelas||0,n),tempo:r.tempo?Math.min(r.tempo,Math.floor(G.t)):Math.floor(G.t)};
+  const desOk=desafioCumprido(e2),desPremio=desOk&&save.diaFeito!==G.des.dia;if(desPremio){save.diaFeito=G.des.dia;save.est.dias++;save.pecas+=DES_PECAS}
+  save.est.helis[HELI().id]=1;if(FASE===ORDEM[0])conquistar('voo');if(e2)conquistar('semvida');if(n===3)conquistar('tres');if(platina)conquistar('platina');if(G.t<420)conquistar('rapido');if(FASE===ORDEM[ORDEM.length-1])conquistar('fim');checarConq();gravar();
   const st=(ok,t)=>`<li><span class="${ok?'ok':'no'}">${ok?'★':'☆'}</span><span>${t}</span></li>`;
   const V=FA().vitoria,prox=ORDEM[ORDEM.indexOf(FASE)+1],acoes={re:()=>iniciar(),menu:telaTitulo,ofi:telaOficina,fim:telaFinal};if(prox)acoes.prox=()=>iniciar(prox);
   showCard(`<p class="tag">${V.tag}</p><h2>Missão cumprida!</h2>
   <div class="estrelas">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></div><p>Medalha: ${platina?PLATINA:medalhaHtml(n)}${novaPlatina?' <b style="color:#bfeaff">Nova medalha de platina!</b>':''}</p>
   <ul class="obj">${st(true,'Concluir a fase')}${st(e2,'Sem perder nenhuma vida')}${st(e3,V.estrela3)}</ul>
   <p>Tempo: <b>${mmss(G.t)}</b> · ${V.salvos}: <b>${G.delivered}</b> · Bônus de blindagem e combustível: <b>${bonus}</b></p>
+  ${G.des?(desOk?`<p class="secreto">📅 <b>Desafio do dia cumprido: ${G.des.nome}!</b>${desPremio?` +${DES_PECAS} peças.`:' (O prêmio de hoje já foi pego.)'}</p>`:`<p>📅 Desafio do dia (${G.des.nome}) não cumprido: ${G.des.desc}</p>`):''}${novasHtml()}
   ${liberaFenix?'<p class="secreto">🔓 <b>Helicóptero secreto liberado: Fênix!</b> Escolha ele na tela inicial.</p>':''}
   <p class="big">${G.score} pontos</p>${novo?'<p style="color:#ffc24b"><b>Novo recorde!</b></p>':''}
   <p>Peças para a Oficina: <span class="pecas">+${ganho}</span>${novas?` (inclui ${novas*5} por ${novas>1?novas+' estrelas novas':'1 estrela nova'})`:''} · Total: <b>${save.pecas}</b></p>
