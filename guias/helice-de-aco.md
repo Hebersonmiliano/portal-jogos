@@ -1,8 +1,8 @@
 # GDD — Hélice de Aço
 
-**Versão do documento:** 0.18
+**Versão do documento:** 0.19
 
-**Versão do jogo:** 0.10.0
+**Versão do jogo:** 0.11.0
 
 **Data:** 10 de dezembro de 2026
 
@@ -331,6 +331,26 @@ Pântano no sul, à noite e debaixo de chuva. Terra baixa cortada por canais de 
 
 **Música:** Mi frígio a 100 bpm, mais escura, com som de chuva no ambiente.
 
+## 9h. Conteúdo da versão 0.11 — Fase 8: Cidadela das Nuvens (Ato 1)
+
+A fase final da campanha é maior e vem em **3 atos**, um por versão (0.11, 0.12 e 0.13). É a única fase com mapa de **96 × 96** (as outras têm 64 × 64): o tamanho do mapa agora depende da fase (`TAM_MAPA`), e o chão e o minimapa se ajustam sozinhos.
+
+**Cenário:** arquipélago de ilhas flutuando acima das nuvens, ao pôr do sol. No lugar do mar há o vazio do céu, com duas camadas de nuvens que andam mais devagar que as ilhas (parece fundo). As ilhas têm a parte de baixo de pedra, cerejeiras rosadas e cristais lilases, e são ligadas por pontes. No centro fica a **Cidadela da Legião**, protegida por um escudo que empurra o helicóptero para fora (ele cai no Ato 2). Há **3 postos de combustível**: parar em cima enche o tanque.
+
+**Ato 1 — A chegada:**
+- **Escoltar o dirigível Esperança:** ele espera no oeste e começa a voar quando o helicóptero chega perto. Segue uma rota até a doca, ao lado da base. Para quando tem robô a menos de 5,5 ou quando o helicóptero se afasta. Os robôs atacam o dirigível quando ele está mais perto do que o helicóptero. Duas ondas de robôs aparecem no caminho. Se ele cair, a fase termina.
+- **A ilha que cai:** uma ilhota começa a afundar quando o helicóptero se aproxima (uns 55 segundos até sumir). Parar em cima do heliponto por 2,5 segundos faz o helicóptero pousar e os 4 aeronautas embarcarem de uma vez.
+- **Gaiolas penduradas:** 3 gaiolas presas por correntes embaixo da beira de uma ilha. Atirar na corrente solta a gaiola, que cai devagar; é preciso pegá-la com o guincho antes que suma (cerca de 16 segundos). Cada gaiola traz 2 aeronautas.
+- **Todos na base:** levar os 10 aeronautas até a base H.
+
+Se a ilha ou uma gaiola sumir nas nuvens, as pessoas se salvam de paraquedas, mas a 3ª estrela (**resgate perfeito**) se perde; ela também pede que o dirigível chegue com mais da metade da vida.
+
+**Robôs do céu:** balões-mina (flutuam e explodem ao encostar), gaviões-de-ferro (circulam e mergulham com aviso vermelho), torres-canhão (nas bordas das ilhas) e engrenagens voadoras (giram em volta e soltam um anel de 6 tiros).
+
+**Ao terminar o Ato 1** aparece "Ato 1 de 3 concluído" e o jogo guarda em `save.atos` que o jogador pode seguir para o Ato 2. Enquanto a fase está incompleta (`emObras`), ela não libera o Fênix nem o troféu de fim da campanha.
+
+**Música:** Ré maior, 128 bpm, mais épica.
+
 ## 10. Progressão e metajogo
 
 ### História, curiosidades e controle (versão 0.8.4)
@@ -558,6 +578,7 @@ Depois das 8 fases: polimento a partir do que os jogadores disserem, revisão de
 
 ## 20. Histórico do documento
 
+- **0.19 (10 de dezembro de 2026):** Fase 8, Cidadela das Nuvens, Ato 1: mapa maior (96 × 96), dirigível para escoltar, ilha que cai, gaiolas penduradas e robôs do céu (versão 0.11.0 do jogo, seção 9h).
 - **0.18 (10 de dezembro de 2026):** Fase 7, Pântano das Tempestades, com raios e para-raios, o Gavião (helicóptero aliado) e a chefe Garça-Trovão (versão 0.10.0 do jogo, seção 9g).
 - **0.17 (10 de dezembro de 2026):** Fase 6, Geleira Polar, com frio no rotor, patrulheiros aliados e o chefe Urso-Glacial (versão 0.9.0 do jogo, seção 9f).
 - **0.16 (10 de dezembro de 2026):** quadrinhos, curiosidades e controle de videogame (versão 0.8.4 do jogo, seção 10).
