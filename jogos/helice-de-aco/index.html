@@ -38,6 +38,17 @@ button.fase b{font-family:var(--display);font-size:1rem;letter-spacing:.06em;col
 button.fase span{font-size:.95rem;color:var(--muted)}
 button.fase:hover:not(:disabled){background:rgba(255,194,75,.25)}
 button.fase:disabled{opacity:.5;cursor:not-allowed}
+.helis{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem}
+button.heli{display:grid;justify-items:center;align-content:start;gap:.15rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:4px;padding:.45rem .3rem;color:var(--tinta);font-family:var(--body);cursor:pointer}
+button.heli.sel{border-color:var(--ambar);background:rgba(255,194,75,.16);box-shadow:0 0 0 1px var(--ambar) inset}
+button.heli b{font-family:var(--display);color:var(--ambar);text-transform:uppercase;letter-spacing:.06em;font-size:.9rem}
+button.heli small{font-size:.72rem;color:var(--muted);line-height:1.25}
+button.heli:disabled{opacity:.6;cursor:not-allowed}
+button.heli canvas{width:96px;height:64px;image-rendering:pixelated}
+.hbar{font-size:.68rem;color:var(--muted);display:grid;grid-template-columns:auto auto;gap:0 .35rem;text-align:left}
+.hbar i{font-style:normal;color:var(--ambar);letter-spacing:-.05em}.hbar i u{text-decoration:none;color:rgba(255,255,255,.18)}
+.secreto{color:#ffc24b;background:rgba(255,194,75,.12);border:1px solid rgba(255,194,75,.5);border-radius:4px;padding:.45rem .6rem}
+.hdesc{font-size:.85rem;color:var(--muted);margin:.3rem 0 0}
 button.go,button.sec{font-family:var(--display);font-weight:700;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;border:0;border-radius:4px;padding:.65rem 1.2rem;cursor:pointer}
 button.go{background:var(--ambar);color:#1c1200}
 button.go:hover{background:#ffd98a}
@@ -81,11 +92,11 @@ button:focus-visible{outline:2px solid var(--tinta);outline-offset:3px}
   <div id="overlay"><div class="card" id="card"></div></div>
 </div>
 
-<script src="sprites.js?v=0.8.0"></script>
+<script src="sprites.js?v=0.8.1"></script>
 <script>
 'use strict';
 // ===================== Constantes e utilidades =====================
-const VERSAO='0.8.0', SAVE='heliceDeAco.v1';
+const VERSAO='0.8.1', SAVE='heliceDeAco.v1';
 let FASE='ilha-do-farol';
 const ORDEM=['ilha-do-farol','estreito-dos-barcos','usina-geotermica','o-nucleo','canion-das-dunas'];
 const W=640,H=360,N=64,HW=16,HH=8,ALT=30,LIFT=4;
@@ -114,8 +125,19 @@ const OFICINA=[
   {id:'ars',nome:'Arsenal',desc:'Carrega mais foguetes e mísseis.',efeito:n=>`${24+n*6} foguetes · ${6+n*2} mísseis`}];
 const CUSTO=[6,12,20],NIV_MAX=3;
 const UP=id=>clamp(save.oficina[id]|0,0,NIV_MAX);
-const ROCM=()=>24+UP('ars')*6,MISM=()=>6+UP('ars')*2;
+const ROCM=()=>24+UP('ars')*6+HELI().roc,MISM=()=>6+UP('ars')*2;
 const MEDALHA=['','Bronze','Prata','Ouro'];
+// Helicópteros que o jogador pode escolher (a Fênix é secreta: libera ao vencer a última fase)
+const HELIS=[
+  {id:'libelula',nome:'Libélula',spr:'heli',tipo:'Resgate',desc:'Helicóptero de resgate equilibrado. O guincho pega pessoas mais rápido.',
+   vel:1,blind:1,comb:1,arma:1,guincho:.7,roc:0,nota:{Velocidade:3,Blindagem:3,Armas:2,Economia:3}},
+  {id:'jararaca',nome:'Jararaca',spr:'heliexe',tipo:'Exército',desc:'Helicóptero do exército: blindagem grossa, balas mais fortes e casulos com mais foguetes, mas é mais lento e gasta mais combustível.',
+   vel:.86,blind:.72,comb:1.2,arma:1.2,guincho:1,roc:8,nota:{Velocidade:2,Blindagem:5,Armas:4,Economia:2}},
+  {id:'fenix',nome:'Fênix',spr:'helifen',tipo:'Secreto',secreto:true,desc:'Protótipo secreto da Base Basalto: rápido, forte, econômico e com guincho rápido.',
+   vel:1.15,blind:.8,comb:.8,arma:1.3,guincho:.7,roc:4,nota:{Velocidade:5,Blindagem:4,Armas:5,Economia:4}}];
+const terminouJogo=()=>!!save.fenix;
+const heliLiberado=q=>!q.secreto||terminouJogo();
+const HELI=()=>HELIS.find(q=>q.id===save.heli&&heliLiberado(q))||HELIS[0];
 const medalhaHtml=n=>n?`<span class="medalha med${n}">${MEDALHA[n]}</span>`:'';
 
 // ===================== Mapas das fases =====================
@@ -885,7 +907,7 @@ const FASES={
 const liberada=fid=>{const i=ORDEM.indexOf(fid);return i<=0||/[?&](todas|fase=\d)/.test(location.search)||!!save.fases[ORDEM[i-1]]};
 
 // ===================== Mensagens =====================
-function radio(txt,dur){G.msgs.push({txt,dur:dur||3.6})}
+function radio(txt,dur){G.msgs.push({txt:txt.replace(/Libélula/g,HELI().nome),dur:dur||3.6})}
 function dica(chave,txt){if(G.dicasVistas[chave])return;G.dicasVistas[chave]=1;if(G.dicaT>1.5&&G.dicaFixa)G.dicasFila.push(txt);else{G.dica=txt;G.dicaT=5.5;G.dicaFixa=true}}
 function aviso(txt){if(G.dicaFixa&&G.dicaT>1.5)return;G.dica=txt;G.dicaT=2.2;G.dicaFixa=false}
 function txtFx(x,y,z,txt,cor){G.fx.push({k:'txt',x,y,z,txt,cor:cor||'#fff',t:0,max:1.2})}
@@ -947,7 +969,7 @@ function checarObjetivos(){
 function dano(d){
   if(!h.vivo||h.inv>0||G.winT>0)return;
   if(save.facil)d*=.55;
-  d*=1-UP('blind')*.12;
+  d*=(1-UP('blind')*.12)*HELI().blind;
   h.armor-=d;h.dmgFlash=.15;h.dmgVinheta=.35;G.shake=Math.max(G.shake,2);SOM.dano();
   if(h.armor<=0){h.armor=0;cair()}
 }
@@ -989,7 +1011,7 @@ function updateHeli(dt){
     if(mag>.08){const x=ix/32+iy/16,y=-ix/32+iy/16,l=Math.hypot(x,y);wx=x/l*mag;wy=y/l*mag}else mag=0;
   }
   const strafe=save.ctrl==='tela'&&(shift||(touchUI&&tGun));
-  const SPD=4.6*(h.winch?.45:1)*(h.emerg>0?.6:1);
+  const SPD=4.6*HELI().vel*(h.winch?.45:1)*(h.emerg>0?.6:1);
   const k=1-Math.exp(-3.2*dt);h.vx+=(wx*SPD-h.vx)*k;h.vy+=(wy*SPD-h.vy)*k;
   if(save.ctrl==='tela'&&mag>.2&&!strafe)h.a+=clamp(angDiff(h.a,Math.atan2(wy,wx)),-4.2*dt,4.2*dt);
   // Ímã do chefe
@@ -1018,7 +1040,7 @@ function updateHeli(dt){
     h.rearm=(h.rearm||0)+dt;if(h.rearm>=.25){h.rearm=0;h.gun=Math.min(400,h.gun+10);h.cargaR=(h.cargaR||0)+1;
       if(h.cargaR%2===0)h.roc=Math.min(ROCM(),h.roc+1);if(h.cargaR%8===0)h.mis=Math.min(MISM(),h.mis+1)}
     if(h.fuel>=20)G.lowFuelAvisado=false;
-  }else h.fuel-=.2*(save.facil?.6:1)*(1-UP('tanque')*.15)*dt;
+  }else h.fuel-=.2*(save.facil?.6:1)*(1-UP('tanque')*.15)*HELI().comb*dt;
   // Combustível
   if(h.fuel<=0){h.fuel=0;if(h.emerg===0)radio('Iara: Sem combustível! Descendo... preciso de um galão!',3);h.emerg+=dt;if(h.emerg>=5){cair();return}}
   else h.emerg=0;
@@ -1047,7 +1069,7 @@ function updateHeli(dt){
     if(alvo){const k2=1-Math.exp(-5*dt);h.x+=(alvo.x-h.x)*k2*.6;h.y+=(alvo.y-h.y)*k2*.6;h.vx*=1-k2*.5;h.vy*=1-k2*.5}
     if(alvo&&h.wLen>=1){
       if(alvo.k==='pessoa'&&h.aboard.length>=3){aviso('Cabem só 3 pessoas. Leve-as até a base (H).')}
-      else{h.wT+=dt;const need=alvo.k==='pessoa'?1.5:.8;
+      else{h.wT+=dt;const need=alvo.k==='pessoa'?1.5*HELI().guincho:.8;
         if(h.wT>=need){pegar(alvo);h.winch=0;h.wT=0;h.wTarget=null}}
     }
   }else{h.wTarget=null;h.wT=0;h.wLen=Math.max(0,h.wLen-dt*4)}
@@ -1102,7 +1124,7 @@ function updateTiros(dt){
     for(const e of hittables(s.k!=='bala')){if(dist(s.x,s.y,e.x,e.y)<(e.r||.3)+.15){acertou=e;break}}
     if(acertou||s.t>=s.max){
       s.dead=true;
-      if(s.k==='bala'){if(acertou)hurt(acertou,4*(1+UP('met')*.25),false);G.fx.push({k:'faisca',x:s.x,y:s.y,z:s.z,vx:(R()-.5)*2,vy:(R()-.5)*2,vz:15,t:0,max:.25})}
+      if(s.k==='bala'){if(acertou)hurt(acertou,4*(1+UP('met')*.25)*HELI().arma,false);G.fx.push({k:'faisca',x:s.x,y:s.y,z:s.z,vx:(R()-.5)*2,vy:(R()-.5)*2,vz:15,t:0,max:.25})}
       else if(s.k==='fog'){boom(s.x,s.y,s.z,1.4,true);for(const e of hittables(true))if(dist(s.x,s.y,e.x,e.y)<1.3+(e.r||0)*.5)hurt(e,30,true)}
       else{boom(s.x,s.y,s.z,1.6,true);if(acertou)hurt(acertou,90,true)}
     }
@@ -1682,7 +1704,7 @@ function drawItem(it){
     else if(it.k==='muni'){boxC(it.x,it.y,.25,.17,z,4,'#3c8f4a');const q=scr(it.x,it.y,z+4);ctx.fillStyle='#e9f5d0';ctx.fillRect(q[0]-3,q[1]-1,6,1)}
     else{boxC(it.x,it.y,.2,.2,z,4,'#f2f2f2');const q=scr(it.x,it.y,z+4);ctx.fillStyle='#d9372b';ctx.fillRect(q[0]-1,q[1]-3,2,6);ctx.fillRect(q[0]-3,q[1]-1,6,2)}
   }
-  if(h.wTarget===it&&h.winch){const need=it.k==='pessoa'?1.5:.8;ctx.strokeStyle='#7be08a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p[0],p[1]-20,5,-Math.PI/2,-Math.PI/2+TAU*Math.min(1,h.wT/need));ctx.stroke()}
+  if(h.wTarget===it&&h.winch){const need=it.k==='pessoa'?1.5*HELI().guincho:.8;ctx.strokeStyle='#7be08a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p[0],p[1]-20,5,-Math.PI/2,-Math.PI/2+TAU*Math.min(1,h.wT/need));ctx.stroke()}
 }
 function drawDecor(d){
   const z=gz(d.x,d.y),p=scr(d.x,d.y,z);
@@ -1749,7 +1771,7 @@ function drawHeli(){
   if(!h.vivo)return;
   const pisca=h.inv>0&&Math.sin(anim*30)>0;
   let zr=h.z+4;
-  if(SP.ok){spr('heli_'+direcao(h.a,16),h.x,h.y,h.z-8,h.dmgFlash>0,pisca?.5:null);zr=h.z+11;isoAt(h.x,h.y,zr)}
+  if(SP.ok){spr(HELI().spr+'_'+direcao(h.a,16),h.x,h.y,h.z-8,h.dmgFlash>0,pisca?.5:null);zr=h.z+11;isoAt(h.x,h.y,zr)}
   else{isoAt(h.x,h.y,h.z-3);ctx.rotate(h.a);ctx.scale(HS,HS);drawHeliForma('#8c8778');
   isoAt(h.x,h.y,h.z);ctx.rotate(h.a);ctx.scale(HS,HS);if(pisca)ctx.globalAlpha=.5;drawHeliForma(h.dmgFlash>0?'#ff8a7a':null)}
   ctx.scale(HS,HS);ctx.globalAlpha=.16;ctx.beginPath();ctx.arc(0,0,1.05,0,TAU);ctx.fillStyle='#fff';ctx.fill();ctx.globalAlpha=.85;
@@ -2038,10 +2060,15 @@ function recordeTxt(fid){const r=save.fases[fid||FASE];return r?`Recorde: <b>${r
 function telaTitulo(){
   carregarFase();novaFase('menu');
   const acoes={ofi:telaOficina,facil:()=>{save.facil=!save.facil;gravar();telaTitulo()},ctrl:()=>{save.ctrl=save.ctrl==='tela'?'classico':'tela';gravar();telaTitulo()}};
+  const helis=HELIS.map(q=>{const lib=heliLiberado(q);acoes['h_'+q.id]=()=>{save.heli=q.id;gravar();SOM.guincho();telaTitulo()};
+    const notas=Object.entries(q.nota).map(([k,v])=>`<span>${k}</span><i>${'■'.repeat(v)}<u>${'■'.repeat(5-v)}</u></i>`).join('');
+    return`<button class="heli${HELI().id===q.id?' sel':''}" data-act="h_${q.id}"${lib?'':' disabled'}><canvas width="48" height="32" data-spr="${q.spr}_0"${lib?'':' data-sombra="1"'}></canvas>
+      <b>${lib?q.nome:'???'}</b><small>${lib?q.tipo:'🔒 Termine o jogo para liberar'}</small>${lib?`<span class="hbar">${notas}</span>`:''}</button>`}).join('');
   const fases=ORDEM.map(fid=>{const f=FASES[fid],rr=save.fases[fid],lib=liberada(fid);acoes['f'+f.n]=()=>iniciar(fid);
     return`<button class="fase" data-act="f${f.n}"${lib?'':' disabled'}><b>Fase ${f.n} · ${f.nome}</b><span>${!lib?'🔒 Termine a fase anterior para liberar':rr?`${medalhaHtml(rr.estrelas||0)} ${'★'.repeat(rr.estrelas||0)}${'☆'.repeat(3-(rr.estrelas||0))} · recorde ${rr.recorde||0}`:f.resumo}</span></button>`}).join('');
   showCard(`<p class="tag">Arquipélago Basalto</p><h1>Hélice de Aço</h1>
-  <p>Os robôs da <b>Legião Engrenagem</b> entraram em pane e tomaram as ilhas. Pilote o helicóptero de resgate <b>Libélula</b> e liberte o arquipélago, uma fase de cada vez.</p>
+  <p>Os robôs da <b>Legião Engrenagem</b> entraram em pane e tomaram as ilhas. Escolha seu helicóptero e liberte o arquipélago, uma fase de cada vez.</p>
+  <div class="helis">${helis}</div><p class="hdesc"><b>${HELI().nome}:</b> ${HELI().desc}</p>
   ${touchUI?`<div class="keys">${save.ctrl!=='tela'?`<b>Lado esquerdo</b><span>arraste para cima para ir em frente, para baixo para ré e para os lados para girar</span>`:`<b>Lado esquerdo</b><span>arraste para pilotar</span>`}<b>MET.</b><span>segure para atirar (o helicóptero mantém a mira)</span><b>FOGUETE · MÍSSIL</b><span>armas fortes, com pouca munição</span><b>GUINCHO</b><span>pare em cima de pessoas e caixas para pegar</span><b>Mini-mapa</b><span>toque para abrir o mapa grande</span></div>`
   :`<div class="keys">${save.ctrl!=='tela'?`<b>↑ / W</b><span>ir em frente (para onde o bico aponta)</span><b>↓ / S</b><span>dar ré</span><b>← → / A D</b><span>girar o helicóptero</span>`:`<b>WASD / setas</b><span>pilotar na direção da seta</span>`}<b>Espaço</b><span>metralhadora (segure)</span><b>J</b><span>foguete</span><b>K</b><span>míssil guiado</span><b>L / E</b><span>guincho: pare em cima e pegue</span><b>Shift</b><span>${save.ctrl!=='tela'?'+ ← → voar de lado':'voar de lado sem virar'}</span><b>M · P</b><span>mapa · pausa</span></div>`}
   <div class="itens"><span><i class="dot" style="background:#ffd23f"></i>Galão: combustível</span><span><i class="dot" style="background:#3fbf5a"></i>Munição</span><span><i class="dot" style="background:#3f8bff"></i>Conserto</span><span><i class="dot" style="background:#7ff2ff"></i>Morador</span></div>
@@ -2050,7 +2077,11 @@ function telaTitulo(){
   <div class="linha"><button class="go" data-act="ofi">🔧 Oficina · ${save.pecas} peças</button></div>
   <div class="linha"><button class="sec" data-act="facil">Modo fácil: ${save.facil?'ligado':'desligado'}</button><button class="sec" data-act="ctrl">Direcional: ${save.ctrl!=='tela'?'clássico':'pela tela'}</button></div>
   <p style="font-size:.8rem">${save.facil?'Modo fácil: o helicóptero leva quase metade do dano e gasta menos combustível. ':''}Versão ${VERSAO}</p>`,acoes);
+  desenharHelis();
 }
+function desenharHelis(){const cs=document.querySelectorAll('#card canvas[data-spr]');if(!cs.length)return;if(!SP.ok){setTimeout(desenharHelis,200);return}
+  cs.forEach(c=>{const g=c.getContext('2d'),d=SP.s[c.dataset.spr];if(!d)return;g.imageSmoothingEnabled=false;g.clearRect(0,0,c.width,c.height);if(c.dataset.sombra)g.filter='brightness(0) opacity(.75)';
+    const k=Math.min(1,(c.width-2)/d[2],(c.height-2)/d[3]);g.drawImage(SP.img,d[0],d[1],d[2],d[3],Math.round((c.width-d[2]*k)/2),Math.round((c.height-d[3]*k)/2),Math.round(d[2]*k),Math.round(d[3]*k))})}
 function telaOficina(){
   const acoes={volta:telaTitulo};
   const ups=OFICINA.map(u=>{const n=UP(u.id),c=CUSTO[n],max=n>=NIV_MAX,pode=!max&&save.pecas>=c;
@@ -2084,7 +2115,7 @@ const DICAS_FIM=['Pouse na base H sempre que puder: ela enche o tanque, conserta
 function fimDeJogo(motivo){
   if(G.state==='fim')return;G.state='fim';vinheta('derrota');const bal=motivo==='balsa';
   const ganho=Math.floor(G.score/2000);save.pecas+=ganho;gravar();
-  showCard(`<p class="tag">Missão fracassada</p><h2>${bal?'A balsa afundou':'Libélula abatido'}</h2><p>${bal?'Os barcos e drones afundaram a balsa dos moradores. Fique sempre perto dela durante a travessia.':'Os três helicópteros caíram.'} Veja o que ficou feito:</p>${listaObjetivos()}
+  showCard(`<p class="tag">Missão fracassada</p><h2>${bal?'A balsa afundou':`${HELI().nome} abatido`}</h2><p>${bal?'Os barcos e drones afundaram a balsa dos moradores. Fique sempre perto dela durante a travessia.':'Os três helicópteros caíram.'} Veja o que ficou feito:</p>${listaObjetivos()}
   <p>Pontos: <b>${G.score}</b> · Tempo: <b>${mmss(G.t)}</b>${ganho?` · Peças para a Oficina: <span class="pecas">+${ganho}</span>`:''}</p><p><b>Dica:</b> ${DICAS_FIM[Math.floor(R()*DICAS_FIM.length)]}</p><div class="linha"><button class="go" data-act="re">Tentar de novo</button><button class="sec" data-act="ofi">🔧 Oficina</button><button class="sec" data-act="menu">Início</button></div>`,{re:()=>iniciar(),menu:telaTitulo,ofi:telaOficina});
 }
 function vitoria(){
@@ -2092,6 +2123,7 @@ function vitoria(){
   const e2=G.livesLost===0,e3=G.t<720&&G.obj.semDanos.done,n=1+(e2?1:0)+(e3?1:0);
   const r=save.fases[FASE]||{},novo=G.score>(r.recorde||0),eraBloq=FASES[ORDEM[ORDEM.indexOf(FASE)+1]]&&!liberada(ORDEM[ORDEM.indexOf(FASE)+1]);
   const novas=Math.max(0,n-(r.estrelas||0)),ganho=Math.floor(G.score/1000)+novas*5;save.pecas+=ganho;
+  const liberaFenix=FASE===ORDEM[ORDEM.length-1]&&!save.fenix;if(liberaFenix)save.fenix=true;
   save.fases[FASE]={recorde:Math.max(r.recorde||0,G.score),estrelas:Math.max(r.estrelas||0,n),tempo:r.tempo?Math.min(r.tempo,Math.floor(G.t)):Math.floor(G.t)};gravar();
   const st=(ok,t)=>`<li><span class="${ok?'ok':'no'}">${ok?'★':'☆'}</span><span>${t}</span></li>`;
   const V=FA().vitoria,prox=ORDEM[ORDEM.indexOf(FASE)+1],acoes={re:()=>iniciar(),menu:telaTitulo,ofi:telaOficina,fim:telaFinal};if(prox)acoes.prox=()=>iniciar(prox);
@@ -2099,6 +2131,7 @@ function vitoria(){
   <div class="estrelas">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></div><p>Medalha: ${medalhaHtml(n)}</p>
   <ul class="obj">${st(true,'Concluir a fase')}${st(e2,'Sem perder nenhuma vida')}${st(e3,V.estrela3)}</ul>
   <p>Tempo: <b>${mmss(G.t)}</b> · ${V.salvos}: <b>${G.delivered}</b> · Bônus de blindagem e combustível: <b>${bonus}</b></p>
+  ${liberaFenix?'<p class="secreto">🔓 <b>Helicóptero secreto liberado: Fênix!</b> Escolha ele na tela inicial.</p>':''}
   <p class="big">${G.score} pontos</p>${novo?'<p style="color:#ffc24b"><b>Novo recorde!</b></p>':''}
   <p>Peças para a Oficina: <span class="pecas">+${ganho}</span>${novas?` (inclui ${novas*5} por ${novas>1?novas+' estrelas novas':'1 estrela nova'})`:''} · Total: <b>${save.pecas}</b></p>
   <p>${prox?(eraBloq?`Base: Ótimo trabalho, Iara! A <b>Fase ${FASES[prox].n}: ${FASES[prox].nome}</b> foi liberada.`:`Base: Ótimo trabalho, Iara! Próxima missão: ${FASES[prox].nome}.`):FA().final?'Base: Conseguimos, Iara! O Núcleo caiu e todos os robôs da Legião desligaram.':(FA().fimTexto||'Base: Ótimo trabalho, Iara!')+' Novas missões chegam nas próximas versões.'}</p>
