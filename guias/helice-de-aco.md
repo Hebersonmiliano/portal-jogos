@@ -1,8 +1,8 @@
 # GDD — Hélice de Aço
 
-**Versão do documento:** 0.17
+**Versão do documento:** 0.18
 
-**Versão do jogo:** 0.9.0
+**Versão do jogo:** 0.10.0
 
 **Data:** 10 de dezembro de 2026
 
@@ -317,6 +317,20 @@ Ilha de neve no extremo norte, seguindo o sinal que o Núcleo mandou. Lago conge
 
 **Música:** Lá menor a 96 bpm, com sinos (onda quadrada duas oitavas acima) e som ambiente de vento.
 
+## 9g. Conteúdo da versão 0.10 — Fase 7: Pântano das Tempestades
+
+Pântano no sul, à noite e debaixo de chuva. Terra baixa cortada por canais de água escura, uma lagoa a leste, manchas de lama, mangues, passarelas de madeira e casas de palafita com luz acesa.
+
+**Mecânica da fase: raios.** A cada 6 a 8,5 segundos (4,5 no difícil) 1 ou 2 círculos amarelos aparecem no chão, um deles perto do helicóptero. Depois de 1,6 s o raio cai: 12 de dano no helicóptero e 40 nos robôs que estiverem no círculo. Se o círculo ficar a menos de 3,5 de um **para-raios**, o raio cai no mastro (marca azul) e não machuca ninguém, então os para-raios são zonas seguras.
+
+**Aliado no campo: o Gavião.** Um helicóptero verde pilotado pelo Téo espera numa plataforma. Três torres roxas de interferência cortam o rádio; quando todas caem ele decola, voa ao lado do helicóptero e atira no robô mais perto (até 7,5 de distância). Os robôs atiram nele também. Se for derrubado, vai consertar na base e volta em 25 segundos. A 3ª estrela pede que ele nunca seja derrubado.
+
+**Legião do Pântano:** jacarés-robô (só andam na água, seguem o helicóptero quando ele está sobre os canais), sapos-robô (pulam e cospem ácido), mosquitos-drone (bandos de 3, fracos) e dragas de lama (objetivo, 4; ficam na água e atiram bolas de lodo).
+
+**Objetivos:** derrubar as 3 torres roxas, afundar as 4 dragas, levar 5 ribeirinhos para a base e vencer a **Garça-Trovão**, que desce das nuvens. Ela anda atrás do helicóptero e alterna bicada (círculo vermelho no lugar marcado), leque de 7 penas e chamado de raios em volta do helicóptero. Com metade da vida fica furiosa: mais raios e chama mosquitos.
+
+**Música:** Mi frígio a 100 bpm, mais escura, com som de chuva no ambiente.
+
 ## 10. Progressão e metajogo
 
 ### História, curiosidades e controle (versão 0.8.4)
@@ -544,6 +558,7 @@ Depois das 8 fases: polimento a partir do que os jogadores disserem, revisão de
 
 ## 20. Histórico do documento
 
+- **0.18 (10 de dezembro de 2026):** Fase 7, Pântano das Tempestades, com raios e para-raios, o Gavião (helicóptero aliado) e a chefe Garça-Trovão (versão 0.10.0 do jogo, seção 9g).
 - **0.17 (10 de dezembro de 2026):** Fase 6, Geleira Polar, com frio no rotor, patrulheiros aliados e o chefe Urso-Glacial (versão 0.9.0 do jogo, seção 9f).
 - **0.16 (10 de dezembro de 2026):** quadrinhos, curiosidades e controle de videogame (versão 0.8.4 do jogo, seção 10).
 - **0.15 (10 de dezembro de 2026):** troféus, desafio do dia e três melhorias novas na Oficina (versão 0.8.3 do jogo, seção 10).

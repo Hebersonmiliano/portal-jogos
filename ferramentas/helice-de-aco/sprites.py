@@ -1241,6 +1241,144 @@ def iceberg(var):
                     m[(x, y, z)] = '#f4faff' if z >= alto - 2 else ('#cfeaff' if (x + z) % 2 else '#b0dcf4')
     return m
 
+
+# ---------------------------------------------------------------- Fase 7: Legião do Pântano
+MUSGO7, LODO7, ROXO7, AMAR7, MAD7 = '#4f6a3a', '#3a3f2a', '#b05aff', '#ffd23f', '#7a5a3a'
+
+
+def jacare():
+    """Jacaré-robô: corpo comprido e baixo, placas nas costas e olhos amarelos."""
+    m = Modelo()
+    m.caixa(-6, 4, -1, 1, 0, 1, '#3f5a34')
+    m.caixa(-8, -7, 0, 0, 0, 1, '#3f5a34')
+    m.caixa(5, 8, -1, 1, 0, 0, '#4a6a3c')
+    m.caixa(5, 6, -1, 1, 1, 1, '#4a6a3c')
+    for x in range(-6, 5, 2):
+        m[(x, 0, 2)] = '#2c3e26'
+    m[(5, -1, 2)] = m[(5, 1, 2)] = AMAR7
+    for x in (8, 7):
+        m[(x, -1, 1)] = m[(x, 1, 1)] = '#e8e8d8'
+    for x, y in ((-4, -2), (-4, 2), (2, -2), (2, 2)):
+        m[(x, y, 0)] = '#2c3e26'
+    return m
+
+
+def sapo(pulo):
+    """Sapo-robô: corpo atarracado, olhos vermelhos grandes e pernas de mola."""
+    m = Modelo().elipsoide(0, 0, 2 + pulo, 2.2, 2, 1.6, '#5f8a3a')
+    m.pinta(lambda x, y, z: x >= 1 and z <= 1 + pulo, '#c8d890')
+    for y in (-2, 1):
+        m[(1, y, 4 + pulo)] = '#ff3b2f'
+        m[(1, y, 3 + pulo)] = '#2a2a2a'
+    for y in (-3, 2):
+        if pulo:
+            m.caixa(-3, -2, y, y, 0, 1, '#4a6a2c')
+        else:
+            m.caixa(-2, 0, y, y, 0, 0, '#4a6a2c')
+    return m
+
+
+def mosquito(asa):
+    m = Modelo().elipsoide(0, 0, 1, 1.4, .8, .8, '#3a3438')
+    m[(2, 0, 1)] = m[(3, 0, 1)] = m[(4, 0, 0)] = '#c8c0b0'
+    m[(1, 0, 2)] = '#ff3b2f'
+    for s in (-1, 1):
+        for k in (1, 2):
+            m[(-1 + asa, k * s - (s < 0), 2)] = '#b8e0ff'
+    return m
+
+
+def draga():
+    """Draga de lama: barcaça com braço de guindaste e um cano que cospe lodo."""
+    m = Modelo()
+    m.caixa(-5, 5, -3, 2, 0, 2, '#5a4a3a')
+    m.pinta(lambda x, y, z: z == 2, '#6a5a48')
+    m.caixa(-4, -1, -2, 1, 3, 6, '#8a7040')
+    m.caixa(-3, -2, -1, 0, 7, 7, MAD7)
+    m[(-3, -1, 6)] = m[(-3, 0, 6)] = AMAR7
+    for k in range(6):
+        m[(0 + k, 0, 4 + k)] = '#4a4f58'
+        m[(0 + k, -1, 4 + k)] = '#4a4f58'
+    m.caixa(6, 6, -1, 0, 6, 9, '#3a3438')
+    m.caixa(3, 4, 1, 2, 3, 3, '#5a6a3a')
+    return m
+
+
+def interferidor():
+    """Torre de interferência: bloqueia o rádio da Base com luzes roxas."""
+    m = Modelo()
+    m.caixa(-2, 1, -2, 1, 0, 1, '#3a3d46')
+    m.caixa(-1, 0, -1, 0, 2, 13, '#5a5d66')
+    for z in (5, 9, 13):
+        m.caixa(-2, 1, -2, 1, z, z, '#4a4d56')
+    m.elipsoide(1, -.5, 15, 1.2, 2.4, 2.4, '#c8ccd2')
+    m[(2, -1, 15)] = m[(2, 0, 15)] = ROXO7
+    m[(-1, -1, 14)] = ROXO7
+    return m
+
+
+def garca(bico):
+    """Garça-Trovão (chefe): garça de ferro com pernas compridas, pescoço em S e bico de lança."""
+    m = Modelo()
+    for y in (-2, 1):
+        m.caixa(-1, 0, y, y, 0, 9, '#5a5d66')
+        m.caixa(-1, 1, y, y, 0, 0, '#3a3d46')
+    m.elipsoide(-1, -.5, 13, 5, 3, 3, '#d8dde2')
+    m.pinta(lambda x, y, z: z >= 15, '#eef2f4')
+    m.pinta(lambda x, y, z: x <= -4, '#8a90a0')
+    for k in range(6):
+        m.caixa(3 + (k > 2), 4 + (k > 2), -1, 0, 15 + k, 15 + k, '#d8dde2')
+    m.elipsoide(5, -.5, 22, 1.8, 1.4, 1.4, '#eef2f4')
+    m[(6, -1, 23)] = m[(6, 0, 23)] = '#3fd8ff'
+    if bico:
+        for k in range(5):
+            m[(7 + k, -1, 23 + (k > 2))] = AMAR7
+            m[(7 + k, 0, 21 - (k > 2))] = AMAR7
+    else:
+        for k in range(6):
+            m[(7 + k, -1, 22)] = m[(7 + k, 0, 22)] = AMAR7
+    for k in range(3):
+        m[(-2 + k, -.5 if False else 0, 17)] = '#3fd8ff'
+    return m
+
+
+def mangue(var):
+    """Árvore de mangue com raízes em arco."""
+    m = Modelo()
+    for a in range(4):
+        dx, dy = ((2, 0), (-2, 0), (0, 2), (0, -2))[a]
+        m[(dx, dy, 0)] = m[(dx // 2, dy // 2, 1)] = '#5a4030'
+    m.caixa(0, 0, 0, 0, 1, 5 + var, '#5a4030')
+    m.elipsoide(0, 0, 7 + var, 3.2 + var * .6, 3.2 + var * .6, 2, '#2f5a30')
+    m.pinta(lambda x, y, z: z >= 8 + var and (x + y) % 2 == 0, '#3f7a3a')
+    return m
+
+
+def palafita():
+    """Casa de palafita: madeira sobre estacas, telhado de palha."""
+    m = Modelo()
+    for x in (-4, 3):
+        for y in (-3, 2):
+            m.caixa(x, x, y, y, 0, 3, '#5a4030')
+    m.caixa(-4, 3, -3, 2, 4, 4, MAD7)
+    m.caixa(-3, 2, -2, 1, 5, 8, '#9a7448')
+    m[(2, 0, 6)] = m[(2, -1, 6)] = '#2a1c10'
+    for z in range(9, 13):
+        w = 13 - z
+        m.caixa(-4, 3, -w, w - 1, z, z, '#c8a860')
+    m.caixa(4, 6, -1, 0, 4, 4, MAD7)
+    return m
+
+
+def pararraio():
+    """Para-raios: mastro alto com ponta de cobre."""
+    m = Modelo()
+    m.caixa(-1, 0, -1, 0, 0, 0, '#4a4f58')
+    m.caixa(0, 0, 0, 0, 1, 16, '#9aa3ad')
+    m[(0, 0, 17)] = m[(0, 0, 18)] = '#d8843a'
+    m[(1, 0, 12)] = m[(-1, 0, 12)] = '#9aa3ad'
+    return m
+
 # ---------------------------------------------------------------- pessoas (pixel art 2D)
 PESSOA = {
     'acena': ["s.....s", "s.hhh.s", "s.sos.s", "sCCCCCs", ".CCcCC.", ".CcccC.", "..PPP..", "..P.P..", "..P.P..", ".kk.kk."],
@@ -1390,6 +1528,25 @@ def main():
         for quadro, nome in enumerate(('parada', 'acena')):
             img, ax, ay = pessoa(PESSOA[nome], pele, '#e9eef2', '#d8452f')
             sprites.append((f'cientista_{i}_{quadro}', img, ax, ay))
+    # Fase 7
+    direcoes('jacare', jacare(), 8)
+    add('sapo_0', sapo(0))
+    add('sapo_1', sapo(1))
+    add('mosquito_0', mosquito(0))
+    add('mosquito_1', mosquito(1))
+    add('draga', draga())
+    add('interferidor', interferidor())
+    direcoes('garca', garca(False), 8)
+    direcoes('garcabico', garca(True), 8)
+    direcoes('heligav', helicoptero('#3f6f4a', '#f0d070', '#8fdcf6', '#2f3a30'), 16)
+    for v in range(2):
+        add(f'mangue_{v}', mangue(v))
+    add('palafita', palafita())
+    add('pararraio', pararraio())
+    for i, pele in enumerate(PELES[1:]):
+        for quadro, nome in enumerate(('parada', 'acena')):
+            img, ax, ay = pessoa(PESSOA[nome], pele, '#e8d090', '#3f8a5a')
+            sprites.append((f'ribeirinho_{i}_{quadro}', img, ax, ay))
     # Fase 4
     add('aranha_0', aranha(0))
     add('aranha_1', aranha(1))

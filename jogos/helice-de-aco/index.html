@@ -112,13 +112,13 @@ button:focus-visible{outline:2px solid var(--tinta);outline-offset:3px}
   <div id="overlay"><div class="card" id="card"></div></div>
 </div>
 
-<script src="sprites.js?v=0.9.0"></script>
+<script src="sprites.js?v=0.10.0"></script>
 <script>
 'use strict';
 // ===================== Constantes e utilidades =====================
-const VERSAO='0.9.0', SAVE='heliceDeAco.v1';
+const VERSAO='0.10.0', SAVE='heliceDeAco.v1';
 let FASE='ilha-do-farol';
-const ORDEM=['ilha-do-farol','estreito-dos-barcos','usina-geotermica','o-nucleo','canion-das-dunas','geleira-polar'];
+const ORDEM=['ilha-do-farol','estreito-dos-barcos','usina-geotermica','o-nucleo','canion-das-dunas','geleira-polar','pantano-das-tempestades'];
 const W=640,H=360,N=64,HW=16,HH=8,ALT=30,LIFT=4;
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
@@ -154,7 +154,7 @@ const soMet=()=>!!(G&&G.des&&G.des.id==='metralha');
 const AGUAM=()=>soMet()?0:3+UP('agua'); // bombas d'água por tanque
 const ROCM=()=>soMet()?0:24+UP('ars')*6+HELI().roc,MISM=()=>soMet()?0:6+UP('ars')*2;
 // Troféus (conquistas): cada um dá 5 peças. meta() devolve [feito, alvo] para a barra de progresso
-const CONQ_PECAS=5,CHEFES_TODOS=['chefe','couracado','forja','mente','vermerei','urso'];
+const CONQ_PECAS=5,CHEFES_TODOS=['chefe','couracado','forja','mente','vermerei','urso','garca'];
 const nivelOficina=()=>OFICINA.reduce((a,u)=>a+UP(u.id),0);
 const CONQ=[
   {id:'voo',ic:'🚁',nome:'Primeiro voo',desc:'Vença a primeira fase.'},
@@ -200,7 +200,7 @@ function desafioCumprido(e2){const d=G.des;if(!d)return false;
 let DES_PROX=null;
 // História em quadrinhos: 3 quadros antes de cada fase (cenário desenhado com os próprios sprites do jogo)
 const CEUS={'ilha-do-farol':['#6db8f0','#cdeaff','#4c9a4f'],'estreito-dos-barcos':['#f2a25c','#ffd9a0','#2f6fa8'],'usina-geotermica':['#140f2a','#4a2340','#3a2a2a'],
-  'o-nucleo':['#ffb37a','#ffe0b8','#2c5d8a'],'canion-das-dunas':['#f0c27a','#ffe9c0','#d39a52'],'geleira-polar':['#1c2f5a','#8fc4e0','#eef4fa']};
+  'o-nucleo':['#ffb37a','#ffe0b8','#2c5d8a'],'canion-das-dunas':['#f0c27a','#ffe9c0','#d39a52'],'geleira-polar':['#1c2f5a','#8fc4e0','#eef4fa'],'pantano-das-tempestades':['#141c28','#3a4a5a','#3f5a2e']};
 const HIST={
   'ilha-do-farol':[
     {leg:'Base Basalto, de manhã cedo.',quem:'Base',fala:'Iara, os robôs de manutenção da Legião Engrenagem pararam de obedecer! A Ilha do Farol pediu socorro.',spr:[['hangar',70,104,2],['heli_2',170,92,2]]},
@@ -225,7 +225,11 @@ const HIST={
   'geleira-polar':[
     {leg:'Seguindo o sinal para o norte...',quem:'Base',fala:'O sinal vem de uma geleira polar. Lá fica a Estação Aurora, onde trabalham cientistas.',spr:[['iceberg_1',60,112,2],['heli_2',150,70,2.2],['iceberg_0',205,114,1.6]]},
     {leg:'Na Estação Aurora.',quem:'Cientista',fala:'Os robôs prenderam nossos patrulheiros em blocos de gelo! E desligaram o aquecimento!',spr:[['estacao',60,110,1.5],['bloco',140,110,2],['pinguim_0',200,112,2]]},
-    {leg:'Na base.',quem:'Iara',fala:'Eu quebro o gelo com foguetes e solto os patrulheiros. Eles vão lutar do nosso lado!',spr:[['aquecedor',40,110,2],['motoneve_2',105,112,2.2],['heli_4',185,66,2.2]]}]};
+    {leg:'Na base.',quem:'Iara',fala:'Eu quebro o gelo com foguetes e solto os patrulheiros. Eles vão lutar do nosso lado!',spr:[['aquecedor',40,110,2],['motoneve_2',105,112,2.2],['heli_4',185,66,2.2]]}],
+  'pantano-das-tempestades':[
+    {leg:'Seguindo o sinal para o sul...',quem:'Base',fala:'O sinal agora vem de um pântano onde chove e troveja quase todo dia.',spr:[['mangue_1',45,108,2],['palafita',125,108,1.6],['heli_3',200,64,2]]},
+    {leg:'Numa casa de palafita.',quem:'Ribeirinha',fala:'As dragas da Legião estão revirando a lama, e umas torres roxas cortaram o rádio!',spr:[['draga',65,110,1.5],['interferidor',145,108,1.6],['sapo_0',205,112,2]]},
+    {leg:'Na base.',quem:'Téo',fala:'Sou o Téo, piloto do Gavião. Derrube as torres roxas que eu decolo e voo do seu lado!',spr:[['heligav_4',75,72,2.2],['pararraio',140,110,2],['heli_4',200,70,2.2]]}]};
 // Curiosidades de verdade sobre cada ambiente (aparecem na pausa e no fim da fase)
 const SABIA={
   'ilha-do-farol':['Cada farol pisca num ritmo próprio. Assim, à noite, os marinheiros sabem qual farol estão vendo.','Fernando de Noronha, no Brasil, é um arquipélago que nasceu de vulcões no fundo do mar.','O coco boia! Ele pode viajar pelo mar até chegar a outra praia e virar um coqueiro novo.','Arquipélago é um grupo de ilhas próximas umas das outras.'],
@@ -233,12 +237,15 @@ const SABIA={
   'usina-geotermica':['Uma usina geotérmica usa o calor de dentro da Terra para ferver água. O vapor gira turbinas que geram eletricidade.','A Islândia usa o calor dos vulcões para gerar energia e aquecer a maioria das casas.','A lava pode passar de 1000 °C, bem mais quente que um forno de cozinha.','Quanto mais fundo se cava na Terra, mais quente fica.'],
   'o-nucleo':['Robôs de verdade não pensam sozinhos: eles seguem programas escritos por pessoas.','Um pulso eletromagnético (PEM) é uma onda de energia que pode desligar aparelhos eletrônicos.','Data centers são prédios cheios de computadores e precisam de muita refrigeração para não esquentar.','A palavra robô vem de uma peça de teatro de 1920 e vem de uma palavra tcheca que quer dizer trabalho.'],
   'canion-das-dunas':['As dunas andam: o vento empurra a areia, e algumas dunas se movem vários metros por ano.','Escorpiões brilham em azul-esverdeado debaixo de luz ultravioleta.','O cacto guarda água no caule, e os espinhos ficam no lugar das folhas para perder menos água.','No deserto o dia pode ser muito quente e a noite muito fria, porque a areia perde o calor rápido.','Cânions são vales fundos cavados por rios durante milhões de anos.'],
-  'geleira-polar':['O urso-polar tem pele preta. Os pelos dele são transparentes e só parecem brancos.','Pinguins vivem no sul do planeta e ursos-polares no norte: na natureza eles nunca se encontram!','Só uma pequena parte do iceberg fica para fora da água. Quase todo ele fica escondido embaixo.','A aurora polar acontece quando partículas que vêm do Sol batem no ar perto dos polos e fazem o céu brilhar.','O gelo muito antigo e apertado das geleiras fica azul, porque quase não tem bolhas de ar.']};
+  'geleira-polar':['O urso-polar tem pele preta. Os pelos dele são transparentes e só parecem brancos.','Pinguins vivem no sul do planeta e ursos-polares no norte: na natureza eles nunca se encontram!','Só uma pequena parte do iceberg fica para fora da água. Quase todo ele fica escondido embaixo.','A aurora polar acontece quando partículas que vêm do Sol batem no ar perto dos polos e fazem o céu brilhar.','O gelo muito antigo e apertado das geleiras fica azul, porque quase não tem bolhas de ar.'],
+  'pantano-das-tempestades':['O para-raios é uma haste de metal no alto dos prédios: ele leva o raio com segurança até o chão.','Primeiro vemos o relâmpago e depois ouvimos o trovão, porque a luz viaja muito mais rápido que o som.','O Pantanal, no Brasil, é uma das maiores áreas alagadas do mundo.','Os mangues são berçários: muitos peixes e caranguejos nascem entre as raízes dessas árvores.','Palafitas são casas sobre estacas, para ficarem acima da água quando o rio sobe.','O jacaré tem olhos e narinas no alto da cabeça: assim ele enxerga e respira com o corpo quase todo debaixo d\'água.']};
 const sabiaHtml=fid=>{const l=SABIA[fid||FASE];return l?`<p class="sabia">🔎 <b>Você sabia?</b> ${l[Math.floor(R()*l.length)]}</p>`:''};
 function desenharQuadro(c){const[fid,i]=c.dataset.q.split('|'),q=HIST[fid][+i],cor=CEUS[fid],g=c.getContext('2d');g.imageSmoothingEnabled=false;
   const gr=g.createLinearGradient(0,0,0,c.height);gr.addColorStop(0,cor[0]);gr.addColorStop(.75,cor[1]);g.fillStyle=gr;g.fillRect(0,0,c.width,c.height);
   if(fid==='usina-geotermica'){g.fillStyle='#fff';for(let k=0;k<30;k++)g.fillRect((k*53)%c.width,(k*29)%60,1,1);g.fillStyle='#ff6a2a';g.globalAlpha=.35;g.beginPath();g.arc(200,92,60,0,TAU);g.fill();g.globalAlpha=1}
   if(fid==='geleira-polar'){g.globalAlpha=.35;for(let k=0;k<3;k++){g.fillStyle=['#5fffb0','#3fd8ff','#9f7fff'][k];g.beginPath();g.moveTo(0,18+k*9);for(let x=0;x<=c.width;x+=20)g.lineTo(x,18+k*9+Math.sin(x*.04+k)*8);g.lineTo(c.width,32+k*9);g.lineTo(0,32+k*9);g.fill()}g.globalAlpha=1}
+  if(fid==='pantano-das-tempestades'){g.strokeStyle='rgba(180,200,230,.35)';g.lineWidth=1;for(let k=0;k<40;k++){const x=(k*37)%c.width,y=(k*23)%96;g.beginPath();g.moveTo(x,y);g.lineTo(x-3,y+8);g.stroke()}
+    if(+i===0){g.strokeStyle='#fff8c0';g.lineWidth=2;g.beginPath();g.moveTo(170,0);g.lineTo(160,30);g.lineTo(172,40);g.lineTo(158,80);g.stroke()}}
   g.fillStyle=cor[2];g.fillRect(0,96,c.width,c.height-96);g.fillStyle='rgba(0,0,0,.18)';g.fillRect(0,96,c.width,3);
   if(!SP.ok)return false;
   for(const[n,x,y,k]of q.spr){const d=SP.s[n];if(!d)continue;const w=Math.round(d[2]*k),hh=Math.round(d[3]*k);
@@ -287,8 +294,8 @@ const CARAVANA=[[20,46],[20,28],[30,22],[44,26],[46,40],[34,46]]; // estrada em 
 function gerarMapa(fid){
   map.fill(0);raso.fill(0);
   const fase1=fid==='ilha-do-farol';
-  const usina=fid==='usina-geotermica',nucleo=fid==='o-nucleo',dunas=fid==='canion-das-dunas',gelo=fid==='geleira-polar';
-  const r=rng(fase1?7:usina?41:nucleo?53:dunas?67:gelo?79:23),Gn=9,g=[];for(let k=0;k<Gn*Gn;k++)g.push(r());
+  const usina=fid==='usina-geotermica',nucleo=fid==='o-nucleo',dunas=fid==='canion-das-dunas',gelo=fid==='geleira-polar',pant=fid==='pantano-das-tempestades';
+  const r=rng(fase1?7:usina?41:nucleo?53:dunas?67:gelo?79:pant?91:23),Gn=9,g=[];for(let k=0;k<Gn*Gn;k++)g.push(r());
   const sm=t=>t*t*(3-2*t);
   const noise=(x,y)=>{const fx=clamp(x/N,0,.999)*(Gn-1),fy=clamp(y/N,0,.999)*(Gn-1),i=Math.floor(fx),j=Math.floor(fy),u=sm(fx-i),v=sm(fy-j);
     return lerp(lerp(g[j*Gn+i],g[j*Gn+i+1],u),lerp(g[(j+1)*Gn+i],g[(j+1)*Gn+i+1],u),v)};
@@ -328,6 +335,15 @@ function gerarMapa(fid){
         if(dist(x,y,32,13)<6+(n-.5)*2)map[j*N+i]=ROCHA;
         for(const[cx,cy,rr]of[[13,36,2.6],[50,36,2.4]])if(dist(x,y,cx,cy)<rr+(n-.5))map[j*N+i]=ROCHA;
       }
+    }else if(pant){
+      // Pântano: terra baixa cortada por canais escuros, uma lagoa a leste e o píer da base ao sul
+      const a=Math.atan2(y-31,x-32),R0=22.5+1.5*Math.sin(3*a+2)+1.2*Math.sin(6*a)+(n-.5)*4;
+      let land=dist(x,y,32,31)<R0;
+      if(land&&y<47.5){const canal=Math.min(segDist(x,y,9,25,22,30),segDist(x,y,22,30,29,22),segDist(x,y,29,22,42,18),segDist(x,y,42,18,54,23),segDist(x,y,25,45,34,39.5),segDist(x,y,34,39.5,45,45));
+        if(canal<1.1+(n-.5)*.6)land=false;if(dist(x,y,42,32)<4+(n-.5)*1.5)land=false}
+      if(x>28.5&&x<37&&y>48&&y<58)land=true;
+      map[j*N+i]=land?GRAMA:MAR;varia[j*N+i]=r();
+      if(land&&n<.3)map[j*N+i]=ROCHA;
     }else if(dunas){
       // Cânion das Dunas: ilha de deserto, mesas de pedra vermelha, um oásis no meio da estrada da caravana
       const a=Math.atan2(y-33,x-32),R0=22.5+1.8*Math.sin(3*a+1)+1.2*Math.sin(5*a+.4)+(n-.5)*4;
@@ -374,6 +390,8 @@ function gerarMapa(fid){
     estrada([[26.5,33],[15.5,33.5]]);estrada([[38.5,32],[49.5,33]]);estrada([[32.5,24],[22,20]]);
   }else if(gelo){
     estrada([[32.5,53],[32,40],[23,31],[16,23]]);estrada([[32,40],[43,34],[47,22]]);estrada([[23,31],[28,19]]);
+  }else if(pant){
+    estrada([[32.5,53],[32,43],[22,37],[15,32]]);estrada([[32,43],[37,35],[33,27],[24,17]]);
   }else if(dunas){
     const L=CARAVANA;for(let k=0;k<L.length;k++)estrada([L[k],L[(k+1)%L.length]]);estrada([[32.5,53],[33,46]]);
   }else if(nucleo){
@@ -410,6 +428,9 @@ const PALETAS={
   // Fase 6: geleira polar, neve, gelo azul e mar escuro
   'geleira-polar':{fundo:'#0e1f36',mar:'#1b3a5e',raso:'#3a6e96',lado1:'#8fb0c8',lado2:'#b4cce0',grama2:'#e2ecf6',miniMar:'#16314f',miniRaso:'#2f5f86',neve:1,
     t:{[AREIA]:'#cfdce8',[GRAMA]:'#f0f6fb',[ROCHA]:'#8cc8ec',[ESTRADA]:'#aebccb',[CONCRETO]:'#a0a8b2'}},
+  // Fase 7: pântano à noite na chuva, lama, mangue e água escura
+  'pantano-das-tempestades':{fundo:'#0b1616',mar:'#1d3b48',raso:'#2b5662',lado1:'#3a3020',lado2:'#4a3c28',grama2:'#4a6a34',miniMar:'#16303c',miniRaso:'#24505c',lodo:1,
+    t:{[AREIA]:'#5a4c34',[GRAMA]:'#3f5a2e',[ROCHA]:'#4a3e2c',[ESTRADA]:'#7a5a3a',[CONCRETO]:'#6a6a60'}},
   // Fase 4: fortaleza de metal ao amanhecer, com circuitos ciano no chão
   'o-nucleo':{fundo:'#26324a',mar:'#355878',raso:'#4a7898',lado1:'#3a404c',lado2:'#4a515e',grama2:'#646c78',miniMar:'#284460',miniRaso:'#3e6888',circuito:1,
     t:{[AREIA]:'#7a828e',[GRAMA]:'#5d6572',[ROCHA]:'#434956',[ESTRADA]:'#2a313e',[CONCRETO]:'#8f98a6'}},
@@ -433,6 +454,9 @@ function prerender(){
     if(PL.dunas&&t===ROCHA&&v>.5){const a=P(i,j+.5,LIFT),q=P(i+1,j+.5,LIFT);c.strokeStyle='rgba(90,30,15,.3)';c.lineWidth=.7;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(q[0],q[1]);c.stroke()}
     if(PL.neve&&t===GRAMA&&v>.7){const a=P(i+v*.8,j+.3+v*.4,LIFT);c.fillStyle='rgba(255,255,255,.95)';c.fillRect(a[0],a[1],1,1)}
     if(PL.neve&&t===ROCHA&&v>.55){const a=P(i+.1,j+.2,LIFT),b=P(i+.6,j+.5,LIFT),q=P(i+.8,j+.95,LIFT);c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=.7;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineTo(q[0],q[1]);c.stroke()}
+    if(PL.lodo&&t===ESTRADA){const a=P(i,j+.5,LIFT),q=P(i+1,j+.5,LIFT);c.strokeStyle='rgba(40,25,10,.45)';c.lineWidth=.7;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(q[0],q[1]);c.stroke()}
+    if(PL.lodo&&t===GRAMA&&v>.6){const a=P(i+v*.7,j+.4,LIFT);c.strokeStyle='rgba(120,160,70,.6)';c.lineWidth=.8;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(a[0]-1,a[1]-3);c.moveTo(a[0]+1.5,a[1]);c.lineTo(a[0]+2,a[1]-2.5);c.stroke()}
+    if(PL.lodo&&t===ROCHA&&v>.5){const a=P(i+.5,j+.5,LIFT);c.fillStyle='rgba(30,22,12,.35)';c.beginPath();c.ellipse(a[0],a[1],4,2,0,0,TAU);c.fill()}
     if(PL.circuito&&(t===GRAMA||t===ROCHA)){const a=P(i,j+1,LIFT),b=P(i,j,LIFT),q=P(i+1,j,LIFT);c.strokeStyle='rgba(20,25,35,.35)';c.lineWidth=.6;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineTo(q[0],q[1]);c.stroke();
       if(v>.8){const u=P(i+.15,j+.5,LIFT),w=P(i+.6,j+.5,LIFT),y2=P(i+.6,j+.85,LIFT);c.strokeStyle='rgba(63,240,255,.5)';c.lineWidth=.8;c.beginPath();c.moveTo(u[0],u[1]);c.lineTo(w[0],w[1]);c.lineTo(y2[0],y2[1]);c.stroke();c.fillStyle='rgba(160,255,255,.8)';c.fillRect(y2[0]-1,y2[1]-1,2,2)}}
     if(PL.circuito&&t===ESTRADA&&(i+j)%3===0){const a=P(i+.5,j+.5,LIFT);c.fillStyle='rgba(63,240,255,.7)';c.fillRect(a[0]-1,a[1]-1,2,2)}
@@ -545,13 +569,19 @@ const TRILHAS={
          melodia('E6:4 D6:2 C6:2 B5:4 A5:4 C6:4 D6:4 E6:8 F6:4 E6:2 D6:2 C6:4 A5:4 B5:2 C6:2 B5:2 G5:2 A5:8')],
     lead:{tipo:'triangle',vol:.22,eco:1},baixo:{p:'x.......x...x...',tipo:'triangle',vol:.45,dur:4},
     arp:{cada:1,tipo:'square',vol:.03,oit:24},bat:{k:'x.......x.......',h:'..x...x...x...x.'}},
+  // Fase 7: pântano na tempestade (Mi frígio)
+  'pantano-das-tempestades':{bpm:100,acordes:[[40,'m'],[41,'M'],[40,'m'],[38,'M']],
+    mel:[melodia('E5:4 F5:2 G5:2 A5:4 G5:2 F5:2 E5:8 B4:4 C5:4 D5:4 E5:2 F5:2 E5:4 D5:4 C5:4 B4:4 E5:8'),
+         melodia('B5:4 A5:2 G5:2 F5:4 E5:4 G5:2 A5:2 B5:4 C6:8 B5:4 A5:4 G5:2 F5:2 E5:4 F5:4 D5:4 E5:8')],
+    lead:{tipo:'square',vol:.07,lp:1800,eco:1},baixo:{p:'x..x..x.x..x..x.',tipo:'sawtooth',vol:.2,dur:1,lp:600},
+    drone:{tipo:'triangle',vol:.05,lp:500},bat:{k:'x.......x..x....',s:'....x.......x...',h:'x.x.x.x.x.x.x.x.'}},
   // Menu e Oficina: tranquila (Sol maior)
   menu:{bpm:84,acordes:[[55,'M'],[52,'m'],[48,'M'],[50,'M']],
     mel:[melodia('D5:4 G5:4 B5:8 A5:4 G5:4 E5:8 E5:4 G5:4 C6:4 B5:4 A5:8 F#5:4 D5:4')],
     lead:{tipo:'triangle',vol:.3,ataque:.02},baixo:{p:'x.......5.......',tipo:'triangle',vol:.5,dur:7},
     arp:{cada:2,tipo:'triangle',vol:.12,oit:12},bat:{h:'..x...x...x...x.'}},
 };
-const TRANSP_CHEFE={'ilha-do-farol':0,'estreito-dos-barcos':-7,'usina-geotermica':-5,'canion-das-dunas':2,'geleira-polar':3};
+const TRANSP_CHEFE={'ilha-do-farol':0,'estreito-dos-barcos':-7,'usina-geotermica':-5,'canion-das-dunas':2,'geleira-polar':3,'pantano-das-tempestades':-2};
 function synth(f,dur,vol,tipo,t,o){const A=AU.ctx,os=A.createOscillator();os.type=tipo;os.frequency.setValueAtTime(f,t);
   const g=A.createGain(),at=(o&&o.ataque)||.005;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+at);g.gain.exponentialRampToValueAtTime(.001,t+Math.max(at+.03,dur));
   let n=os;if(o&&o.lp){const fl=A.createBiquadFilter();fl.type='lowpass';fl.frequency.value=o.lp;os.connect(fl);n=fl}
@@ -564,7 +594,7 @@ function chiado(t,freq,dur,vol,tipo){const A=AU.ctx,s=A.createBufferSource();s.b
   const g=A.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(AU.mus);s.start(t,Math.random()*.5);s.stop(t+dur+.02)}
 function trilha(){if(!G)return null;if(G.state==='menu')return'menu';if(G.state!=='jogo'||G.mapa)return null;if(G.bossSpawned&&G.boss&&G.boss.alive)return FASE==='o-nucleo'?'chefeFinal':'chefe';return FASE}
 // som ambiente de cada fase: ondas do mar (1 e 2) ou o ronco do vulcão (3)
-const AMB={'ilha-do-farol':{lp:520,v:.05,lfo:.12,d:.035},'estreito-dos-barcos':{lp:420,v:.07,lfo:.09,d:.05},'usina-geotermica':{lp:130,v:.16,lfo:.25,d:.05},'o-nucleo':{lp:600,v:.05,lfo:.1,d:.035},'canion-das-dunas':{lp:700,v:.06,lfo:.18,d:.04},'geleira-polar':{lp:1000,v:.07,lfo:.22,d:.05}};
+const AMB={'ilha-do-farol':{lp:520,v:.05,lfo:.12,d:.035},'estreito-dos-barcos':{lp:420,v:.07,lfo:.09,d:.05},'usina-geotermica':{lp:130,v:.16,lfo:.25,d:.05},'o-nucleo':{lp:600,v:.05,lfo:.1,d:.035},'canion-das-dunas':{lp:700,v:.06,lfo:.18,d:.04},'geleira-polar':{lp:1000,v:.07,lfo:.22,d:.05},'pantano-das-tempestades':{lp:2600,v:.07,lfo:.3,d:.03}};
 function ambTick(){const A=AU.ctx,M=AU.amb;if(!M)return;const on=!!(G&&G.state==='jogo'&&!G.mapa&&save.som),c=AMB[FASE]||AMB['ilha-do-farol'],t=A.currentTime;
   const st=!!(G&&G.tempestade);M.g.gain.setTargetAtTime(on?c.v*(st?3.2:1):0,t,.4);M.f.frequency.setTargetAtTime(st?1900:c.lp,t,.4);M.lfo.frequency.setTargetAtTime(c.lfo,t,.4);M.lfoG.gain.setTargetAtTime(on?c.d:0,t,.4);
   if(on&&FASE==='usina-geotermica'&&Math.random()<.004)tom(50+Math.random()*40,.6,.09,'sine',28)}
@@ -651,6 +681,14 @@ const TIPOS={
   bloco:{hp:40,r:.6,pts:150,alvo:1},
   patrulheiro:{hp:60,r:.5,pts:0,aliado:1},
   urso:{hp:1000,r:2,pts:6000,inimigo:1,forte:1},
+  // Legião do Pântano (só na Fase 7)
+  jacare:{hp:50,r:.6,pts:180,inimigo:1},
+  sapo:{hp:20,r:.45,pts:90,inimigo:1},
+  mosquito:{hp:6,r:.3,pts:40,inimigo:1,ar:1},
+  draga:{hp:100,r:.9,pts:400,alvo:1,inimigo:1,forte:1},
+  interferidor:{hp:70,r:.5,pts:350,alvo:1},
+  gaviao:{hp:80,r:.6,pts:0,aliado:1,ar:1},
+  garca:{hp:1100,r:2,pts:7000,inimigo:1,forte:1},
   carreta:{hp:90,r:.8,pts:400,alvo:1,inimigo:1,forte:1},
   vermerei:{hp:900,r:2,pts:7000,inimigo:1,forte:1},
 };
@@ -674,7 +712,7 @@ function novaFase(estado){
   const f=FA();
   G={t:0,state:estado||'jogo',score:0,lives:3,livesLost:0,delivered:0,housesLost:0,ents:[],items:[],ps:[],es:[],fx:[],decor:[],agua:[],
      msgs:[],msg:null,dica:null,dicaT:0,dicasVistas:{},dicasFila:[],dicaFixa:false,banner:null,zonasVistas:{},marcas:[],bossMetade:false,shake:0,deathT:0,winT:0,perdaT:0,mapa:false,bossSpawned:false,boss:null,gerador:null,balsa:null,lowFuelAvisado:false,erup:[],valvulas:[],alarmes:0,servidores:[],aneis:[],desemb:[],tempT:0,tempestade:false,
-     obj:f.objetivos(),des:estado==='jogo'?DES_PROX:null,gelados:0,frio:0};
+     obj:f.objetivos(),des:estado==='jogo'?DES_PROX:null,gelados:0,frio:0,raios:[],raioT:5};
   h={x:BASE.x,y:BASE.y,vx:0,vy:0,a:-3*Math.PI/4,z:8,armor:100,fuel:100,gun:400,roc:ROCM(),mis:MISM(),agua:AGUAM(),aboard:[],winch:0,wLen:0,wT:0,wTarget:null,
      cdGun:0,cdRoc:0,cdMis:0,emerg:0,vivo:true,inv:0,landed:true,rotor:0,dmgFlash:0,smokeT:0};
   f.montar();G.dificil0=save.dificil;
@@ -1141,6 +1179,77 @@ const FASES={
     fimTexto:'Base: O Urso-Glacial caiu! E o sinal da Legião agora vem de um pântano cheio de tempestades.',
     vitoria:{tag:'A geleira foi libertada',salvos:'Cientistas salvos',estrela3:'Menos de 12 minutos e nenhum patrulheiro derrubado'},
   },
+  'pantano-das-tempestades':{n:7,nome:'Pântano das Tempestades',base:{x:32.5,y:55},resgate:5,resgateNome:'Ribeirinhos',chuva:true,
+    resumo:'Na chuva e nos raios: derrube as torres que cortam o rádio, ganhe um helicóptero aliado, pare as dragas e salve os ribeirinhos.',
+    flora:{grama:'mangue',rocha:'mangue',areia:'mangue',dg:.09,dr:.04,da:.05},
+    decorFixa:[{k:'hangar',x:35.2,y:54.5,livre:2.2},
+      {k:'pararraio',x:30.4,y:51.6,livre:1},{k:'pararraio',x:30.5,y:39.5,livre:1},{k:'pararraio',x:21,y:36,livre:1},{k:'pararraio',x:36.5,y:31,livre:1},{k:'pararraio',x:25,y:15,livre:1},{k:'pararraio',x:47,y:28,livre:1},{k:'pararraio',x:16,y:41,livre:1},
+      {k:'palafita',x:15.5,y:31,livre:1.8},{k:'palafita',x:19.5,y:27.5,livre:1.8},{k:'palafita',x:35.5,y:12.5,livre:1.8},{k:'palafita',x:47,y:38,livre:1.8},{k:'palafita',x:23,y:47,livre:1.8}],
+    objetivos:()=>({radio:{nome:'Liberar o rádio',desc:'Derrube as 3 torres roxas de interferência. Assim o Gavião, helicóptero aliado, decola para ajudar você.',done:false},
+          dragas:{nome:'Parar as dragas',desc:'Afunde as 4 dragas que reviram a lama nos canais.',done:false},
+          ribeirinhos:{nome:'Salvar os ribeirinhos',desc:'Leve 5 ribeirinhos das palafitas até a base H.',done:false},
+          chefe:{nome:'Garça-Trovão',desc:'Aparece quando os outros três estiverem feitos.',done:false},
+          semDanos:{nome:'Gavião inteiro',desc:'O Gavião não pode ser derrubado.',done:true,opcional:true}}),
+    montar(){
+      const T=(x,y)=>pontoPerto(x,y,false),A=(x,y)=>pontoPerto(x,y,true);
+      [[20,24],[40,25],[27,37]].forEach(([x,y])=>add('interferidor',...T(x,y)));
+      {const[x,y]=T(44,42);add('gaviao',x,y,{st:'preso',a:-Math.PI/2,z:gz(x,y)+8})}
+      [[14,27],[31,21],[46,21],[42,32]].forEach(([x,y])=>add('draga',...A(x,y)));
+      [[16.5,32.5],[19.5,30],[36.5,14],[48,39.5],[24.2,48.4]].forEach(([x,y])=>{const it=item('pessoa',...T(x,y));it.ribeirinho=1});
+      [[24,40],[28,30],[38,28],[18,36],[44,26],[33,18],[14,38],[48,34],[26,44],[38,44]].forEach(([x,y])=>add('sapo',...T(x,y)));
+      [[11,25],[25,28],[36,20],[50,22],[30,42],[40,43]].forEach(([x,y])=>add('jacare',...A(x,y),{hx:null}));
+      [[26,24],[40,38],[18,44]].forEach(([x,y])=>{for(let k=0;k<3;k++)add('mosquito',x+k*.5,y,{oa:k*TAU/3,cd:1+k*.6})});
+      [[30,46],[36,38],[22,40],[44,30],[34,26],[18,30],[30,16]].forEach(([x,y])=>item('galao',...T(x,y)));
+      [[26,42],[40,24],[20,33]].forEach(([x,y])=>item('muni',...T(x,y)));
+      [[37,44],[24,26]].forEach(([x,y])=>item('kit',...T(x,y)));
+      for(const e of G.ents)if(e.k==='jacare'){e.hx=e.x;e.hy=e.y}
+    },
+    tick(dt){
+      // Raios: de tempos em tempos um círculo amarelo marca onde o raio vai cair; perto de um para-raios o raio cai nele
+      G.raioT-=dt;
+      if(G.raioT<=0&&h.vivo&&G.winT<=0){G.raioT=(save.dificil?4.5:save.facil?7.5:6)+R()*2.5;const n=1+(R()<.6?1:0);
+        for(let k=0;k<n;k++)raioEm(h.x+(R()-.5)*(k?12:2.5),h.y+(R()-.5)*(k?12:2.5));
+        dica('raio','Círculo amarelo no chão: um raio vai cair ali! Saia de cima. Perto de um para-raios você fica protegido.')}
+      for(const r of G.raios){r.t+=dt;if(!r.caiu&&r.t>=1.6){r.caiu=true;cairRaio(r)}}G.raios=G.raios.filter(r=>r.t<1.9);
+      if(G.ents.some(e=>e.k==='interferidor'&&e.alive&&dist(e.x,e.y,h.x,h.y)<8))dica('interferidor','A torre roxa bloqueia o rádio. Derrube as 3 para o Gavião vir ajudar.');
+    },
+    checar(O){
+      if(!O.radio.done&&!G.ents.some(e=>e.k==='interferidor'&&e.alive))completar('radio');
+      if(!O.dragas.done&&!G.ents.some(e=>e.k==='draga'&&e.alive))completar('dragas');
+      if(!O.ribeirinhos.done&&G.delivered>=5)completar('ribeirinhos');
+      return O.radio.done&&O.dragas.done&&O.ribeirinhos.done;
+    },
+    alvos(O,c){
+      if(!O.radio.done)for(const e of G.ents)if(e.k==='interferidor'&&e.alive)c.push(e);
+      if(!O.dragas.done)for(const e of G.ents)if(e.k==='draga'&&e.alive)c.push(e);
+      if(!O.ribeirinhos.done){if(h.aboard.length>=3||(h.aboard.length&&!G.items.some(i=>i.k==='pessoa')))c.push(baseAlvo());else for(const i of G.items)if(i.k==='pessoa')c.push(i)}
+    },
+    hud(O){const ni=3-G.ents.filter(e=>e.k==='interferidor'&&e.alive).length,nd=4-G.ents.filter(e=>e.k==='draga'&&e.alive).length;
+      return[[O.radio.done,`Torres roxas ${ni}/3`],[O.dragas.done,`Dragas ${nd}/4`],[O.ribeirinhos.done,`Ribeirinhos ${Math.min(5,G.delivered)}/5`+(h.aboard.length&&!O.ribeirinhos.done?` (+${h.aboard.length})`:'')],
+        [O.chefe.done,G.bossSpawned?'Garça-Trovão':'??? (depois dos 3)']]},
+    painel:()=>`RIBEIRINHOS ${Math.min(5,G.delivered)}/5`,
+    chefe(){
+      G.bossSpawned=true;const[x,y]=pontoPerto(33,27,false);G.boss=add('garca',x,y,{st:'surgir',alt:60,nome:'GARÇA-TROVÃO',a:Math.PI/2,stT:0});
+      setTimeout(()=>{if(G&&G.boss)G.banner={txt:'ALERTA: GARÇA-TROVÃO',sub:'A rainha de ferro da tempestade',t:0}},3300);
+      radio('Base: Tem algo enorme descendo das nuvens! É uma garça de ferro que chama os raios!',4);
+      radio('Base: Fuja do círculo vermelho da bicada e do leque de penas. Os para-raios protegem você!',4.5);
+      item('muni',30.5,44);item('kit',34,45);item('galao',29,46);
+    },
+    zonas:[
+      {id:'vila',nome:'VILA DAS PALAFITAS',sub:'Ribeirinhos presos',x:17,y:30,r:5,
+       falas:['Ribeirinha: Aqui, Libélula! Os sapos-robô não deixam a gente sair de casa!','Base: Use o guincho e leve os ribeirinhos para a base.']},
+      {id:'lagoa',nome:'LAGOA ESCURA',sub:'Dragas de lama',x:42,y:32,r:5,
+       falas:['Iara: Essa draga está revirando toda a lama do fundo!','Base: Afunde as dragas. E cuidado com os jacarés-robô nos canais.']},
+      {id:'torres',nome:'TORRES ROXAS',sub:'Interferência no rádio',x:27,y:37,r:4.5,
+       falas:['Téo: ...Libélula... chiado... me ouve? ...','Base: É a interferência. Derrube as torres roxas e o Téo decola com o Gavião.']},
+      {id:'norte',nome:'MANGUE DO NORTE',sub:'Canais e raízes',x:33,y:15,r:5,
+       falas:['Iara: Que chuva! Mal dá para ver os canais.','Base: Fique perto dos para-raios quando o céu piscar.']},
+    ],
+    intro:['Base: Libélula, o sinal da Legião vem de um pântano no sul, debaixo de uma tempestade.','Iara: Chuva, lama e raios... que lugar!',
+      'Base: Quando aparecer um círculo amarelo no chão, saia: é onde o raio vai cair. Os para-raios protegem.','Base: E torres roxas cortaram o rádio. Derrube elas para o Téo decolar com o Gavião e voar com você!'],
+    fimTexto:'Base: A Garça-Trovão caiu! E o último sinal da Legião vem do alto... de uma cidadela nas nuvens.',
+    vitoria:{tag:'O pântano foi libertado',salvos:'Ribeirinhos salvos',estrela3:'Menos de 12 minutos e o Gavião nunca derrubado'},
+  },
 };
 const liberadaSave=fid=>{const i=ORDEM.indexOf(fid);return i<=0||!!save.fases[ORDEM[i-1]]};
 const liberada=fid=>{const i=ORDEM.indexOf(fid);return i<=0||/[?&](todas|fase=\d)/.test(location.search)||!!save.fases[ORDEM[i-1]]};
@@ -1166,12 +1275,12 @@ function boom(x,y,z,tam,som){
 }
 
 // ===================== Jogador =====================
-function hittables(incluiCasas){const L=[];for(const e of G.ents){if(!e.alive||TIPOS[e.k].aliado||TIPOS[e.k].imune)continue;if(e.k==='casa'&&!incluiCasas)continue;if((e.k==='chefe'||e.k==='forja'||e.k==='mente'||e.k==='urso')&&(e.st==='surgir'||e.st==='quebra'))continue;if((e.k==='verme'&&e.st!=='bote')||(e.k==='vermerei'&&e.st!=='fora'))continue;L.push(e)}for(const s of G.es)if(s.k==='missil'&&s.alive)L.push(s);return L}
+function hittables(incluiCasas){const L=[];for(const e of G.ents){if(!e.alive||TIPOS[e.k].aliado||TIPOS[e.k].imune)continue;if(e.k==='casa'&&!incluiCasas)continue;if((e.k==='chefe'||e.k==='forja'||e.k==='mente'||e.k==='urso'||e.k==='garca')&&(e.st==='surgir'||e.st==='quebra'))continue;if((e.k==='verme'&&e.st!=='bote')||(e.k==='vermerei'&&e.st!=='fora'))continue;L.push(e)}for(const s of G.es)if(s.k==='missil'&&s.alive)L.push(s);return L}
 function hurt(e,d,explosivo){
   if(!e.alive)return;
   if(e.k==='missil'){e.alive=false;boom(e.x,e.y,e.z,1);return}
   if(e.k==='casa'&&!explosivo)return;
-  if(e.k==='urso'&&e.st==='surgir')return;
+  if((e.k==='urso'||e.k==='garca')&&e.st==='surgir')return;
   if(e.k==='bloco'&&!explosivo){if(anim-(e.tinkT||0)>.25){SOM.tink();e.tinkT=anim;txtFx(e.x,e.y,gz(e.x,e.y)+16,'SÓ FOGUETE','#bfeaff')}dica('bloco','Patrulheiro preso no gelo! Quebre o bloco com foguetes (J) ou mísseis (K).');return}
   if(e.k==='chefe'||e.k==='couracado'){if(e.st==='surgir')return;if(e.st!=='aberto'){d*=e.k==='couracado'?.15:.1;if(anim-(e.tinkT||0)>.15){SOM.tink();e.tinkT=anim;G.fx.push({k:'faisca',x:e.x,y:e.y,z:gz(e.x,e.y)+20,vx:(R()-.5)*3,vy:(R()-.5)*3,vz:30,t:0,max:.4})}}}
   if(FA().escudo&&e.k!=='pilone'&&e.k!=='mente'&&e.k!=='orbe'&&G.ents.some(q=>q.k==='pilone'&&q.alive&&dist(q.x,q.y,e.x,e.y)<4.8)){
@@ -1186,7 +1295,7 @@ function hurt(e,d,explosivo){
 function kill(e){
   e.alive=false;const T=TIPOS[e.k],z=T.ar?ALT-6:gz(e.x,e.y)+4;
   if(!T.ar&&e.k!=='sentinela'&&e.k!=='bloco')e.fogoT=T.forte||e.k==='gerador'?14:8;
-  boom(e.x,e.y,e.voa?(e.z||20):z,e.k==='chefe'||e.k==='couracado'||e.k==='forja'||e.k==='mente'||e.k==='vermerei'||e.k==='urso'?5:T.forte||e.k==='gerador'?3:e.k==='sentinela'||e.k==='drone'?1:2);
+  boom(e.x,e.y,e.voa?(e.z||20):z,e.k==='chefe'||e.k==='couracado'||e.k==='forja'||e.k==='mente'||e.k==='vermerei'||e.k==='urso'||e.k==='garca'?5:T.forte||e.k==='gerador'?3:e.k==='sentinela'||e.k==='drone'?1:2);
   if(T.pts){G.score+=T.pts;txtFx(e.x,e.y,z+14,'+'+T.pts,'#ffc24b')}
   if(T.inimigo&&G.state==='jogo'){save.est.rob++;if(CHEFES_TODOS.includes(e.k)){save.est.chefes[e.k]=1;conquistar('chefe')}checarConq()}
   if(e.k==='casa'){G.housesLost++;if(FA().casasOpcional)G.obj.semDanos.done=false;G.score=Math.max(0,G.score-500);txtFx(e.x,e.y,z+14,'-500','#ff7a6b');radio('Base: Cuidado! Uma casa da vila foi destruída.')}
@@ -1195,6 +1304,10 @@ function kill(e){
   if(e.k==='gerador'){radio('Base: O farol falso apagou!')}
   if(e.k==='bloco'){add('patrulheiro',e.x+.7,e.y+.7);const n=G.ents.filter(a=>a.k==='bloco'&&a.alive).length;
     radio(n?`Patrulheiro: Valeu, Libélula! Estou livre e vou com você. Faltam ${n} presos.`:'Patrulheiro: Livre! A equipe toda está com você, Libélula!',3.5)}
+  if(e.k==='interferidor'){const n=G.ents.filter(a=>a.k==='interferidor'&&a.alive).length;
+    if(n)radio(`Base: Torre roxa no chão! O chiado diminuiu. Faltam ${n}.`);
+    else{const g=G.ents.find(a=>a.k==='gaviao');if(g&&g.st==='preso'){g.st='voa';g.rot=0}radio('Téo: Rádio de volta! O Gavião está decolando para voar do seu lado, Libélula!',4);G.banner={txt:'ALIADO NO AR',sub:'O Gavião voa com você e ataca os robôs',t:0}}}
+  if(e.k==='draga'){const n=G.ents.filter(a=>a.k==='draga'&&a.alive).length;radio(n?`Base: Draga afundada! Faltam ${n}.`:'Base: Nenhuma draga revirando a lama. A água vai clarear!')}
   if(e.k==='criocanhao'){const n=G.ents.filter(a=>a.k==='criocanhao'&&a.alive).length;radio(n?`Base: Criocanhão desligado! Faltam ${n}.`:'Base: Acabaram as bolas de gelo!')}
   if(e.k==='carreta'){const n=G.ents.filter(a=>a.k==='carreta'&&a.alive).length;item(n%2?'muni':'galao',e.x+.4,e.y+.6);radio(n?`Base: Carreta destruída! Ela deixou suprimentos. Faltam ${n}.`:'Base: A caravana inteira parou!')}
   if(e.k==='espelho'){const n=G.ents.filter(a=>a.k==='espelho'&&a.alive).length;radio(n?`Base: Torre-espelho no chão! Faltam ${n}.`:'Base: Nenhuma torre-espelho de pé. O sol voltou ao normal!')}
@@ -1202,7 +1315,7 @@ function kill(e){
   if(e.k==='jaula'){const it=item('pessoa',e.x+.2,e.y+.4);it.equipe=1;radio('Tripulante: Valeu, Libélula! Me leva para casa!')}
   if(e.k==='bomba'){const n=G.ents.filter(a=>a.k==='bomba'&&a.alive).length;if(n>0)radio(`Base: Bomba de magma desligada. Faltam ${n}.`)}
   if(e.patrulha){const n=G.ents.filter(b=>b.patrulha&&b.alive).length;if(n>0)radio(`Base: Aerobarco afundado. Faltam ${n}.`)}
-  if(e.k==='chefe'||e.k==='couracado'||e.k==='forja'||e.k==='mente'||e.k==='vermerei'||e.k==='urso'){for(let k=0;k<(e.k==='mente'||e.k==='vermerei'||e.k==='urso'?12:6);k++)setTimeout(()=>G&&boom(e.x+(R()-.5)*3,e.y+(R()-.5)*3,gz(e.x,e.y)+10+R()*14,3),k*220)}
+  if(e.k==='chefe'||e.k==='couracado'||e.k==='forja'||e.k==='mente'||e.k==='vermerei'||e.k==='urso'||e.k==='garca'){for(let k=0;k<(e.k==='mente'||e.k==='vermerei'||e.k==='urso'||e.k==='garca'?12:6);k++)setTimeout(()=>G&&boom(e.x+(R()-.5)*3,e.y+(R()-.5)*3,gz(e.x,e.y)+10+R()*14,3),k*220)}
   checarObjetivos();
 }
 function completar(id){const o=G.obj[id];if(o.done)return;o.done=true;G.score+=1000;SOM.objetivo();G.banner={txt:'OBJETIVO CONCLUÍDO',sub:o.nome+'  ·  +1000 pontos',t:0}}
@@ -1278,7 +1391,7 @@ function updateHeli(dt){
   if(h.landed){
     if(h.aboard.length){const n=h.aboard.length;G.delivered+=n;G.score+=500*n;save.est.resg+=n;checarConq();gravar();
       const hg=G.decor.find(d=>d.k==='hangar')||{x:BASE.x+2,y:BASE.y};
-      h.aboard.forEach((p,i)=>G.desemb.push({k:'pessoa',x:h.x,y:h.y,fase:p.fase||R()*6,equipe:p.equipe,tecnico:p.tecnico,explorador:p.explorador,cientista:p.cientista,roupa:p.roupa,cor:p.cor,
+      h.aboard.forEach((p,i)=>G.desemb.push({k:'pessoa',x:h.x,y:h.y,fase:p.fase||R()*6,equipe:p.equipe,tecnico:p.tecnico,explorador:p.explorador,cientista:p.cientista,ribeirinho:p.ribeirinho,roupa:p.roupa,cor:p.cor,
         espera:.4+i*.9,tx:hg.x-.6+i*.35,ty:hg.y+.9,ox:(i-1)*.35,saiu:false,t:0}));h.aboard=[];radio(`Base: ${FA().resgateNome} a salvo! ${Math.min(FA().resgate,G.delivered)}/${FA().resgate}`);checarObjetivos()}
     h.fuel=Math.min(100,h.fuel+12*dt);h.armor=Math.min(100,h.armor+6*dt);
     // a base também recarrega a munição aos poucos
@@ -1390,7 +1503,7 @@ function updateTiros(dt){
     }else{
       s.x+=s.vx*dt;s.y+=s.vy*dt;s.z=lerp(s.z0,s.zAlvo,Math.min(1,s.t/s.zt));
       if(s.naBalsa){const A=s.alvoE;if(A&&A.alive&&s.t>s.zt*.6&&dist(s.x,s.y,A.x,A.y)<1){if(A===G.balsa)danoBalsa(s.dmg);else danoAliado(A,s.dmg);s.alive=false;if(s.k==='obus')boom(s.x,s.y,s.z,1)}}
-      if(!s.naBalsa&&s.alive&&h.vivo&&s.t>s.zt*.6&&dist(s.x,s.y,h.x,h.y)<(s.k==='obus'||s.k==='gelo'?.7:.5)){dano(s.dmg);if(s.k==='gelo'&&FA().frio){G.frio=Math.min(100,G.frio+22);txtFx(h.x,h.y,h.z+10,'GELO!','#bfeaff')}s.alive=false;if(s.k==='obus')boom(s.x,s.y,s.z,1)}
+      if(!s.naBalsa&&s.alive&&h.vivo&&s.t>s.zt*.6&&dist(s.x,s.y,h.x,h.y)<(s.k==='obus'||s.k==='gelo'||s.k==='lodo'?.7:.5)){dano(s.dmg);if(s.k==='gelo'&&FA().frio){G.frio=Math.min(100,G.frio+22);txtFx(h.x,h.y,h.z+10,'GELO!','#bfeaff')}s.alive=false;if(s.k==='obus')boom(s.x,s.y,s.z,1)}
       if(s.t>s.max)s.alive=false;
     }
   }
@@ -1400,15 +1513,54 @@ function updateTiros(dt){
 // ===================== Inimigos =====================
 function eTiro(e,k,dmg,spd,spread,z0,alvo,da){
   const T=alvo||h,d=dist(e.x,e.y,T.x,T.y),lead=d/spd*.3,tx=T.x+(T.vx||0)*lead,ty=T.y+(T.vy||0)*lead,a=Math.atan2(ty-e.y,tx-e.x)+(R()-.5)*spread+(da||0);
-  G.es.push({k,x:e.x,y:e.y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,t:0,zt:Math.max(.15,d/spd),max:d/spd*1.5+.3,z0:z0!=null?z0:gz(e.x,e.y)+6,zAlvo:alvo?5:ALT,naBalsa:!!alvo,alvoE:alvo||null,dmg,alive:true});
+  G.es.push({k,x:e.x,y:e.y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,t:0,zt:Math.max(.15,d/spd),max:d/spd*1.5+.3,z0:z0!=null?z0:gz(e.x,e.y)+6,zAlvo:alvo?(alvo.k==='gaviao'?alvo.z:5):ALT,naBalsa:!!alvo,alvoE:alvo||null,dmg,alive:true});
 }
 // barcos e drones atacam a balsa quando ela está mais perto deles do que o helicóptero
 function alvoInimigo(e,range){const B=G.balsa;if(!B||!B.alive||B.st!=='viagem')return alvoAliado(e,range);const db=dist(e.x,e.y,B.x,B.y);return db<range&&(db<dist(e.x,e.y,h.x,h.y)||!h.vivo)?B:null}
 // Patrulheiros (aliados da Fase 6): os robôs atiram neles quando estão mais perto deles do que do helicóptero
-function alvoAliado(e,range){let b=null,bd=range;for(const q of G.ents)if(q.k==='patrulheiro'&&q.alive){const dd=dist(e.x,e.y,q.x,q.y);if(dd<bd&&(dd<dist(e.x,e.y,h.x,h.y)||!h.vivo)){bd=dd;b=q}}return b}
+function alvoAliado(e,range){let b=null,bd=range;for(const q of G.ents)if((q.k==='patrulheiro'||q.k==='gaviao'&&q.st==='voa')&&q.alive){const dd=dist(e.x,e.y,q.x,q.y);if(dd<bd&&(dd<dist(e.x,e.y,h.x,h.y)||!h.vivo)){bd=dd;b=q}}return b}
 function danoAliado(A,d){if(!A.alive||G.winT>0)return;if(save.facil)d*=.55;A.hp-=d;A.flash=.08;
-  if(A.hp<=0){A.alive=false;boom(A.x,A.y,gz(A.x,A.y)+4,2);if(G.obj.semDanos)G.obj.semDanos.done=false;radio('Patrulheiro: Fui atingido! Minha motoneve parou... vou a pé até a base.',3.5)}}
+  if(A.hp<=0){if(G.obj.semDanos)G.obj.semDanos.done=false;
+    if(A.k==='gaviao'){boom(A.x,A.y,A.z||ALT,2);A.hp=0;A.st='conserto';A.stT=25;A.fora=true;radio('Téo: Fui atingido! Vou consertar o Gavião na base e volto já!',3.5);return}
+    A.alive=false;boom(A.x,A.y,gz(A.x,A.y)+4,2);radio('Patrulheiro: Fui atingido! Minha motoneve parou... vou a pé até a base.',3.5)}}
 function rajadaA(e,dt,dmg,spd,spread,alvo){if(!alvo||!alvo.alive)return rajada(e,dt,dmg,spd,spread);if(e.burst>0){e.bt-=dt;if(e.bt<=0){eTiro(e,'bala',dmg,spd,spread,null,alvo);e.burst--;e.bt=.11}}}
+// Gavião (aliado da Fase 7): espera na plataforma até o rádio voltar; depois voa ao lado do helicóptero e atira nos robôs
+function updateGaviao(e,dt){
+  if(e.st==='preso'){e.z=gz(e.x,e.y)+8;return}
+  if(e.st==='conserto'){e.stT-=dt;if(e.stT<=0){e.st='voa';e.hp=e.max;e.fora=false;e.x=BASE.x+1.5;e.y=BASE.y-1;e.z=gz(e.x,e.y)+8;radio('Téo: Gavião consertado e de volta ao ar!',3)}return}
+  e.rot=(e.rot||0)+dt*28;e.z=lerp(e.z,ALT-4,1-Math.exp(-1.5*dt));e.cd=(e.cd||0)-dt;if(e.tracoT>0)e.tracoT-=dt;
+  if(e.hp<e.max)e.hp=Math.min(e.max,e.hp+(dist(e.x,e.y,BASE.x,BASE.y)<4?8:1)*dt);
+  let alvo=null,bd=7.5;for(const q of G.ents){if(!q.alive||!TIPOS[q.k].inimigo||q.st==='surgir')continue;const dd=dist(e.x,e.y,q.x,q.y);if(dd<bd){bd=dd;alvo=q}}
+  const lado=h.a+Math.PI*.75,tx=h.x+Math.cos(lado)*2.6,ty=h.y+Math.sin(lado)*2.6,dd=dist(e.x,e.y,tx,ty);
+  if(dd>.1){const sp=Math.min(dd,(dd>6?6.5:4.4)*dt);e.x+=(tx-e.x)/dd*sp;e.y+=(ty-e.y)/dd*sp}
+  e.a+=clamp(angDiff(e.a,alvo?Math.atan2(alvo.y-e.y,alvo.x-e.x):h.a),-3*dt,3*dt);
+  if(alvo&&e.cd<=0){e.cd=.45;hurt(alvo,3,false);e.traco={x:alvo.x,y:alvo.y,z:TIPOS[alvo.k].ar?ALT-6:gz(alvo.x,alvo.y)+5};e.tracoT=.06}
+}
+// Garça-Trovão (chefe da Fase 7): desce das nuvens, bica o lugar marcado, solta um leque de penas e chama raios
+function updateGarca(e,dt){
+  e.stT-=dt;const d=dist(e.x,e.y,h.x,h.y),furia=e.hp<e.max*.5;
+  if(furia&&!e.furia){e.furia=true;radio('Base: A Garça-Trovão está chamando a tempestade inteira!',3.5);G.banner={txt:'GARÇA FURIOSA',sub:'Mais raios e mosquitos',t:0}}
+  if(e.st==='surgir'){e.alt=Math.max(0,e.alt-dt*20);if(e.alt<=0){e.st='anda';e.stT=2;G.shake=Math.max(G.shake,4);for(let k=0;k<8;k++)G.fx.push({k:'faisca',agua:1,x:e.x,y:e.y,z:gz(e.x,e.y)+2,vx:(R()-.5)*6,vy:(R()-.5)*6,vz:20+R()*20,t:0,max:.7})}return}
+  if(e.st==='anda'){if(h.vivo){if(d>3.5){const sp=(furia?1.5:1.1)*dt;e.x+=(h.x-e.x)/d*sp;e.y+=(h.y-e.y)/d*sp}e.a=Math.atan2(h.y-e.y,h.x-e.x)}
+    if(e.stT<=0&&h.vivo&&G.winT<=0){const r=R();
+      if(d<6&&r<.45){e.st='bico';e.stT=1;e.ax=h.x;e.ay=h.y;SOM.aviso()}
+      else if(r<.75){e.st='asa';e.stT=.8;SOM.aviso()}
+      else{e.st='trovao';e.stT=1.1}}
+    return}
+  if(e.st==='bico'){if(e.stT<=0){boom(e.ax,e.ay,gz(e.ax,e.ay)+4,1.4,true);G.shake=Math.max(G.shake,4);if(h.vivo&&dist(h.x,h.y,e.ax,e.ay)<1.7)dano(furia?16:12);
+      for(const q of G.ents)if(q.k==='gaviao'&&q.st==='voa'&&dist(q.x,q.y,e.ax,e.ay)<1.7)danoAliado(q,12);e.st='anda';e.stT=furia?1.6:2.2}return}
+  if(e.st==='asa'){if(e.stT<=0){const al=alvoAliado(e,10);for(let k=-3;k<=3;k++)eTiro(e,'pena',3,7.5,.02,gz(e.x,e.y)+22,al,k*.16);e.st='anda';e.stT=furia?1.8:2.4}return}
+  if(e.st==='trovao'){if(e.stT<=0){raioEm(h.x+(R()-.5)*1.5,h.y+(R()-.5)*1.5);const n=furia?5:3;for(let k=0;k<n;k++)raioEm(h.x+(R()-.5)*9,h.y+(R()-.5)*9);
+      if(furia&&G.ents.filter(q=>q.k==='mosquito'&&q.alive).length<8)for(let k=0;k<3;k++)add('mosquito',e.x+k*.5,e.y,{oa:k*TAU/3,ativo:true});
+      e.st='anda';e.stT=2.6}return}
+}
+function drawGarca(e,z,fl){
+  sombra(e.x,e.y,1.8);const bico=e.st==='bico'||e.st==='asa';
+  spr((bico?'garcabico_':'garca_')+direcao(e.a,8),e.x,e.y,z+(e.alt||0),fl);
+  if(e.st==='bico'&&Math.sin(anim*30)>-.2){const p=scr(e.ax,e.ay,gz(e.ax,e.ay));ctx.strokeStyle='#ff3b2f';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p[0],p[1],1.7*HW,1.7*HH,0,0,TAU);ctx.stroke()}
+  if(e.st==='asa')luz(scr(e.x,e.y,z+22),6+Math.sin(anim*30)*2,'#ff3b2f',.8);
+  if(e.st==='trovao')luz(scr(e.x,e.y,z+24),9+Math.sin(anim*30)*3,'#bfe8ff',.7);
+  return true}
 function updatePatrulheiro(e,dt){
   if(e.hp<e.max&&dist(e.x,e.y,BASE.x,BASE.y)<3.5)e.hp=Math.min(e.max,e.hp+6*dt);
   e.cd=(e.cd||0)-dt;if(e.tracoT>0)e.tracoT-=dt;
@@ -1460,7 +1612,7 @@ function emboscada(n){
 }
 function eMissil(e){G.es.push({k:'missil',x:e.x,y:e.y,z:gz(e.x,e.y)+8,a:Math.atan2(h.y-e.y,h.x-e.x),t:0,hp:4,max:4,r:.3,alive:true})}
 // Bomba d'água: cai do helicóptero e, ao bater no chão, congela os robôs em volta, apaga tiros de fogo e incêndios
-const CHEFES=['chefe','forja','mente','vermerei','couracado','urso'];
+const CHEFES=['chefe','forja','mente','vermerei','couracado','urso','garca'];
 function atualizarAgua(dt){
   for(const a of G.agua){a.vz-=70*dt;a.z+=a.vz*dt;a.x+=a.vx*dt;a.y+=a.vy*dt;if(a.z<=gz(a.x,a.y)+1){a.fim=true;splash(a.x,a.y)}}
   G.agua=G.agua.filter(a=>!a.fim);
@@ -1602,14 +1754,27 @@ function updateEnts(dt){
         atacar(e,dt,10,4.2,.8,()=>eTiro(e,'gelo',5,5.5,.05,gz(e.x,e.y)+14,al),al);break}
       case 'patrulheiro':updatePatrulheiro(e,dt);break;
       case 'urso':updateUrso(e,dt);break;
+      case 'garca':updateGarca(e,dt);break;
+      case 'gaviao':updateGaviao(e,dt);break;
+      case 'jacare':{const al=alvoAliado(e,7);e.wait=(e.wait||0)-dt;
+        if(h.vivo&&d<7&&!isLand(h.x,h.y)){andar(e,h.x,h.y,1.6,dt,true)}
+        else if(e.wait<=0||andar(e,e.tx,e.ty,1.1,dt,true)){e.wait=1.5+R()*2;let tx,ty,n=0;do{tx=e.hx+(R()-.5)*6;ty=e.hy+(R()-.5)*6;n++}while(isLand(tx,ty)&&n<12);e.tx=tx;e.ty=ty}
+        atacar(e,dt,6.5,3,.5,()=>{e.burst=3;e.bt=0;e.alvoR=al},al);rajadaA(e,dt,1.5,8,.15,e.alvoR);break}
+      case 'sapo':{const al=alvoAliado(e,7);e.jT=(e.jT==null?R()*2:e.jT)-dt;
+        if(e.pulo){e.pk+=dt/.5;e.x=lerp(e.px,e.qx,Math.min(1,e.pk));e.y=lerp(e.py,e.qy,Math.min(1,e.pk));if(e.pk>=1)e.pulo=false}
+        else if(e.jT<=0){e.jT=1.4+R()*1.2;let tx,ty,n=0;do{const a=R()*TAU;tx=e.x+Math.cos(a)*2.2;ty=e.y+Math.sin(a)*2.2;n++}while((!isLand(tx,ty)||dist(tx,ty,e.hx,e.hy)>5)&&n<10);
+          if(n<10){e.pulo=true;e.pk=0;e.px=e.x;e.py=e.y;e.qx=tx;e.qy=ty;e.a=Math.atan2(ty-e.y,tx-e.x)}}
+        atacar(e,dt,7,3,.4,()=>eTiro(e,'acido',4,6.5,.06,gz(e.x,e.y)+6,al),al);break}
+      case 'draga':{const al=alvoAliado(e,9);if(R()<.04)G.fx.push({k:'poeira',lodo:1,x:e.x+.8,y:e.y,z:3,vz:6,t:0,max:.9,r:1.4});
+        atacar(e,dt,9,3.8,.7,()=>eTiro(e,'lodo',6,5,.05,10,al),al);break}
       case 'verme':updateVerme(e,dt,d);break;
       case 'vermerei':updateVermeRei(e,dt);break;
-      case 'drone':case 'gaivota':case 'mariposa':case 'abutre':case 'coruja':{
+      case 'drone':case 'gaivota':case 'mariposa':case 'abutre':case 'coruja':case 'mosquito':{
         const tb=alvoInimigo(e,12),C=tb||h;
         if(!e.ativo&&(d<(e.k==='mariposa'?9:12)&&h.vivo||tb))e.ativo=true;
         if(e.ativo&&(h.vivo||tb)){e.oa+=dt*1.1;const tx=C.x+Math.cos(e.oa)*3.2,ty=C.y+Math.sin(e.oa)*3.2,dd=dist(e.x,e.y,tx,ty);
           if(dd>.05){const s=Math.min(dd,3.8*dt);e.x+=(tx-e.x)/dd*s;e.y+=(ty-e.y)/dd*s}
-          atacar(e,dt,8,1.7,0,()=>eTiro(e,'bala',tb?.9:2,8,.1,ALT-6,tb),tb)}
+          atacar(e,dt,8,e.k==='mosquito'?2.8:1.7,0,()=>eTiro(e,'bala',tb?.9:e.k==='mosquito'?1:2,8,.1,ALT-6,tb),tb)}
         break}
       case 'chefe':updateChefe(e,dt);break;
     }
@@ -1865,6 +2030,12 @@ function drawEntSpr(e,z,fl){
       if(e.tracoT>0&&e.traco){const a=scr(e.x,e.y,z+5),b=scr(e.traco.x,e.traco.y,e.traco.z);ctx.strokeStyle='#ffd27a';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}
       if(e.hp<e.max){const p=scr(e.x,e.y,z+14);ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(p[0]-8,p[1],16,3);ctx.fillStyle='#ff8a2a';ctx.fillRect(p[0]-8,p[1],16*e.hp/e.max,3)}return true}
     case 'urso':return drawUrso(e,z,fl);
+    case 'garca':return drawGarca(e,z,fl);
+    case 'jacare':{const p=scr(e.x,e.y,0);ctx.globalAlpha=.4;elipse(p[0],p[1]+1,16,6,'rgba(200,230,200,.35)');ctx.globalAlpha=1;spr('jacare_'+direcao(e.a,8),e.x,e.y,-1,fl);aviso(8);return true}
+    case 'sapo':{const pz=e.pulo?Math.sin(Math.min(1,e.pk)*Math.PI)*8:0;sombra(e.x,e.y,.4);spr(e.pulo?'sapo_1':'sapo_0',e.x,e.y,z+pz,fl);aviso(z+pz+10);return true}
+    case 'draga':{const b=Math.sin(anim*1.5+e.hx)*.8,p=scr(e.x,e.y,0);ctx.globalAlpha=.4;elipse(p[0],p[1]+2,22,8,'rgba(90,70,40,.6)');ctx.globalAlpha=1;spr('draga',e.x,e.y,b,fl);aviso(18);if(Math.sin(anim*3+e.x)>0)luz(scr(e.x,e.y,14),2,'#ffd23f',.8);return true}
+    case 'interferidor':{sombra(e.x,e.y,.5);spr('interferidor',e.x,e.y,z,fl);const t=scr(e.x,e.y,z+32);luz(t,4+Math.sin(anim*8+e.x)*1.5,'#b05aff',.8);
+      if(Math.sin(anim*2+e.y)>.3){ctx.globalAlpha=.35;ctx.strokeStyle='#b05aff';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(t[0],t[1],10+((anim*20)%20),5+((anim*10)%10),0,0,TAU);ctx.stroke();ctx.globalAlpha=1}return true}
     case 'verme':return drawVerme(e,z,fl);
     case 'vermerei':return drawVermeRei(e,z,fl);
   }
@@ -2034,7 +2205,7 @@ function drawItem(it){
     ctx.strokeStyle='#ff7a1a';ctx.lineWidth=2.2;ctx.beginPath();ctx.ellipse(q[0],q[1]-2,5,2.4,0,0,TAU);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(q[0],q[1]-2,5,2.4,0,-.3,.3);ctx.stroke();
   }else if(it.k==='pessoa'){
     sombra(it.x,it.y,.25);const perto=h.vivo&&dist(h.x,h.y,it.x,it.y)<5,w=Math.sin(anim*(perto?14:5)+it.fase)>0;
-    if(spr(it.cientista?`cientista_${Math.floor(it.fase*10)%2}_${w?1:0}`:it.explorador?`explorador_${Math.floor(it.fase*10)%2}_${w?1:0}`:it.equipe?`equipe_${Math.floor(it.fase*10)%2}_${w?1:0}`:it.tecnico?`tecnico_${Math.floor(it.fase*10)%2}_${w?1:0}`:`pessoa_${Math.floor(it.fase*10)%3}_${Math.floor(it.fase*7)%4}_${w?1:0}`,it.x,it.y,z)){}else{
+    if(spr(it.ribeirinho?`ribeirinho_${Math.floor(it.fase*10)%2}_${w?1:0}`:it.cientista?`cientista_${Math.floor(it.fase*10)%2}_${w?1:0}`:it.explorador?`explorador_${Math.floor(it.fase*10)%2}_${w?1:0}`:it.equipe?`equipe_${Math.floor(it.fase*10)%2}_${w?1:0}`:it.tecnico?`tecnico_${Math.floor(it.fase*10)%2}_${w?1:0}`:`pessoa_${Math.floor(it.fase*10)%3}_${Math.floor(it.fase*7)%4}_${w?1:0}`,it.x,it.y,z)){}else{
     ctx.fillStyle='#2d3340';ctx.fillRect(p[0]-2,p[1]-4,1,4);ctx.fillRect(p[0]+1,p[1]-4,1,4);
     ctx.fillStyle=it.roupa;ctx.fillRect(p[0]-2,p[1]-9,4,5);ctx.fillStyle=it.cor;ctx.fillRect(p[0]-1.5,p[1]-12,3,3);
     if(w){ctx.fillRect(p[0]-4,p[1]-13,1,4);ctx.fillRect(p[0]+3,p[1]-13,1,4)}else{ctx.fillRect(p[0]-4,p[1]-10,1,4);ctx.fillRect(p[0]+3,p[1]-10,1,4)}}
@@ -2051,6 +2222,9 @@ function drawItem(it){
 function drawDecor(d){
   const z=gz(d.x,d.y),p=scr(d.x,d.y,z);
   if(d.k==='nucleoDorme'){sombra(d.x,d.y,2.2);spr('mente_0',d.x,d.y,z,false,.9);luz(scr(d.x+.9,d.y,z+22),3+Math.sin(anim*2)*1.5,'#ff3fa8',.6);return}
+  if(d.k==='mangue'){sombra(d.x,d.y,.4);spr('mangue_'+(d.f>.5?1:0),d.x,d.y,z);return}
+  if(d.k==='palafita'){sombra(d.x,d.y,.8);spr('palafita',d.x,d.y,z);if(Math.sin(anim*.7+d.x)>-.6)luz(scr(d.x+.3,d.y,z+12),2.2,'#ffcf6a',.8);return}
+  if(d.k==='pararraio'){spr('pararraio',d.x,d.y,z);if(G.raios&&G.raios.some(r=>r.rod&&r.x===d.x&&r.y===d.y))luz(scr(d.x,d.y,z+34),5+Math.sin(anim*40)*2,'#7ff2ff',.9);return}
   if(d.k==='pinheiro'||d.k==='iceberg'){if(d.k==='pinheiro')sombra(d.x,d.y,.3);spr(d.k+'_'+(d.f>.5?1:0),d.x,d.y,d.k==='iceberg'?Math.sin(anim*1.2+d.x)*.6:z);return}
   if(d.k==='iglu'||d.k==='estacao'){sombra(d.x,d.y,d.k==='estacao'?1:.7);spr(d.k,d.x,d.y,z);if(d.k==='estacao'&&Math.sin(anim*4)>0)luz(scr(d.x-.3,d.y,z+34),2,'#ff3b2f',.9);return}
   if(d.k==='aquecedor'){ctx.globalAlpha=.16+.06*Math.sin(anim*3+d.x);ctx.fillStyle='#ff9a3c';ctx.beginPath();ctx.ellipse(p[0],p[1],3*HW,3*HH,0,0,TAU);ctx.fill();ctx.globalAlpha=1;spr('aquecedor',d.x,d.y,z);luz(scr(d.x,d.y,z+20),4+Math.sin(anim*5+d.y),'#ffb13d',.8);return}
@@ -2141,6 +2315,11 @@ function drawDrone(e){
     luz(c,6,'#ff3fa8',.4);if(!spr('orbe',e.x,e.y,zz,fl))elipse(c[0],c[1],4,4,'#ff3fa8');return}
   if(e.k==='vigia'){if(!spr('vigia',e.x,e.y,z-3,fl))elipse(scr(e.x,e.y,z)[0],scr(e.x,e.y,z)[1],4,4,'#d6dde3');const c=scr(e.x,e.y,z+2);if(e.warnT>0)luz(c,5+Math.sin(anim*40)*1.5,'#ff3fa8',.8);
     if(e.zapT>0&&h.vivo){const b=scr(h.x,h.y,h.z);ctx.strokeStyle='#ff3fa8';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(c[0],c[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();luz(b,5,'#ff9ad0',.7)}return}
+  if(e.k==='mosquito'){if(spr('mosquito_'+(Math.floor(anim*16+(e.oa||0))&1),e.x,e.y,z-3,fl))return}
+  if(e.k==='gaviao'){if(e.fora)return;const zz=e.z;spr('heligav_'+direcao(e.a,16),e.x,e.y,zz-8,fl);isoAt(e.x,e.y,zz+11);ctx.rotate(e.rot||0);ctx.scale(HS,HS);ctx.globalAlpha=.85;ctx.fillStyle='#22262d';ctx.fillRect(-1.05,-.04,2.1,.08);ctx.fillRect(-.04,-1.05,.08,2.1);ctx.globalAlpha=1;reset();
+    if(e.tracoT>0&&e.traco){const a=scr(e.x,e.y,zz),b=scr(e.traco.x,e.traco.y,e.traco.z);ctx.strokeStyle='#fff4a3';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}
+    if(e.st==='voa'&&e.hp<e.max){const p=scr(e.x,e.y,zz+16);ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(p[0]-9,p[1],18,3);ctx.fillStyle='#7be08a';ctx.fillRect(p[0]-9,p[1],18*e.hp/e.max,3)}
+    if(e.st==='preso'&&Math.sin(anim*4)>0)luz(scr(e.x,e.y,zz+14),3,'#b05aff',.8);return}
   if(e.k==='coruja'){if(spr('coruja_'+(Math.floor(anim*6+(e.oa||0))&1),e.x,e.y,z-3,fl))return}
   if(e.k==='abutre'){if(spr('abutre_'+(Math.floor(anim*6+(e.oa||0))&1),e.x,e.y,z-3,fl))return}
   if(e.k==='nanodrone'){spr('nanodrone',e.x,e.y,z-1,fl);luz(scr(e.x,e.y,z+1),3,'#ff3fa8',.5);return}
@@ -2160,6 +2339,9 @@ function drawTiro(s,meu){
   else if(s.k==='ferrao'){luz(p,4,'#b8f04a',.5);elipse(p[0],p[1],2.4,2.4,'#b8f04a');elipse(p[0],p[1],1.1,1.1,'#fff')}
   else if(s.k==='areia'){elipse(p[0],p[1],4,4,'#c8964e');elipse(p[0]-1,p[1]-1,2.2,2.2,'#ecd08e')}
   else if(s.k==='gelo'){luz(p,6,'#bfeaff',.5);elipse(p[0],p[1],3.6,3.6,'#dff4ff');elipse(p[0]-1,p[1]-1,1.6,1.6,'#ffffff')}
+  else if(s.k==='acido'){luz(p,4,'#b8f04a',.45);elipse(p[0],p[1],2.6,2.6,'#8fd83a');elipse(p[0]-.6,p[1]-.6,1.1,1.1,'#eaffb0')}
+  else if(s.k==='lodo'){elipse(p[0],p[1],3.4,3,'#4a3a22');elipse(p[0]-1,p[1]-1,1.6,1.4,'#7a6440')}
+  else if(s.k==='pena'){const a=Math.atan2(s.vy,s.vx);isoAt(s.x,s.y,s.z);ctx.rotate(a);ctx.fillStyle='#f2f4f6';ctx.fillRect(-.25,-.06,.45,.12);ctx.fillStyle='#ffd23f';ctx.fillRect(.15,-.04,.1,.08);reset();luz(p,2.5,'#bfe8ff',.6)}
   else if(s.k==='pingente'){const a=Math.atan2(s.vy,s.vx);isoAt(s.x,s.y,s.z);ctx.rotate(a);ctx.fillStyle='#e8f6ff';ctx.fillRect(-.22,-.05,.4,.1);reset();luz(p,2.5,'#9fd4f2',.7)}
   else if(s.k==='plasma'){luz(p,6,'#3ff0ff',.45);elipse(p[0],p[1],3,3,'#7ff8ff');elipse(p[0],p[1],1.5,1.5,'#fff')}
   else if(s.k==='fogo'){luz(p,6,'#ff7a1a',.45);elipse(p[0],p[1],3,3,'#ff8a2a');elipse(p[0],p[1],1.6,1.6,'#fff0a0')}
@@ -2169,7 +2351,7 @@ function drawTiro(s,meu){
 function drawFx(f){
   const p=scr(f.x,f.y,f.z),k=f.t/f.max;if(k<0)return;
   if(f.k==='boom'){const r=(4+f.r*6)*(.4+k);ctx.globalAlpha=1-k;elipse(p[0],p[1],r,r*.8,k<.3?'#fff3b0':'#ff9a3c');elipse(p[0],p[1],r*.6,r*.5,'#fff7d6');ctx.globalAlpha=1}
-  else if(f.k==='poeira'){ctx.globalAlpha=.6*(1-k);elipse(p[0],p[1],f.r*(1+k*1.8),f.r*(1+k*1.2),f.neve?'#eef5fb':'#d9b06a');ctx.globalAlpha=1}
+  else if(f.k==='poeira'){ctx.globalAlpha=.6*(1-k);elipse(p[0],p[1],f.r*(1+k*1.8),f.r*(1+k*1.2),f.neve?'#eef5fb':f.lodo?'#4a3a22':'#d9b06a');ctx.globalAlpha=1}
   else if(f.k==='fumo'){ctx.globalAlpha=(f.escuro?.55:.45)*(1-k);elipse(p[0],p[1],f.r*(1+k*1.5),f.r*(1+k*1.5),f.escuro?'#2e2b2a':'#565656');ctx.globalAlpha=1}
   else if(f.k==='faisca'){if(f.caco){ctx.fillStyle='#3b3430';ctx.fillRect(p[0]-1.5,p[1]-1.5,3,3)}else if(f.agua){ctx.fillStyle=k<.5?'#dff4ff':'#5fb8ff';ctx.fillRect(p[0]-1,p[1]-1,2,2)}else{ctx.fillStyle=k<.5?'#ffe08a':'#ff7a3c';ctx.fillRect(p[0]-1,p[1]-1,2,2)}}
   else if(f.k==='anel'){ctx.globalAlpha=f.a*(1-k);ctx.strokeStyle=f.cor;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(p[0],p[1],f.r*HW*(.3+k),f.r*HH*(.3+k),0,0,TAU);ctx.stroke();ctx.globalAlpha=1}
@@ -2199,7 +2381,7 @@ function render(){
   // objetos no chão, ordenados pela profundidade
   const L=[];
   for(const e of G.ents){if(!vis(e.x,e.y,e.k==='chefe'||e.k==='couracado'||e.k==='mente'||e.k==='vermerei'?3:1))continue;
-    if(!e.alive){if(e.k==='bloco'){L.push([e.x+e.y,()=>spr('bloco_vazio',e.x,e.y,gz(e.x,e.y))]);continue}if(e.k==='jaula'){L.push([e.x+e.y,()=>spr('jaula_1',e.x,e.y,gz(e.x,e.y))]);continue}if(['casa','armazem','antena','gerador','torre','lancador','jipe','galpao','guindaste','bomba','tanque','holofote','tesla','canhao','pilone','portal','emissor','hovertanque','carreta','espelho','criocanhao','morsa','patrulheiro'].includes(e.k))L.push([e.x+e.y,()=>drawEscombro(e)]);continue}
+    if(!e.alive){if(e.k==='bloco'){L.push([e.x+e.y,()=>spr('bloco_vazio',e.x,e.y,gz(e.x,e.y))]);continue}if(e.k==='jaula'){L.push([e.x+e.y,()=>spr('jaula_1',e.x,e.y,gz(e.x,e.y))]);continue}if(['casa','armazem','antena','gerador','torre','lancador','jipe','galpao','guindaste','bomba','tanque','holofote','tesla','canhao','pilone','portal','emissor','hovertanque','carreta','espelho','criocanhao','morsa','patrulheiro','draga','interferidor','sapo'].includes(e.k))L.push([e.x+e.y,()=>drawEscombro(e)]);continue}
     if(!TIPOS[e.k].ar&&!e.voa)L.push([e.x+e.y,()=>drawEnt(e)])}
   for(const it of G.items)if(vis(it.x,it.y))L.push([it.x+it.y,()=>drawItem(it)]);
   for(const p of G.desemb)if(p.saiu&&vis(p.x,p.y))L.push([p.x+p.y+.01,()=>{if(p.fim)ctx.globalAlpha=Math.max(0,1-p.fim/1.2);drawItem(p);ctx.globalAlpha=1}]);
@@ -2223,6 +2405,7 @@ function render(){
   else if(FA().amanhecer)drawAmanhecer();
   if(FA().tempestade)drawTempestade();
   if(FA().neve)drawNeve();
+  if(FA().chuva)drawChuva();
   if(G.state==='capa'){drawCapa();return}
   // clarão rápido das explosões grandes
   for(const f of G.fx)if(f.k==='clarao'){ctx.globalAlpha=.18*(1-f.t/f.max);ctx.fillStyle='#fff6dc';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
@@ -2268,6 +2451,21 @@ function drawNoite(){
 // Neve caindo e geada nas bordas da tela quando o rotor está gelando (Fase 6)
 function drawNeve(){ctx.fillStyle='rgba(255,255,255,.85)';for(let k=0;k<70;k++){const x=((k*97.3+anim*(14+k%5*4))%(W+20))-10,y=((k*53.7+anim*(26+k%7*5))%(H+20))-10;ctx.fillRect(x,y,k%3?1:2,k%3?1:2)}
   const f=G.frio||0;if(f>45){const a=(f-45)/55*.55,g=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.85);g.addColorStop(0,'rgba(200,235,255,0)');g.addColorStop(1,`rgba(200,235,255,${a})`);ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}}
+// Fase 7: chuva escura, marcas dos raios e o raio caindo
+function drawChuva(){ctx.fillStyle='rgba(8,14,24,.32)';ctx.fillRect(0,0,W,H);
+  for(const r of G.raios){const p=scr(r.x,r.y,gz(r.x,r.y));
+    if(!r.caiu){const k=r.t/1.6;ctx.globalAlpha=.5+.4*Math.sin(anim*(10+k*25));ctx.strokeStyle=r.rod?'#7ff2ff':'#ffe14a';ctx.lineWidth=2;ctx.setLineDash([5,3]);ctx.beginPath();ctx.ellipse(p[0],p[1],(r.rod?.8:1.4)*HW,(r.rod?.8:1.4)*HH,0,0,TAU);ctx.stroke();ctx.setLineDash([]);
+      ctx.fillStyle=r.rod?'#7ff2ff':'#ffe14a';ctx.globalAlpha=.18*k+.05;ctx.beginPath();ctx.ellipse(p[0],p[1],1.4*HW*k,1.4*HH*k,0,0,TAU);ctx.fill();ctx.globalAlpha=1}
+    else if(r.t<1.78){const pts=[[p[0]+(R()-.5)*30,0]];for(let k=1;k<6;k++)pts.push([p[0]+(R()-.5)*22*(1-k/6),p[1]*k/6]);pts.push([p[0],p[1]-(r.rod?28:0)]);
+      ctx.strokeStyle='rgba(200,220,255,.5)';ctx.lineWidth=6;ctx.beginPath();pts.forEach((q,k)=>k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.stroke();ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.stroke();luz(p,10,'#fff8c0',.8)}}
+  ctx.strokeStyle='rgba(170,190,220,.35)';ctx.lineWidth=1;ctx.beginPath();for(let k=0;k<90;k++){const x=((k*71.3+anim*60)%(W+40))-20,y=((k*37.9+anim*(380+k%5*40))%(H+30))-15;ctx.moveTo(x,y);ctx.lineTo(x-4,y+10)}ctx.stroke()}
+function raioEm(x,y){const rod=FA().decorFixa.find(q=>q.k==='pararraio'&&dist(q.x,q.y,x,y)<3.5);G.raios.push(rod?{x:rod.x,y:rod.y,t:0,rod:1}:{x,y,t:0})}
+function cairRaio(r){G.fx.push({k:'clarao',x:r.x,y:r.y,z:0,t:0,max:.2});G.shake=Math.max(G.shake,3);ruido(.7,700,.4,'lowpass');
+  if(r.rod){txtFx(r.x,r.y,gz(r.x,r.y)+30,'PARA-RAIOS','#7ff2ff');return}
+  G.fx.push({k:'anel',x:r.x,y:r.y,z:gz(r.x,r.y)+1,t:0,max:.5,r:1.6,cor:'#ffe14a',a:1});
+  if(h.vivo&&dist(h.x,h.y,r.x,r.y)<1.4){dano(12);txtFx(h.x,h.y,h.z+10,'RAIO!','#ffe14a')}
+  for(const q of G.ents){if(!q.alive||dist(q.x,q.y,r.x,r.y)>1.4)continue;if(q.k==='gaviao'&&q.st==='voa')danoAliado(q,15);else if(TIPOS[q.k].inimigo&&q.k!=='garca')hurt(q,40,true)}}
+function pontoPerto(x,y,agua){let b=[x,y],bd=1e9;for(let j=2;j<N-2;j++)for(let i=2;i<N-2;i++){if((tile(i,j)===MAR)!==agua)continue;const d=dist(i+.5,j+.5,x,y);if(d<bd){bd=d;b=[i+.5,j+.5]}}return b}
 function drawTempestade(){const ph=G.tempT%55;let k=0;if(ph>38&&ph<54)k=Math.min(1,(ph-38)/2.5,(54-ph)/2.5);
   const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(255,230,170,.10)');g.addColorStop(1,'rgba(255,200,120,.06)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   if(k<=0)return;ctx.fillStyle=`rgba(196,150,86,${.62*k})`;ctx.fillRect(0,0,W,H);ctx.strokeStyle=`rgba(255,235,190,${.5*k})`;ctx.lineWidth=1;ctx.beginPath();
@@ -2364,7 +2562,7 @@ function drawHUD(){
     ctx.font=F(10,1);ctx.fillStyle='#e6f2ff';ctx.fillText(b.sub,W/2,y+20);ctx.globalAlpha=1}
   // barra de vida do chefe
   const B=G.boss;if(B&&B.alive&&B.st!=='surgir'){const bw=220,bx=W/2-bw/2,by=touchUI?66:34;painel(bx-6,by-3,bw+12,24);ctx.font=F(8,1);ctx.textAlign='left';ctx.fillStyle='#ffb3a8';
-    ctx.fillText(B.nome,bx,by+7);ctx.textAlign='right';const exposto=B.st==='aberto'||B.etapa===2||B.st==='fora'||B.k==='urso';ctx.fillStyle=exposto?'#4dffb8':'#c9d6e0';ctx.fillText(B.k==='urso'?(B.furia?'FURIOSO':'ATAQUE À VONTADE'):B.k==='vermerei'?(B.st==='fora'?'FORA DA AREIA: ATIRE!':'DEBAIXO DA AREIA'):B.k==='mente'?(B.st==='escudo'?'ESCUDO: DERRUBE AS ORBES':B.st==='aberto'?'OLHO ABERTO: ATIRE!':'BLINDADO'):B.etapa===2?'SEM CARCAÇA: ATIRE!':B.st==='aberto'?(B.k==='couracado'?'ESCOTILHA ABERTA: ATIRE!':B.k==='forja'?'FORNALHA ABERTA: ATIRE!':'NÚCLEO ABERTO: ATIRE!'):'BLINDADO',bx+bw,by+7);
+    ctx.fillText(B.nome,bx,by+7);ctx.textAlign='right';const exposto=B.st==='aberto'||B.etapa===2||B.st==='fora'||B.k==='urso'||B.k==='garca'&&B.st!=='surgir';ctx.fillStyle=exposto?'#4dffb8':'#c9d6e0';ctx.fillText(B.k==='garca'?(B.st==='surgir'?'DESCENDO DAS NUVENS':B.furia?'FURIOSA':'ATAQUE À VONTADE'):B.k==='urso'?(B.furia?'FURIOSO':'ATAQUE À VONTADE'):B.k==='vermerei'?(B.st==='fora'?'FORA DA AREIA: ATIRE!':'DEBAIXO DA AREIA'):B.k==='mente'?(B.st==='escudo'?'ESCUDO: DERRUBE AS ORBES':B.st==='aberto'?'OLHO ABERTO: ATIRE!':'BLINDADO'):B.etapa===2?'SEM CARCAÇA: ATIRE!':B.st==='aberto'?(B.k==='couracado'?'ESCOTILHA ABERTA: ATIRE!':B.k==='forja'?'FORNALHA ABERTA: ATIRE!':'NÚCLEO ABERTO: ATIRE!'):'BLINDADO',bx+bw,by+7);
     ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(bx,by+11,bw,6);ctx.fillStyle=B.flash>0?'#fff':'#ff5a4a';ctx.fillRect(bx,by+11,bw*clamp(B.hp/B.max,0,1),6)}
   drawObjetivosHUD();
   if(G.dicaT>0&&G.dica){ctx.globalAlpha=Math.min(1,G.dicaT*2);ctx.font=F(9,1);const w=Math.min(W-40,ctx.measureText(G.dica).width+18),y=touchUI?H-130:H-30;painel(W/2-w/2,y,w,18);ctx.fillStyle='#bff7d0';ctx.textAlign='center';ctx.fillText(G.dica,W/2,y+12,w-10);ctx.globalAlpha=1}
@@ -2388,7 +2586,7 @@ function drawMini(ox,oy,k,grande){
   const ponto=(x,y,cor,r)=>{const p=P(x,y);ctx.fillStyle=cor;ctx.fillRect(p[0]-r/2,p[1]-r/2,r,r)};
   for(const it of G.items){if(it.k==='pessoa')ponto(it.x,it.y,'#7ff2ff',2*s);if(it.k==='emp')ponto(it.x,it.y,'#3ff0ff',2.5*s)}
   ctx.textAlign='center';
-  for(const e of G.ents){if(!e.alive)continue;if(e.k==='patrulheiro'){ponto(e.x,e.y,'#ff8a2a',2.2*s);continue}if(TIPOS[e.k].forte)ponto(e.x,e.y,'#ff3b2f',2.5*s);
+  for(const e of G.ents){if(!e.alive)continue;if(e.k==='patrulheiro'||e.k==='gaviao'&&!e.fora){ponto(e.x,e.y,e.k==='gaviao'?'#7be08a':'#ff8a2a',2.2*s);continue}if(TIPOS[e.k].forte)ponto(e.x,e.y,'#ff3b2f',2.5*s);
     if(e.k==='balsa')ponto(e.x,e.y,'#7be08a',3.5*s);
     if(e.k==='antena'||e.k==='gerador'||e.k==='chefe'||e.k==='couracado'||e.k==='bomba'||e.k==='forja'||e.k==='pilone'||e.k==='mente'||(e.k==='servidor'&&!e.off)||e.k==='espelho'||e.k==='carreta'||e.k==='vermerei'){const p=P(e.x,e.y);ctx.fillStyle='#ffc24b';ctx.font=F(grande?14:8,1);ctx.fillText('★',p[0],p[1]+3*s)}}
   for(const v of G.valvulas)if(!v.fechada){const p=P(v.x,v.y);ctx.fillStyle='#ffc24b';ctx.font=F(grande?14:8,1);ctx.fillText('★',p[0],p[1]+3*s)}
@@ -2399,7 +2597,7 @@ function drawMini(ox,oy,k,grande){
 function drawMapaGrande(){
   ctx.fillStyle='rgba(3,10,16,.85)';ctx.fillRect(0,0,W,H);drawMini(W/2,58,3.4,true);
   ctx.font=F(12,1);ctx.textAlign='center';ctx.fillStyle='#ffc24b';ctx.fillText('MAPA: '+FA().nome.toUpperCase(),W/2,24);
-  ctx.font=F(9,1);ctx.fillStyle='#c9d6e0';ctx.fillText('★ objetivo   vermelho: inimigo forte   azul: '+({'geleira-polar':'cientista   laranja: patrulheiro','ilha-do-farol':'morador','estreito-dos-barcos':'náufrago   verde: balsa','usina-geotermica':'técnico','o-nucleo':'tripulante   ciano: EMP','canion-das-dunas':'explorador'})[FASE]+'   H: base   branco: você',W/2,40);
+  ctx.font=F(9,1);ctx.fillStyle='#c9d6e0';ctx.fillText('★ objetivo   vermelho: inimigo forte   azul: '+({'pantano-das-tempestades':'ribeirinho   verde claro: Gavião','geleira-polar':'cientista   laranja: patrulheiro','ilha-do-farol':'morador','estreito-dos-barcos':'náufrago   verde: balsa','usina-geotermica':'técnico','o-nucleo':'tripulante   ciano: EMP','canion-das-dunas':'explorador'})[FASE]+'   H: base   branco: você',W/2,40);
   ctx.fillText(touchUI?'Toque na tela para voltar':'Aperte M para voltar',W/2,H-12);ctx.textAlign='left';
 }
 function drawCapa(){
